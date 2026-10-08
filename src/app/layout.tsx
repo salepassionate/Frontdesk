@@ -1,7 +1,19 @@
-import React from 'react'
+import type { Metadata } from 'next';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/600.css';
+import '@fontsource/manrope/600.css';
+import '@fontsource/manrope/700.css';
+import '@/styles/globals.css';
+import '@/styles/workspace.css';
 
-const layout = () => {
-  return <div>layout</div>
+export const metadata: Metadata = {
+  title: 'Frontdesk | Business Workspace',
+  description: 'Appointments, services and business settings.',
+  icons: { icon: '/favicon.svg' },
+  robots: { index: false, follow: false },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en"><body>{children}</body></html>;
 }
-
-export default layout

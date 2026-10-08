@@ -1,9 +1,3 @@
-import React from 'react'
-
-const middleware = () => {
-  return (
-    <div>middleware</div>
-  )
-}
-
-export default middleware
+import { NextResponse } from 'next/server';
+export function middleware() { return NextResponse.next(); }
+export const config = { matcher: ['/dashboard/:path*'] };

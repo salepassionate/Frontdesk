@@ -1,9 +1,3 @@
-import React from 'react'
-
-const useRealtimeVoice = () => {
-  return (
-    <div>useRealtimeVoice</div>
-  )
+export default function useRealtimeVoice() {
+  return { available: false, status: 'not-configured' } as const;
 }
-
-export default useRealtimeVoice

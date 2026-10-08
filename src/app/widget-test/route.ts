@@ -1,9 +1,3 @@
-import React from 'react'
-
-const route = () => {
-  return (
-    <div>route</div>
-  )
+export function GET() {
+  return Response.json({ error: 'Voice widgets are not implemented in this milestone.' }, { status: 501 });
 }
-
-export default route

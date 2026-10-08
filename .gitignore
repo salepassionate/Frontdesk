@@ -5,6 +5,7 @@
 
 # testing
 /coverage
+/verification
 
 # next.js
 /.next/
@@ -31,5 +32,7 @@ yarn-error.log*
 *.tsbuildinfo
 
 # environment variables — never commit secrets
+.env*
+!.env.example
 
 

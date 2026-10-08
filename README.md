@@ -1,5 +1,27 @@
 # Multi-Tenant AI Voice Receptionist SaaS
 
+## Working Booking MVP
+
+This workspace now includes **Frontdesk**, a working appointments-first MVP. It has a
+fictional local demo, Supabase account flows, business onboarding, weekly opening
+hours, service management, appointment booking/cancellation/completion, and customer
+history. The original tutorial description below describes the wider product vision.
+**AI calling, phone numbers, payments, public booking widgets, and staff scheduling
+are not implemented.**
+
+Start with [the setup and verification guide](docs/SETUP.md). The local demo requires
+no accounts or API keys. Real accounts require your own Supabase project and the
+database schema. No real customer records or external services have been configured.
+
+```sh
+npm ci
+npm run dev -- --hostname 127.0.0.1 --port 5196
+```
+
+Open http://127.0.0.1:5196/demo. Use fictional data only until live setup is complete.
+
+---
+
 ![alt text](https://www.daulathussain.com/wp-content/uploads/2026/09/Build-Multi-Tenant-AI-Voice-Receptionist-for-Hospitals-Real-Estate-Local-Shops-Appointment-Bookig-System.jpg)
 
 - [Final Source Code](https://www.theblockchaincoders.com/sourceCode/build-multi-tenant-ai-voice-receptionist-for-hospitals-real-estate-and-local-shops-+-appointment-bookig-system-using-nextjs)
