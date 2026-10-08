@@ -317,7 +317,7 @@ booking deposit confirmation, order placed/updated, support reply, client accoun
 
 Each phase ends with a working, tested app. Tick items as they land.
 
-- [ ] **Phase 0 — Foundation**: restructure into route groups `(auth)`, `(dashboard)`,
+- [x] **Phase 0 — Foundation** (done 2026-10-08): restructure into route groups `(auth)`, `(dashboard)`,
       `(portal)`, `(admin)`, `(catalog)`; CallFlow dark-red theme + shared UI kit
       (card, select, modal, table); dashboard shell (sidebar, top bar); schema v2
       with the tables in §5

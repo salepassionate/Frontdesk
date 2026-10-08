@@ -1,95 +1,55 @@
-import type { Config } from "tailwindcss";
+import type { Config } from 'tailwindcss';
 
+// CallFlow design tokens (docs/APP_SPEC.md §1.3): near-black surfaces, crimson primary.
 const config: Config = {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
-        brand: {
-          50:  "#f2f8f9",
-          100: "#eaf6f7",
-          200: "#c8eaec",
-          300: "#8dcdd0",
-          400: "#22c4d0",
-          500: "#14a8b5",
-          600: "#0d7377",
-          700: "#0e8f94",
-          800: "#0a4a4d",
-          900: "#0a3d40",
-          950: "#072b2e",
+        ink: {
+          950: '#0a0a0d', // landing background
+          900: '#0b0b0f', // app page background
+          850: '#101014',
+          800: '#131318', // cards
+          750: '#17171d',
+          700: '#1f1f26', // borders
+          600: '#2a2a33',
+          500: '#3a3a45',
         },
-        accent: {
-          50:  "#ecfdf5",
-          100: "#d1fae5",
-          200: "#a7f3d0",
-          300: "#6ee7b7",
-          400: "#34d399",
-          500: "#10b981",
-          600: "#059669",
-          700: "#047857",
+        field: '#1b1f2b', // inputs (slate-blue-grey)
+        crimson: {
+          DEFAULT: '#dc2626',
+          bright: '#ef4444',
+          rose: '#e11d48',
+          dark: '#991b1b',
+          deeper: '#7f1d1d',
+          night: '#3b0a0a',
         },
-        surface: {
-          50:  "#f8fcfd",
-          100: "#f2f8f9",
-          200: "#eaf6f7",
-          300: "#c8eaec",
-          400: "#8dcdd0",
-          500: "#14a8b5",
-          600: "#0e8f94",
-          700: "#0d7377",
-          800: "#0a4a4d",
-          900: "#0a3d40",
-        },
+        muted: '#6b7280',
       },
-      borderRadius: {
-        DEFAULT: "8px",
-        sm:  "6px",
-        md:  "8px",
-        lg:  "10px",
-        xl:  "12px",
-        "2xl": "14px",
-        "3xl": "18px",
-      },
+      borderRadius: { card: '16px', field: '10px' },
       boxShadow: {
-        xs:       "0 1px 2px 0 rgb(13 115 119 / 0.04)",
-        soft:     "0 1px 3px 0 rgb(13 115 119 / 0.06), 0 1px 2px -1px rgb(13 115 119 / 0.04)",
-        card:     "0 2px 6px -1px rgb(13 115 119 / 0.07), 0 1px 3px -1px rgb(13 115 119 / 0.05)",
-        elevated: "0 8px 20px -4px rgb(13 115 119 / 0.10), 0 4px 8px -4px rgb(13 115 119 / 0.07)",
-        "glow-teal":    "0 0 0 3px rgb(20 168 181 / 0.15), 0 2px 8px rgb(20 168 181 / 0.18)",
-        "glow-teal-lg": "0 0 0 4px rgb(20 168 181 / 0.12), 0 4px 16px rgb(20 168 181 / 0.22)",
-        "glow-green":   "0 0 0 3px rgb(16 185 129 / 0.15)",
-        "inner-teal":   "inset 0 1px 0 rgb(20 168 181 / 0.12)",
-        dropdown: "0 4px 16px -2px rgb(13 115 119 / 0.10), 0 2px 8px -2px rgb(13 115 119 / 0.06)",
+        glow: '0 0 24px -4px rgba(220, 38, 38, 0.55)',
+        'glow-sm': '0 0 12px -2px rgba(220, 38, 38, 0.45)',
       },
-      animation: {
-        "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "spin-slow":  "spin 3s linear infinite",
-        "wave":       "wave 1.2s ease-in-out infinite",
-        "glow":       "glow 2s ease-in-out infinite",
-        "float":      "float 6s ease-in-out infinite",
-        "slide-in":   "slideIn 0.25s ease-out",
-        "fade-up":    "fadeUp 0.35s ease-out both",
-        "shimmer":    "shimmer 1.6s linear infinite",
-        "pop-in":     "popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
+      backgroundImage: {
+        'primary-gradient': 'linear-gradient(90deg, #dc2626 0%, #7f1d1d 70%, #3b0a0a 100%)',
+        'sidebar-gradient': 'linear-gradient(180deg, #0b0b0f 0%, #0d0b0e 55%, #1c0a0d 85%, #2a0b10 100%)',
+        'modal-edge': 'linear-gradient(90deg, #dc2626, #22c55e, #dc2626)',
       },
       keyframes: {
-        wave:   { "0%, 100%": { transform: "scaleY(1)" },   "50%": { transform: "scaleY(2)" } },
-        glow:   { "0%, 100%": { boxShadow: "0 0 20px rgb(20 168 181 / 0.2)" }, "50%": { boxShadow: "0 0 36px rgb(20 168 181 / 0.45)" } },
-        float:  { "0%, 100%": { transform: "translateY(0px)" }, "50%": { transform: "translateY(-8px)" } },
-        slideIn:{ from: { opacity: "0", transform: "translateX(-6px)" }, to: { opacity: "1", transform: "translateX(0)" } },
-        fadeUp: { from: { opacity: "0", transform: "translateY(10px)" }, to: { opacity: "1", transform: "translateY(0)" } },
-        shimmer:{ "0%": { backgroundPosition: "-200% 0" }, "100%": { backgroundPosition: "200% 0" } },
-        popIn:  { from: { opacity: "0", transform: "scale(0.92)" }, to: { opacity: "1", transform: "scale(1)" } },
+        'toast-in': { from: { opacity: '0', transform: 'translateY(12px)' }, to: { opacity: '1', transform: 'none' } },
+        progress: { from: { transform: 'scaleX(1)' }, to: { transform: 'scaleX(0)' } },
       },
-      backdropBlur: { xs: "2px" },
-      spacing: { "62": "15.5rem", "72": "18rem" },
+      animation: {
+        'toast-in': 'toast-in 180ms ease-out',
+        progress: 'progress linear forwards',
+      },
     },
   },
   plugins: [],

@@ -41,32 +41,20 @@ Reset demo replaces only that tab's fictional dataset. Browser storage must be e
 
 ## Local Database and AI Receptionist
 
-Frontdesk runs entirely on this computer: a Postgres database in Docker, the
-Next.js dashboard, and the Python AI receptionist (sibling folder
-`AIReceptionist`) which reads and writes the same database. Supabase is no
-longer used; `supabase/schema.sql` is kept only for reference.
+The clone runs entirely on this computer: Postgres in Docker, this Next.js app,
+and the Python voice receptionist (sibling folder `AIReceptionist`) sharing the
+same database. Schema: `db/schema.sql` (v2, ~30 tables, see docs/APP_SPEC.md §7).
 
-1. Start the database (the schema in `db/schema.sql` loads on first start):
-
-```sh
-docker compose up -d
-```
-
-2. Copy `.env.example` to `.env.development.local` (it holds `DATABASE_URL`), then
-   run `npm run dev -- --hostname 127.0.0.1 --port 5196` and create an account at `/signup`.
-   Accounts are local email/password logins (scrypt-hashed, httpOnly session cookie).
-   Password reset by email is not available yet.
-3. Set up the business, add at least one service (bookable by the AI), then open
-   **AI receptionist** to set the greeting, personality, FAQs and transfer contacts.
-4. That page shows the business id. In `AIReceptionist/.env` set
-   `DATABASE_URL` (same value) and `RECEPTIONIST_BUSINESS_ID=<id>`, then run
-   `.venv\Scripts\python -m receptionist.agent console` to talk to it.
-   Its bookings appear under **Appointments** (tagged AI); its messages and call
-   transcripts under **Calls & messages**.
-
-Tenant isolation: every API route scopes queries to the signed-in owner's
-business (`src/lib/api-server.ts`). There is no row-level security, so all
-data access must go through those routes. `docker compose down -v` deletes all data.
+1. `docker compose up -d` — the schema loads on the first start of an empty volume.
+   After changing `db/schema.sql`, recreate it with `docker compose down -v` (deletes all data).
+2. Copy `.env.example` to `.env.development.local` (`DATABASE_URL`, `ADMIN_EMAILS`), then
+   `npm run dev -- --hostname 127.0.0.1 --port 5196`.
+3. Sign up at `/signup` (business name, email, password, industry). Emails listed in
+   `ADMIN_EMAILS` can also open `/admin`.
+4. Voice receptionist: in `AIReceptionist/.env` set `DATABASE_URL` and
+   `RECEPTIONIST_BUSINESS_ID=<business id>` (optional `RECEPTIONIST_AGENT_ID`); the business needs
+   an active AI agent. It books into `appointments`, saves messages as `leads`, and logs
+   calls in `conversations`.
 
 ## Booking Rules
 

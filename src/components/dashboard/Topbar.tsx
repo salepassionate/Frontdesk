@@ -1,0 +1,55 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Bell, ChevronDown, Home, Search } from 'lucide-react';
+import { IconTile } from '@/components/ui/IconTile';
+import { initials } from '@/lib/utils';
+import { pageFor } from './nav';
+import { useDashboard } from './DashboardContext';
+
+/** ~64px top bar: page icon + title/subtitle; Client Portal, search, bell, account pill. */
+export function Topbar() {
+  const pathname = usePathname();
+  const { business, user, terms, unreadNotifications } = useDashboard();
+  const page = pageFor(pathname);
+  const name = business?.name ?? 'My Business';
+
+  return (
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-ink-700 bg-ink-900/90 px-6 backdrop-blur">
+      <div className="flex min-w-0 items-center gap-3">
+        <IconTile icon={page.icon} tint="red" />
+        <div className="min-w-0">
+          <h1 className="truncate text-[15px] font-semibold text-white">{page.title(terms)}</h1>
+          <p className="truncate text-xs text-muted">{page.subtitle(terms)}</p>
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
+        <Link href="/portal/appointments"
+          className="hidden items-center gap-2 rounded-field border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-medium text-blue-400 transition hover:bg-blue-500/20 md:inline-flex">
+          <Home className="h-3.5 w-3.5" /> Client Portal
+        </Link>
+        <label className="hidden items-center gap-2 rounded-field border border-ink-700 bg-ink-800 px-3 py-1.5 text-xs text-gray-500 lg:flex">
+          <Search className="h-3.5 w-3.5" />
+          <input placeholder="Search..." className="w-36 bg-transparent text-gray-200 outline-none placeholder:text-gray-500" />
+          <span className="rounded border border-ink-600 px-1 text-[10px]">⌘K</span>
+        </label>
+        <Link href="/dashboard/notifications" aria-label="Notifications"
+          className="relative rounded-field p-2 text-gray-400 transition hover:bg-ink-800 hover:text-white">
+          <Bell className="h-[18px] w-[18px]" />
+          {unreadNotifications > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-crimson px-1 text-center text-[10px] font-bold leading-4 text-white">
+              {unreadNotifications}
+            </span>
+          )}
+        </Link>
+        <button className="flex items-center gap-2 rounded-full bg-gradient-to-r from-crimson-dark/60 to-crimson-night/80 py-1 pl-1 pr-3 text-xs font-medium text-white"
+          title={user.email}>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-crimson text-[10px] font-bold">{initials(name)}</span>
+          <span className="max-w-[120px] truncate">{name}</span>
+          <ChevronDown className="h-3.5 w-3.5 text-gray-300" />
+        </button>
+      </div>
+    </header>
+  );
+}

@@ -11,14 +11,14 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "test": "node --test tests/booking.test.mjs",
+    "test": "node --test tests/core.test.mjs",
     "test:database": "node tests/database.mjs",
     "test:browser": "node tests/browser.mjs",
     "clear": "rm -rf node_modules package-lock.json .next"
   },
   "dependencies": {
-    "@fontsource/dm-sans": "^5.3.0",
-    "@fontsource/manrope": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
     "@hookform/resolvers": "^3.10.0",
     "@stripe/react-stripe-js": "^6.6.0",
     "@stripe/stripe-js": "^9.8.0",

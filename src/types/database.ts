@@ -1,1 +1,0 @@
-export type { Appointment, Business, Service } from '@/lib/booking';

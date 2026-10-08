@@ -10,7 +10,7 @@ const scrypt = promisify(scryptCallback) as (password: string, salt: Buffer, key
 const SESSION_COOKIE = 'fd_session';
 const SESSION_DAYS = 30;
 
-export type User = { id: string; email: string };
+export type User = { id: string; email: string; full_name: string; status: 'active' | 'suspended' };
 
 export async function hashPassword(password: string) {
   const salt = randomBytes(16);
@@ -34,6 +34,7 @@ export async function startSession(userId: string) {
   const token = randomBytes(32).toString('base64url');
   const expires = new Date(Date.now() + SESSION_DAYS * 86400000);
   await query('insert into sessions (token_hash, user_id, expires_at) values ($1, $2, $3)', [hashToken(token), userId, expires]);
+  await query('update users set last_sign_in_at = now() where id = $1', [userId]);
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', expires,
   });
@@ -50,9 +51,18 @@ export async function currentUser(): Promise<User | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const rows = await query<User>(
-    `select u.id, u.email from sessions s join users u on u.id = s.user_id
+    `select u.id, u.email, u.full_name, u.status from sessions s join users u on u.id = s.user_id
      where s.token_hash = $1 and s.expires_at > now()`,
     [hashToken(token)],
   );
   return rows[0] ?? null;
+}
+
+/** Platform admins are the emails listed in ADMIN_EMAILS (comma-separated). */
+export function adminEmails() {
+  return (process.env.ADMIN_EMAILS ?? '').split(',').map(email => email.trim().toLowerCase()).filter(Boolean);
+}
+
+export function isAdmin(user: Pick<User, 'email'> | null) {
+  return Boolean(user && adminEmails().includes(user.email.toLowerCase()));
 }

@@ -1,1 +1,0 @@
-export type { Appointment, Business, Hours, Service, Workspace } from '@/lib/booking';
