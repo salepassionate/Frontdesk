@@ -29,3 +29,25 @@ test('plans match the video', () => {
   assert.equal(PLANS.business.price, 199);
   assert.equal(formatPrice(49), '$49.00');
 });
+
+test('service prices are formatted like the video', async () => {
+  const { formatServicePrice } = await import('../src/lib/utils.ts');
+  assert.equal(formatServicePrice('fixed', 20), '$20.00');
+  assert.equal(formatServicePrice('starting_at', 49), 'Starting at $49.00');
+  assert.equal(formatServicePrice('call_for_price', 0), 'Call for Price');
+  assert.equal(formatServicePrice('range', 50, 90), '$50.00 – $90.00');
+});
+
+test('every industry has service, FAQ and agent templates with unique keys', async () => {
+  const { SERVICE_TEMPLATES, FAQ_TEMPLATES, agentTemplatesFor } = await import('../src/constants/presets.ts');
+  for (const { id } of INDUSTRIES) {
+    for (const list of [SERVICE_TEMPLATES[id], FAQ_TEMPLATES[id]]) {
+      assert.ok(list.length > 0, `${id} has templates`);
+      assert.equal(new Set(list.map(entry => entry.key)).size, list.length, `${id} keys are unique`);
+    }
+    assert.ok(agentTemplatesFor(id).length > 0, `${id} has agent templates`);
+  }
+  assert.equal(SERVICE_TEMPLATES.auto_dealership.length, 15);
+  assert.equal(SERVICE_TEMPLATES.medical.length, 17);
+  assert.equal(FAQ_TEMPLATES.auto_dealership.length, 17);
+});

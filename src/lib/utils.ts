@@ -19,6 +19,15 @@ export function formatPrice(amount: number, currency = 'USD') {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount);
 }
 
+/** Service price as shown in the app: "$20.00", "Starting at $49.00", "Call for Price", "$50.00 – $90.00". */
+export function formatServicePrice(priceType: string, price: number, priceMax: number | null = null, currency = 'USD') {
+  if (priceType === 'call_for_price') return 'Call for Price';
+  if (priceType === 'free') return 'Free';
+  if (priceType === 'starting_at') return `Starting at ${formatPrice(price, currency)}`;
+  if (priceType === 'range' && priceMax !== null) return `${formatPrice(price, currency)} – ${formatPrice(priceMax, currency)}`;
+  return formatPrice(price, currency);
+}
+
 /** Time-of-day greeting shown on the dashboard overview ("Good afternoon"). */
 export function greeting(date = new Date()) {
   const hour = date.getHours();

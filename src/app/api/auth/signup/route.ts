@@ -7,7 +7,7 @@ import { query, transaction } from '@/lib/db';
 // Email verification arrives with the email phase; until then accounts are usable at once.
 export async function POST(request: Request) {
   try {
-    const { businessName, email, password, industry } = await readJson(request);
+    const { businessName, email, password, industry, timezone } = await readJson(request);
     const address = String(email ?? '').trim();
     const name = String(businessName ?? '').trim();
     if (name.length < 2 || name.length > 80) throw new HttpError(400, 'Business name must be 2 to 80 characters.');
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
         'insert into users (email, password_hash, full_name) values ($1, $2, $3) returning id',
         [address, passwordHash, name],
       );
-      await createBusiness(client, rows[0].id, name, String(industry ?? 'other'), address);
+      await createBusiness(client, rows[0].id, name, String(industry ?? 'other'), address, String(timezone ?? ''));
       return rows[0].id;
     });
     await startSession(userId);

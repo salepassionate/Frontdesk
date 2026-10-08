@@ -20,7 +20,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <DashboardProvider value={{
       user: { email: user.email, full_name: user.full_name },
-      business: business && { id: business.id, name: business.name, slug: business.slug, plan: business.plan, industry_id: business.industry_id },
+      business: business && { id: business.id, name: business.name, slug: business.slug, plan: business.plan, industry_id: business.industry_id, currency: business.currency },
       unreadNotifications: Number(unread),
     }}>
       <div className="flex min-h-screen bg-ink-900">

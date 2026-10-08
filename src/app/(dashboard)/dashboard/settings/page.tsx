@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { SettingsView } from '@/components/dashboard/settings/SettingsView';
 
-export default function Page() {
-  return <ComingSoon phase={2} what="Business profile, hours, payments (Stripe keys), client portal" />;
+export default function SettingsPage() {
+  return <SettingsView />;
 }

@@ -33,7 +33,8 @@ export default function SignupPage() {
   async function create() {
     setBusy(true); setError('');
     try {
-      await api('/api/auth/signup', { method: 'POST', body: { ...account, industry } });
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      await api('/api/auth/signup', { method: 'POST', body: { ...account, industry, timezone } });
       router.replace('/dashboard');
     } catch (issue) { setError(errorMessage(issue)); setBusy(false); }
   }

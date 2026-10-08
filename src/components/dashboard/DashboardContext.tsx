@@ -3,7 +3,7 @@
 import { createContext, useContext } from 'react';
 import { termsFor, type IndustryTerms, type PlanId } from '@/constants';
 
-export type DashboardBusiness = { id: string; name: string; slug: string; plan: PlanId; industry_id: string };
+export type DashboardBusiness = { id: string; name: string; slug: string; plan: PlanId; industry_id: string; currency: string };
 export type DashboardUser = { email: string; full_name: string };
 
 export type DashboardContextValue = {

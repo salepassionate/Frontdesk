@@ -323,7 +323,7 @@ Each phase ends with a working, tested app. Tick items as they land.
       with the tables in §5
 - [x] **Phase 1 — Landing page + auth** (done 2026-10-08; email confirmation steps deferred to Phase 4 emails): landing page (§8.1), business/client
       sign-in, onboarding with industry pick
-- [ ] **Phase 2 — Business setup**: settings, business hours, industry presets
+- [x] **Phase 2 — Business setup** (done 2026-10-08; industry templates in src/constants/presets.ts, source-tagged video/designed): settings, business hours, industry presets
       (services, FAQs, agent templates), services, knowledge
 - [ ] **Phase 3 — AI agents + voice widget**: agents CRUD + templates + plan limit,
       agent↔services, realtime voice in the browser with tools, VoiceWidget

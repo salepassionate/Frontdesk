@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { KnowledgeView } from '@/components/dashboard/knowledge/KnowledgeView';
 
-export default function Page() {
-  return <ComingSoon phase={2} what="Knowledge base: FAQ templates and custom Q&A" />;
+export default function KnowledgePage() {
+  return <KnowledgeView />;
 }

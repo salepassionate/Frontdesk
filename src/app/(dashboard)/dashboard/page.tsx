@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { OverviewView } from '@/components/dashboard/overview/OverviewView';
 
-export default function Page() {
-  return <ComingSoon phase={2} what="Overview: setup steps, KPIs, trend chart, activity, catalog strip, recent bookings, agents" />;
+export default function OverviewPage() {
+  return <OverviewView />;
 }

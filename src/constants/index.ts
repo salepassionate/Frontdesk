@@ -62,3 +62,10 @@ export const PERSONALITIES = ['professional', 'friendly', 'formal', 'casual'] as
 export const INTERRUPTION_LEVELS = ['low', 'medium', 'high'] as const;
 
 export const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+export const CURRENCIES: { code: string; name: string }[] = [
+  { code: 'USD', name: 'US Dollar' }, { code: 'EUR', name: 'Euro' }, { code: 'GBP', name: 'British Pound' },
+  { code: 'CAD', name: 'Canadian Dollar' }, { code: 'AUD', name: 'Australian Dollar' }, { code: 'INR', name: 'Indian Rupee' },
+  { code: 'ETB', name: 'Ethiopian Birr' }, { code: 'KES', name: 'Kenyan Shilling' }, { code: 'NGN', name: 'Nigerian Naira' },
+  { code: 'ZAR', name: 'South African Rand' }, { code: 'AED', name: 'UAE Dirham' }, { code: 'SAR', name: 'Saudi Riyal' },
+];

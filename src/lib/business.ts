@@ -17,18 +17,30 @@ async function uniqueSlug(client: PoolClient, name: string) {
   }
 }
 
-/** Creates the owner's business plus default weekly hours (Sunday closed, 09:00–17:00). */
-export async function createBusiness(client: PoolClient, ownerId: string, name: string, industryId = 'other', email = '') {
+function validTimezone(zone: string) {
+  if (!zone) return false;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: zone }); return true; } catch { return false; }
+}
+
+/**
+ * Creates the owner's business plus the video's default weekly hours, open 7 days:
+ * Sun 08:00–17:00, Mon–Fri 09:00–18:00, Sat 10:00–16:00 (APP_SPEC C22).
+ */
+export async function createBusiness(client: PoolClient, ownerId: string, name: string, industryId = 'other', email = '', timezone = '') {
   const industry = INDUSTRIES.some(entry => entry.id === industryId) ? industryId : 'other';
   const slug = await uniqueSlug(client, name);
+  const zone = validTimezone(timezone) ? timezone : 'America/New_York';
   const { rows } = await client.query<{ id: string }>(
-    `insert into businesses (owner_id, name, slug, industry_id, email) values ($1, $2, $3, $4, $5) returning id`,
-    [ownerId, name.trim(), slug, industry, email],
+    `insert into businesses (owner_id, name, slug, industry_id, email, timezone) values ($1, $2, $3, $4, $5, $6) returning id`,
+    [ownerId, name.trim(), slug, industry, email, zone],
   );
   const businessId = rows[0].id;
   await client.query(
     `insert into business_hours (business_id, day_of_week, is_open, open_time, close_time)
-     select $1, day, day <> 0, '09:00', '17:00' from generate_series(0, 6) as day`,
+     select $1, day, true,
+       case day when 0 then time '08:00' when 6 then time '10:00' else time '09:00' end,
+       case day when 0 then time '17:00' when 6 then time '16:00' else time '18:00' end
+     from generate_series(0, 6) as day`,
     [businessId],
   );
   return businessId;
