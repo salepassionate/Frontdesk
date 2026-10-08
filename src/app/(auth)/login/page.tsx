@@ -3,8 +3,9 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Eye, EyeOff, Home } from 'lucide-react';
+import { ArrowRight, Home } from 'lucide-react';
 import { AuthSplit } from '@/components/auth/AuthSplit';
+import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { api } from '@/lib/api';
@@ -15,7 +16,6 @@ import { APP_NAME } from '@/constants';
 export default function LoginPage() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -34,15 +34,7 @@ export default function LoginPage() {
       <p className="mt-1 text-sm text-muted">Sign in to your {APP_NAME} account</p>
       <form onSubmit={submit} className="mt-7 space-y-4">
         <Field label="Email address"><Input name="email" type="email" required autoComplete="email" disabled={busy} /></Field>
-        <Field label="Password">
-          <div className="relative">
-            <Input name="password" type={showPassword ? 'text' : 'password'} required autoComplete="current-password" disabled={busy} className="pr-10" />
-            <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-        </Field>
+        <Field label="Password"><PasswordInput name="password" required autoComplete="current-password" disabled={busy} /></Field>
         {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
         <Button type="submit" size="lg" loading={busy} className="w-full bg-gradient-to-r from-[#b91c1c] to-crimson-night">
           {!busy && <ArrowRight className="h-4 w-4" />} Sign In

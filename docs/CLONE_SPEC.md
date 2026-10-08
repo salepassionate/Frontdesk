@@ -321,7 +321,7 @@ Each phase ends with a working, tested app. Tick items as they land.
       `(portal)`, `(admin)`, `(catalog)`; CallFlow dark-red theme + shared UI kit
       (card, select, modal, table); dashboard shell (sidebar, top bar); schema v2
       with the tables in §5
-- [ ] **Phase 1 — Landing page + auth**: landing page (§8.1), business/client
+- [x] **Phase 1 — Landing page + auth** (done 2026-10-08; email confirmation steps deferred to Phase 4 emails): landing page (§8.1), business/client
       sign-in, onboarding with industry pick
 - [ ] **Phase 2 — Business setup**: settings, business hours, industry presets
       (services, FAQs, agent templates), services, knowledge
