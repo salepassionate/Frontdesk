@@ -49,6 +49,13 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
 
   const start = useCallback(async () => {
     if (roomRef.current) return;
+    // Voice calls need WebRTC. Some privacy extensions and browser settings
+    // remove it entirely; say so plainly instead of LiveKit's generic error.
+    if (typeof RTCPeerConnection === 'undefined') {
+      setError('Voice calls need WebRTC, which is turned off in this browser (often by a privacy extension or setting). Allow WebRTC or try another browser — you can still book on the Book tab.');
+      setStatus('error');
+      return;
+    }
     setError(''); setTranscript([]); setStatus('connecting'); setAgentState('initializing');
     setStartedAt(null); setEndedAt(null);
     try {
