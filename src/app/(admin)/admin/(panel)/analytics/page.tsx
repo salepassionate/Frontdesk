@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AdminAnalytics } from '@/components/admin/InsightPages';
 
 export default function Page() {
-  return <ComingSoon phase={8} what="Platform analytics" />;
+  return <AdminAnalytics />;
 }

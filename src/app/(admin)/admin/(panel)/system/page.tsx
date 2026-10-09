@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AdminSystem } from '@/components/admin/InsightPages';
 
 export default function Page() {
-  return <ComingSoon phase={8} what="System settings" />;
+  return <AdminSystem />;
 }

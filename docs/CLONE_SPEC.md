@@ -352,7 +352,13 @@ Each phase ends with a working, tested app. Tick items as they land.
       "Call Now" is a tel: link, Footer = tagline, unpublish keeps the paid period; widget
       "interactions" = opens): widget config + embed codes,
       3 website templates, `/sites/[slug]`, $29 subscription
-- [ ] **Phase 8 — Plans & admin**: Stripe plans + limits, admin panel, suspension
+- [x] **Phase 8 — Plans & admin** (done 2026-10-09; plan payments on the platform Stripe or the
+      local DEV_FREE_CHECKOUT; booking limit = database trigger (Free 5 total, Pro 99 per
+      30-day period); design gaps filled by us: limit-reached message (voice agent offers to take
+      a message), "Cancel plan" keeps the period then drops to Free, Pro does not include the
+      $29 website publish, Payments page, appeals detail + approve/deny/request-info with emails,
+      /blocked page with appeal + documents, unsuspend, business deactivate/activate + owner
+      banner): Stripe plans + limits, admin panel, suspension
       + appeals, `/blocked`
 - [ ] **Phase 9 — Customize**: our branding, Amharic, real phone calls (Python
       LiveKit receptionist), Sweet Restaurant

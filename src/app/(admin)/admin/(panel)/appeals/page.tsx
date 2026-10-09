@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AdminAppeals } from '@/components/admin/InsightPages';
 
 export default function Page() {
-  return <ComingSoon phase={8} what="Suspension appeals inbox" />;
+  return <AdminAppeals />;
 }

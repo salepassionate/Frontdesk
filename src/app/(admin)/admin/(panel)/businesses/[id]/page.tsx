@@ -1,5 +1,6 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AdminBusinessDetail } from '@/components/admin/PeoplePages';
 
-export default function Page() {
-  return <ComingSoon phase={8} what="Business detail" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <AdminBusinessDetail id={id} />;
 }

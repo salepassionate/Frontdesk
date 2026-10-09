@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AdminPayments } from '@/components/admin/ListPages';
 
 export default function Page() {
-  return <ComingSoon phase={8} what="Payments (not shown in the video — design needed)" />;
+  return <AdminPayments />;
 }

@@ -98,6 +98,19 @@ Free-tier notes learned while testing:
 - Call sentiment: when a voice call ends the worker asks Gemini for one word
   (positive / neutral / negative) — one request per call; `CALL_SENTIMENT=off` disables it.
 
+### Plans and admin
+
+- Plans: Free (1 agent, 5 bookings total), Pro $49 (10 agents, 99 bookings per 30-day
+  period), Business $199 (unlimited). The booking limit is the database trigger
+  `enforce_booking_limit`, so the widget, voice agent, dashboard and portal all obey it.
+  Upgrades use the platform Stripe keys, or `DEV_FREE_CHECKOUT=1` locally. A paid plan whose
+  period has ended falls back to Free automatically.
+- Admin panel at `/admin` for emails in `ADMIN_EMAILS`. Suspending a user sends them to
+  `/blocked` (appeal with documents) and takes their business offline; approving an appeal
+  or "Unsuspend Account" restores both. All account emails go to Mailpit locally.
+- Existing databases need the trigger once (new databases get it from `db/schema.sql`):
+  run the `enforce_booking_limit` part of `db/schema.sql` with `psql`.
+
 ### Widget and website builder
 
 - Dashboard › Widget creates widgets and shows the embed code. The script

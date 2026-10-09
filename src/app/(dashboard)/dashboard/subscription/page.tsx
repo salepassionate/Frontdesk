@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { SubscriptionView } from '@/components/dashboard/subscription/SubscriptionView';
 
-export default function Page() {
-  return <ComingSoon phase={8} what="Plan & billing: usage, upgrade via Stripe" />;
+export default function SubscriptionPage() {
+  return <SubscriptionView />;
 }

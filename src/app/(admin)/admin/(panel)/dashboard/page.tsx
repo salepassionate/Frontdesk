@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AdminDashboard } from '@/components/admin/PeoplePages';
 
 export default function Page() {
-  return <ComingSoon phase={8} what="Platform overview" />;
+  return <AdminDashboard />;
 }

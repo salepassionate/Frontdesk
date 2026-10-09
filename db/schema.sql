@@ -490,4 +490,33 @@ $$;
 create trigger enforce_appointment before insert or update on appointments
 for each row execute function enforce_appointment();
 
+-- Plan booking limits (APP_SPEC §9): Free = 5 bookings in total, Pro = 99 per
+-- billing period, Business = unlimited. Enforced here so every path (widget,
+-- voice agent, dashboard, portal) follows the same rule.
+create function enforce_booking_limit() returns trigger
+language plpgsql as $$
+declare plan_id text; period_start timestamptz; used integer; max_bookings integer;
+begin
+	select plan into plan_id from businesses where id = new.business_id;
+	max_bookings := case plan_id when 'free' then 5 when 'pro' then 99 else null end;
+	if max_bookings is null then
+		return new;
+	end if;
+	if plan_id <> 'free' then
+		select max(s.period_start) into period_start from subscriptions s
+		where s.business_id = new.business_id and s.kind = 'plan' and s.plan = plan_id and s.period_end > now();
+	end if;
+	select count(*) into used from appointments
+	where business_id = new.business_id and status <> 'cancelled'
+	  and (period_start is null or created_at >= period_start);
+	if used >= max_bookings then
+		raise exception 'This business has reached its booking limit — please contact them directly.';
+	end if;
+	return new;
+end;
+$$;
+
+create trigger enforce_booking_limit before insert on appointments
+for each row execute function enforce_booking_limit();
+
 commit;

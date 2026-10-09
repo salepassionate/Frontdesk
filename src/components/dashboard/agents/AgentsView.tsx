@@ -203,7 +203,7 @@ export function AgentsView() {
       </Card>
 
       {editing && <AgentEditModal agent={editing} services={services} currency={business?.currency ?? 'USD'} onClose={() => setEditing(null)} onSave={save} />}
-      {upgrade !== null && <UpgradeModal currentPlan={plan} alert={upgrade || undefined} onClose={() => setUpgrade(null)} />}
+      {upgrade !== null && <UpgradeModal currentPlan={plan} alert={upgrade || undefined} onClose={() => setUpgrade(null)} onUpgraded={() => void load()} />}
       {preview && (
         <Modal open onClose={() => setPreview(null)} title={preview.name} subtitle={`${preview.title} · ${preview.specialty}`} size="lg">
           <div className="space-y-4 text-sm">

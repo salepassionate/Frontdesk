@@ -1,5 +1,6 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AdminUserDetail } from '@/components/admin/PeoplePages';
 
-export default function Page() {
-  return <ComingSoon phase={8} what="User detail and suspension" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <AdminUserDetail id={id} />;
 }

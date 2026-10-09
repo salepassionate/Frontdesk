@@ -1,5 +1,13 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { redirect } from 'next/navigation';
+import { BlockedView } from '@/components/auth/BlockedView';
+import { currentUser } from '@/lib/auth';
 
-export default function Page() {
-  return <main className="flex min-h-screen items-center justify-center p-6"><div className="w-full max-w-xl"><ComingSoon phase={8} what="Suspended account page with appeal form" /></div></main>;
+export const dynamic = 'force-dynamic';
+
+// Suspended account page (APP_SPEC G13 — designed by us; the video only names it).
+export default async function BlockedPage() {
+  const user = await currentUser();
+  if (!user) redirect('/login');
+  if (user.status !== 'suspended') redirect('/dashboard');
+  return <BlockedView />;
 }

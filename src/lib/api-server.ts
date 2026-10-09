@@ -48,6 +48,13 @@ export type BusinessRow = {
 };
 
 export async function findBusiness(userId: string): Promise<BusinessRow | null> {
+  // A paid plan whose period has ended falls back to Free before anything reads it.
+  await query(
+    `update businesses b set plan = 'free', updated_at = now()
+     where b.owner_id = $1 and b.plan <> 'free' and not exists (
+       select 1 from subscriptions s where s.business_id = b.id and s.kind = 'plan' and s.plan = b.plan and s.period_end > now())`,
+    [userId],
+  );
   const rows = await query<BusinessRow>(
     'select id, name, slug, industry_id, plan, timezone, currency, is_active from businesses where owner_id = $1',
     [userId],

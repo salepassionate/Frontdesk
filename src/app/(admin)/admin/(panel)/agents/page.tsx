@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AdminAgents } from '@/components/admin/ListPages';
 
 export default function Page() {
-  return <ComingSoon phase={8} what="All AI agents" />;
+  return <AdminAgents />;
 }

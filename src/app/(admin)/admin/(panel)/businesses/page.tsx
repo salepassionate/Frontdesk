@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AdminBusinesses } from '@/components/admin/PeoplePages';
 
 export default function Page() {
-  return <ComingSoon phase={8} what="Businesses list" />;
+  return <AdminBusinesses />;
 }

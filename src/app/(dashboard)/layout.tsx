@@ -27,6 +27,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />
+          {business && !business.is_active && (
+            <div role="alert" className="border-b border-crimson/30 bg-crimson/10 px-6 py-2.5 text-sm text-crimson-bright">
+              Your business has been deactivated by the CallFlow AI team — your storefront, widgets, website and AI agent are offline. Contact support to restore it.
+            </div>
+          )}
           <main className="flex-1 p-6">{children}</main>
         </div>
       </div>
