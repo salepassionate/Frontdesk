@@ -88,3 +88,16 @@ test('email tokens are signed, scoped and expire', async () => {
   assert.equal(verifyToken('verify-email', signToken('verify-email', 'user-1', -1)), null);
   assert.equal(verifyToken('verify-email', 'garbage'), null);
 });
+
+test('website map embeds only build Google Maps URLs', async () => {
+  const { mapEmbedUrl, withDefaults, SLUG_PATTERN } = await import('../src/lib/website.ts');
+  assert.equal(mapEmbedUrl('22.5452, 88.3217'), 'https://www.google.com/maps?q=22.5452,88.3217&output=embed');
+  assert.equal(mapEmbedUrl('Bole Rd, Addis Ababa'), 'https://www.google.com/maps?q=Bole%20Rd%2C%20Addis%20Ababa&output=embed');
+  assert.ok(mapEmbedUrl('https://evil.example/x').startsWith('https://www.google.com/maps?q='));
+  assert.equal(mapEmbedUrl('  '), null);
+  const content = withDefaults({ hero: { headline: 'Hi' } }, 'CarFix');
+  assert.equal(content.hero.headline, 'Hi');
+  assert.equal(content.hero.ctaPrimary, 'Book an Appointment');
+  assert.equal(content.title, 'CarFix');
+  assert.ok(SLUG_PATTERN.test('health-care') && !SLUG_PATTERN.test('-bad') && !SLUG_PATTERN.test('a'));
+});

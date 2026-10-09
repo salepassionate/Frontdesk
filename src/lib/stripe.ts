@@ -15,6 +15,23 @@ export async function tenantStripe(businessId: string) {
   return { stripe: new Stripe(secret), publishableKey: row.stripe_publishable_key };
 }
 
+/**
+ * The platform's own Stripe account (plan upgrades, the $29 website builder),
+ * from STRIPE_SECRET_KEY + NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.
+ */
+export function platformStripe() {
+  const secret = process.env.STRIPE_SECRET_KEY ?? '';
+  const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
+  if (!secret || !publishableKey) return null;
+  return { stripe: new Stripe(secret), publishableKey };
+}
+
+/**
+ * Local testing without any Stripe account: DEV_FREE_CHECKOUT=1 lets platform
+ * purchases (website, plans) complete without payment. Never in production.
+ */
+export const devFreeCheckout = () => process.env.NODE_ENV !== 'production' && process.env.DEV_FREE_CHECKOUT === '1';
+
 /** Amount in the currency's smallest unit (zero-decimal currencies stay whole). */
 const ZERO_DECIMAL = ['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'];
 

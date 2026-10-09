@@ -345,7 +345,12 @@ Each phase ends with a working, tested app. Tick items as they land.
       visit" label until the business marks cash paid, /portal/reservations → My Bookings,
       online appointment payment needs a service price + the business's Stripe keys): auto-account on booking, portal pages, reschedule/
       cancel/pay, support tickets, browse catalog, business↔client switch
-- [ ] **Phase 7 — Widget & website builder**: widget config + embed codes,
+- [x] **Phase 7 — Widget & website builder** (done 2026-10-09; embed = script that adds an
+      iframe running /embed/widget with microphone permission; $29 publish uses platform Stripe,
+      or DEV_FREE_CHECKOUT=1 locally; design gaps filled by us: Bottom Left position, lower
+      sections of Clarity/Pulse mirror Serenity, "Book…" buttons open the widget's Book tab,
+      "Call Now" is a tel: link, Footer = tagline, unpublish keeps the paid period; widget
+      "interactions" = opens): widget config + embed codes,
       3 website templates, `/sites/[slug]`, $29 subscription
 - [ ] **Phase 8 — Plans & admin**: Stripe plans + limits, admin panel, suspension
       + appeals, `/blocked`

@@ -1,5 +1,15 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import type { Metadata } from 'next';
+import { DemoSite } from './DemoSite';
 
-export default function Page() {
-  return <main className="flex min-h-screen items-center justify-center p-6"><div className="w-full max-w-xl"><ComingSoon phase={7} what="Widget demo page" /></div></main>;
+export const metadata: Metadata = { title: 'Widget demo — a sample business website' };
+
+type Props = { searchParams: Promise<{ w?: string }> };
+
+/**
+ * A stand-in "customer website" for trying the embed code: it loads
+ * /api/widget-script exactly like a real site would (Widget › demo website).
+ */
+export default async function WidgetDemoPage({ searchParams }: Props) {
+  const { w } = await searchParams;
+  return <DemoSite widgetId={w && /^[0-9a-f-]{36}$/i.test(w) ? w : null} />;
 }

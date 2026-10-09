@@ -1,65 +1,32 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '*.supabase.co',
-      },
-    ],
-  },
   async rewrites() {
     return [
       { source: '/widget.js', destination: '/api/widget-script' },
     ];
   },
   async headers() {
+    const security = [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'X-XSS-Protection', value: '1; mode=block' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), geolocation=()' },
+    ];
     return [
       {
-        // Security headers on every page/route
-        source: '/:path*',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'X-XSS-Protection', value: '1; mode=block' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), geolocation=()' },
-        ],
+        // Every page except the embeddable widget may only be framed by this site.
+        source: '/((?!embed/).*)',
+        headers: [...security, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }],
       },
       {
-        // widget.js is embedded on external customer sites — must allow any origin
-        source: '/widget.js',
-        headers: [
-          { key: 'Access-Control-Allow-Origin', value: '*' },
-          { key: 'Content-Type', value: 'application/javascript' },
-        ],
+        // /embed/widget runs inside an iframe on customers' websites (any origin).
+        source: '/embed/:path*',
+        headers: [...security, { key: 'Content-Security-Policy', value: 'frame-ancestors *' }],
       },
       {
-        // Public widget API routes — called from embedded widget on any domain
-        source: '/api/widget/:path*',
-        headers: [
-          { key: 'Access-Control-Allow-Origin', value: '*' },
-          { key: 'Access-Control-Allow-Methods', value: 'GET, POST, OPTIONS' },
-          { key: 'Access-Control-Allow-Headers', value: 'Content-Type' },
-        ],
-      },
-      {
-        // Realtime routes — called from embedded widget on any domain
-        source: '/api/realtime/:path*',
-        headers: [
-          { key: 'Access-Control-Allow-Origin', value: '*' },
-          { key: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' },
-          { key: 'Access-Control-Allow-Headers', value: 'Content-Type' },
-        ],
-      },
-      {
-        // Appointment confirm — called from embedded widget
-        source: '/api/appointments/confirm',
-        headers: [
-          { key: 'Access-Control-Allow-Origin', value: '*' },
-          { key: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' },
-          { key: 'Access-Control-Allow-Headers', value: 'Content-Type' },
-        ],
+        // The widget loader is included from customers' websites.
+        source: '/:path(widget.js|api/widget-script)',
+        headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
       },
     ];
   },

@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { WebsiteBuilderView } from '@/components/dashboard/website/WebsiteBuilderView';
 
-export default function Page() {
-  return <ComingSoon phase={7} what="Website builder: templates, content editor, publish" />;
+export default function WebsitePage() {
+  return <WebsiteBuilderView />;
 }

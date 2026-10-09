@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { WidgetsView } from '@/components/dashboard/widget/WidgetsView';
 
-export default function Page() {
-  return <ComingSoon phase={7} what="Widget: embed codes, preview, settings" />;
+export default function WidgetPage() {
+  return <WidgetsView />;
 }

@@ -98,6 +98,17 @@ Free-tier notes learned while testing:
 - Call sentiment: when a voice call ends the worker asks Gemini for one word
   (positive / neutral / negative) — one request per call; `CALL_SENTIMENT=off` disables it.
 
+### Widget and website builder
+
+- Dashboard › Widget creates widgets and shows the embed code. The script
+  (`/api/widget-script`, also `/widget.js`) adds an iframe running `/embed/widget` with
+  microphone permission; only `/embed/*` may be framed by other sites (next.config.mjs).
+  Try it on `/widget-demo?w={widget id}` (linked from the Widget page).
+- Website Builder edits the site with a live preview; published sites are at `/sites/{slug}`.
+  Publishing costs $29/month on the **platform** Stripe account (`STRIPE_SECRET_KEY`,
+  `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`). Without them, `DEV_FREE_CHECKOUT=1` (development
+  only, set in `.env.development.local`) publishes for free and records a $0 payment.
+
 ### Client portal
 
 - Clients register at `/portal/register`; the "Confirm your email address" link (Mailpit)
