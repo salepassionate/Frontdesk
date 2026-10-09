@@ -339,7 +339,11 @@ Each phase ends with a working, tested app. Tick items as they land.
       checkout for fixed-price products, Storefront Inquiries/Bookings/Orders tabs with inquiry
       reply + email, delete confirmations, anonymous visitors may use the item-page forms): catalog items (images, Excel import),
       storefront, item pages, inquiries, orders + tracking, Stripe deposits/purchases
-- [ ] **Phase 6 — Client portal**: auto-account on booking, portal pages, reschedule/
+- [x] **Phase 6 — Client portal** (done 2026-10-09; client accounts confirm their email via a
+      signed 24-hour link sent to Mailpit; bookings are matched to the account by email;
+      design gaps filled by us: client picks the business for a support ticket, "Cash at
+      visit" label until the business marks cash paid, /portal/reservations → My Bookings,
+      online appointment payment needs a service price + the business's Stripe keys): auto-account on booking, portal pages, reschedule/
       cancel/pay, support tickets, browse catalog, business↔client switch
 - [ ] **Phase 7 — Widget & website builder**: widget config + embed codes,
       3 website templates, `/sites/[slug]`, $29 subscription

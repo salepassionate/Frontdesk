@@ -2,8 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { UserPlus } from 'lucide-react';
+import { CheckCircle2, UserPlus } from 'lucide-react';
 import { CenteredAuth } from '@/components/auth/CenteredAuth';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/Button';
@@ -11,25 +10,53 @@ import { Field, Input } from '@/components/ui/Field';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
-// Create client account (docs/APP_SPEC.md B4). The video shows a "Check your
-// email" step; email confirmation is added with the email phase, so for now the
-// new client goes straight to their appointments.
+// Create client account (docs/APP_SPEC.md B4), then "Check your email": the
+// confirmation link signs the client in and opens their appointments.
 export default function RegisterPage() {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [sentTo, setSentTo] = useState('');
+  const [resent, setResent] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(''); setBusy(true);
     const fields = new FormData(event.currentTarget);
     try {
-      await api('/api/auth/register', {
+      const { email } = await api<{ email: string }>('/api/auth/register', {
         method: 'POST',
         body: { fullName: fields.get('fullName'), email: fields.get('email'), password: fields.get('password') },
       });
-      router.replace('/portal/appointments');
-    } catch (issue) { setError(errorMessage(issue)); setBusy(false); }
+      setSentTo(email);
+    } catch (issue) { setError(errorMessage(issue)); }
+    finally { setBusy(false); }
+  }
+
+  if (sentTo) {
+    return (
+      <CenteredAuth icon={CheckCircle2} title="Check your email" subtitle="One more step to open your client dashboard">
+        <p className="text-center text-sm text-gray-300">
+          We sent a confirmation link to <b className="text-white">{sentTo}</b>. Click the link to activate your account and access your client dashboard.
+        </p>
+        <div className="mt-5 rounded-xl border border-ink-700 bg-ink-850 p-4">
+          <div className="label-caps mb-3">What to expect</div>
+          <ol className="space-y-2 text-sm text-gray-300">
+            {['Check your inbox (and spam folder)', 'Click the "Confirm your email" link', "You'll be taken directly to your appointments dashboard"].map((step, index) => (
+              <li key={step} className="flex items-center gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-crimson/20 text-xs font-bold text-crimson-bright">{index + 1}</span>{step}
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="mt-5 flex items-center justify-between text-sm">
+          <Link href="/portal/login" className="font-medium text-crimson-bright">Back to login</Link>
+          <button type="button" disabled={resent} className="text-muted hover:text-white disabled:opacity-60"
+            onClick={() => void api('/api/auth/resend-verification', { method: 'POST', body: { email: sentTo } }).then(() => setResent(true))}>
+            {resent ? 'Link sent again' : 'Resend link'}
+          </button>
+        </div>
+      </CenteredAuth>
+    );
   }
 
   return (

@@ -1,6 +1,7 @@
 import { startSession, verifyPassword } from '@/lib/auth';
 import { HttpError, fail, ok, readJson } from '@/lib/api-server';
 import { query } from '@/lib/db';
+import { needsVerification } from '@/lib/verification';
 
 export async function POST(request: Request) {
   try {
@@ -10,6 +11,9 @@ export async function POST(request: Request) {
     );
     if (!user || typeof password !== 'string' || !(await verifyPassword(password, user.password_hash))) {
       throw new HttpError(401, 'Incorrect email or password.');
+    }
+    if (await needsVerification(user.id)) {
+      throw new HttpError(403, 'Please confirm your email first — check your inbox for the link.');
     }
     await startSession(user.id);
     return ok({ ok: true });

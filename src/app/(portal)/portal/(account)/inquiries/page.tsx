@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { InquiriesView } from '@/components/portal/ListsViews';
 
 export default function Page() {
-  return <ComingSoon phase={6} what="My Inquiries and replies" />;
+  return <InquiriesView />;
 }

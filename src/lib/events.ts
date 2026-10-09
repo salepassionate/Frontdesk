@@ -158,6 +158,27 @@ export async function appointmentRescheduled(appointmentId: string, previousStar
   return sent.filter(Boolean) as string[];
 }
 
+/** Portal "Pay in Person (Cash)" (APP_SPEC F2, Flow 12). */
+export async function cashPaymentSelected(appointmentId: string, amount: number | null) {
+  const a = await load(appointmentId);
+  const money = amount ? formatPrice(amount, a.currency) : 'the amount due';
+  await notify(a, 'payment_updated', 'Cash Payment Selected', `${a.customer_name} will pay ${money} in cash for their ${lower(a.terms)}`);
+}
+
+/** Portal "Pay Online" succeeded (Flow 12). */
+export async function appointmentPaidOnline(appointmentId: string, amount: number) {
+  const a = await load(appointmentId);
+  const money = formatPrice(amount, a.currency);
+  await notify(a, 'payment_updated', 'Payment Received', `${a.customer_name} paid ${money} online for their ${lower(a.terms)}`);
+  const sent = await email(a.customer_email, `Payment Received — ${a.business}`, {
+    heading: '✓ Payment Received', business: a.business, greeting: `Hi ${a.customer_name},`,
+    paragraphs: [`Thank you! We received your payment of ${money} for your ${lower(a.terms)}.`],
+    details: [['Date & Time', when(a.scheduled_at, a.timezone, 'long')], ['Item / Service', what(a)], ['Amount paid', money]],
+    button: { label: 'View in Client Portal →', href: appUrl('/portal/appointments') },
+  });
+  return [sent].filter(Boolean) as string[];
+}
+
 export async function cashPaymentRecorded(appointmentId: string, amount: number) {
   const a = await load(appointmentId);
   await notify(a, 'payment_updated', 'Payment Updated', `Payment status changed to cash — ${formatPrice(amount, a.currency)} received`);

@@ -16,7 +16,10 @@ function PortalLoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState('');
+  const [resent, setResent] = useState(false);
+  // ?error=link comes back from an invalid or expired confirmation link.
+  const [error, setError] = useState(() => (params.get('error') === 'link' ? 'That confirmation link is invalid or has expired. Enter your email to get a new confirmation link.' : ''));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,11 +38,18 @@ function PortalLoginForm() {
         <Field label="Email Address">
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
-            <Input name="email" type="email" required autoComplete="email" disabled={busy} className="pl-10" placeholder="you@example.com" />
+            <Input name="email" type="email" required autoComplete="email" disabled={busy} className="pl-10" placeholder="you@example.com"
+              value={email} onChange={event => setEmail(event.target.value)} />
           </div>
         </Field>
         <Field label="Password"><PasswordInput name="password" required autoComplete="current-password" disabled={busy} icon={Lock} /></Field>
         {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+        {/confirm|confirmation/i.test(error) && email && (
+          <button type="button" disabled={resent} className="text-sm text-crimson-bright hover:underline disabled:text-muted disabled:no-underline"
+            onClick={() => void api('/api/auth/resend-verification', { method: 'POST', body: { email } }).then(() => setResent(true))}>
+            {resent ? 'If this email has an account, a new link is on its way.' : 'Resend confirmation link'}
+          </button>
+        )}
         <Button type="submit" size="lg" loading={busy} className="w-full">Sign In</Button>
       </form>
       <p className="mt-5 text-center text-sm text-muted">New here? <Link href="/portal/register" className="font-medium text-crimson-bright">Create a client account</Link></p>

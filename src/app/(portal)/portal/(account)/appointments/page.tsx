@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AppointmentsView } from '@/components/portal/AppointmentsView';
 
 export default function Page() {
-  return <ComingSoon phase={6} what="My Appointments: pay, reschedule, cancel" />;
+  return <AppointmentsView />;
 }

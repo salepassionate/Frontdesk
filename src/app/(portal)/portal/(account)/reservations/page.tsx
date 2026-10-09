@@ -1,5 +1,7 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-  return <ComingSoon phase={6} what="Reservations (not shown in the video — design needed)" />;
+// The original app has an empty /portal/reservations folder; deposit
+// reservations are listed under My Bookings.
+export default function ReservationsPage() {
+  redirect('/portal/bookings');
 }

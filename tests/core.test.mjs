@@ -77,3 +77,14 @@ test('catalog import parses CSV and flags bad rows', async () => {
   assert.deepEqual(rows[1].issues, ['title is required']);
   assert.equal(rows[2].issues.length, 2);
 });
+
+test('email tokens are signed, scoped and expire', async () => {
+  process.env.SECRETS_KEY = 'test-secret';
+  const { signToken, verifyToken } = await import('../src/lib/crypto.ts');
+  const token = signToken('verify-email', 'user-1', 60);
+  assert.equal(verifyToken('verify-email', token), 'user-1');
+  assert.equal(verifyToken('reset-password', token), null);
+  assert.equal(verifyToken('verify-email', token.slice(0, -2) + 'xx'), null);
+  assert.equal(verifyToken('verify-email', signToken('verify-email', 'user-1', -1)), null);
+  assert.equal(verifyToken('verify-email', 'garbage'), null);
+});

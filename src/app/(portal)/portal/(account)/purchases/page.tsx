@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { PurchasesView } from '@/components/portal/ListsViews';
 
 export default function Page() {
-  return <ComingSoon phase={6} what="My Purchases with order tracking" />;
+  return <PurchasesView />;
 }

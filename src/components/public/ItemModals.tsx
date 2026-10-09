@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { loadStripe } from '@stripe/stripe-js';
-import { AddressElement, Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { ArrowLeft, CalendarCheck, CheckCircle2, CreditCard, Loader2, MessageSquare, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { CalendarCheck, CheckCircle2, CreditCard, Loader2, MessageSquare, X } from 'lucide-react';
+import { StripeCheckout } from '@/components/payments/StripeCheckout';
 import { SlotGrid } from '@/components/booking/SlotGrid';
 import { formatSlotTime, useSlots, type Slot } from '@/components/booking/useSlots';
 import { api } from '@/lib/api';
@@ -179,7 +178,6 @@ export function PaymentModal({ item, kind, onClose }: { item: ModalItem; kind: '
   const [ref, setRef] = useState('');
   const amount = kind === 'deposit' ? item.deposit_amount ?? 0 : item.price;
   const money = formatPrice(amount, item.currency);
-  const stripePromise = useMemo(() => (started ? loadStripe(started.publishableKey) : null), [started]);
 
   async function start(event: FormEvent) {
     event.preventDefault();
@@ -203,10 +201,15 @@ export function PaymentModal({ item, kind, onClose }: { item: ModalItem; kind: '
             : 'Payment received. Check your email for your order details and tracking updates.'}</div>
           <div className="font-mono text-xs text-gray-500">Ref: {ref}</div>
         </Success>
-      ) : started && stripePromise ? (
-        <Elements stripe={stripePromise} options={{ clientSecret: started.clientSecret, appearance: { theme: 'night', variables: { colorPrimary: '#dc2626' } } }}>
-          <CheckoutForm item={item} kind={kind} money={money} contact={contact} onBack={() => setStarted(null)} onPaid={setRef} />
-        </Elements>
+      ) : started ? (
+        <StripeCheckout clientSecret={started.clientSecret} publishableKey={started.publishableKey}
+          payLabel={kind === 'deposit' ? `Pay Deposit · ${money}` : `Pay ${money}`} billingName={contact.name} receiptEmail={contact.email}
+          note={`💳 Secured by Stripe${kind === 'deposit' ? ' · Deposit may be refundable if booking is not confirmed.' : ''}`}
+          onBack={() => setStarted(null)}
+          onPaid={async paymentIntentId => {
+            const { ref } = await api<{ ref: string }>('/api/public/payments/confirm', { method: 'POST', body: { itemId: item.id, paymentIntentId } });
+            setRef(ref);
+          }} />
       ) : (
         <form onSubmit={start} className="space-y-4">
           <div className="rounded-xl border border-crimson/30 bg-crimson/10 p-3 text-sm text-gray-200">
@@ -237,44 +240,3 @@ export function PaymentModal({ item, kind, onClose }: { item: ModalItem; kind: '
   );
 }
 
-function CheckoutForm({ item, kind, money, contact, onBack, onPaid }: {
-  item: ModalItem; kind: 'deposit' | 'purchase'; money: string; contact: Contact; onBack: () => void; onPaid: (ref: string) => void;
-}) {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  async function pay(event: FormEvent) {
-    event.preventDefault();
-    if (!stripe || !elements) return;
-    setBusy(true); setError('');
-    const result = await stripe.confirmPayment({
-      elements, redirect: 'if_required',
-      confirmParams: { return_url: window.location.href, receipt_email: contact.email },
-    });
-    if (result.error) { setError(result.error.message ?? 'Payment failed.'); setBusy(false); return; }
-    try {
-      const { ref } = await api<{ ref: string }>('/api/public/payments/confirm', { method: 'POST', body: { itemId: item.id, paymentIntentId: result.paymentIntent.id } });
-      onPaid(ref);
-    } catch (issue) { setError(errorMessage(issue)); setBusy(false); }
-  }
-
-  return (
-    <form onSubmit={pay} className="space-y-4">
-      <p className="text-xs text-muted">💳 Secured by Stripe{kind === 'deposit' ? ' · Deposit may be refundable if booking is not confirmed.' : ''}</p>
-      {kind === 'deposit' && (
-        <div>
-          <div className="label-caps mb-2">Billing Details</div>
-          <AddressElement options={{ mode: 'billing', defaultValues: { name: contact.name } }} />
-        </div>
-      )}
-      <PaymentElement />
-      {error && <p className="text-sm text-crimson-bright">{error}</p>}
-      <button type="submit" disabled={busy || !stripe} className="flex w-full items-center justify-center gap-2 rounded-field bg-primary-gradient py-3 text-sm font-semibold text-white disabled:opacity-60">
-        {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Processing…</> : <><CreditCard className="h-4 w-4" /> {kind === 'deposit' ? `Pay Deposit · ${money}` : `Pay ${money}`}</>}
-      </button>
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white"><ArrowLeft className="h-4 w-4" /> Back</button>
-    </form>
-  );
-}

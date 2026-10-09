@@ -1,10 +1,11 @@
-import { hashPassword, startSession } from '@/lib/auth';
+import { hashPassword } from '@/lib/auth';
 import { HttpError, fail, ok, readJson } from '@/lib/api-server';
 import { query, transaction } from '@/lib/db';
+import { sendVerificationEmail } from '@/lib/verification';
 
 // Client portal registration (docs/APP_SPEC.md B4). Bookings made earlier with the
 // same email show up in the portal automatically because they are matched by email.
-// Email confirmation arrives with the email phase; until then the account is usable at once.
+// The account opens after the "Confirm your email address" link is clicked.
 export async function POST(request: Request) {
   try {
     const { fullName, email, password } = await readJson(request);
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
       await client.query('insert into client_profiles (user_id, full_name, email) values ($1, $2, $3)', [rows[0].id, name, address]);
       return rows[0].id;
     });
-    await startSession(userId);
-    return ok({ ok: true }, 201);
+    await sendVerificationEmail(userId);
+    return ok({ ok: true, email: address }, 201);
   } catch (error) { return fail(error); }
 }

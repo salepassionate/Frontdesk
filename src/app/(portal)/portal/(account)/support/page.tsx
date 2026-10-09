@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { SupportView } from '@/components/portal/SupportView';
 
 export default function Page() {
-  return <ComingSoon phase={6} what="Support tickets" />;
+  return <SupportView />;
 }

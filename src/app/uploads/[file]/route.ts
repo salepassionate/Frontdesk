@@ -10,6 +10,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
       'Content-Type': image.type,
       'Cache-Control': 'public, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
+      // PDFs download instead of opening on this site's origin.
+      ...(image.type === 'application/pdf' ? { 'Content-Disposition': `attachment; filename="${file}"` } : {}),
     },
   });
 }

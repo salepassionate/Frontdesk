@@ -98,6 +98,16 @@ Free-tier notes learned while testing:
 - Call sentiment: when a voice call ends the worker asks Gemini for one word
   (positive / neutral / negative) — one request per call; `CALL_SENTIMENT=off` disables it.
 
+### Client portal
+
+- Clients register at `/portal/register`; the "Confirm your email address" link (Mailpit)
+  signs them in and opens `/portal/appointments`. Unconfirmed client accounts can't sign in;
+  the portal login offers "Resend confirmation link".
+- Everything is matched by the client's email across all businesses: appointments
+  (pay cash / online, reschedule → pending, cancel), deposit bookings, purchases with
+  tracking, inquiries with replies, and support tickets (images/PDF attachments up to 5 MB).
+- "Activate Now" turns a client into a business owner (free plan, industry Other).
+
 ### Catalog, storefront and payments
 
 - Photos are stored on this computer in `./uploads` (git-ignored, served at `/uploads/…`);
