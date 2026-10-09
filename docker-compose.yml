@@ -1,4 +1,4 @@
-# Local Postgres and LiveKit for Frontdesk and the AI receptionist.
+# Local Postgres, LiveKit and Mailpit for Frontdesk and the AI receptionist.
 #   docker compose up -d        start (schema loads automatically on first start)
 #   docker compose down         stop (data is kept in the frontdesk-pg volume)
 #   docker compose down -v      stop and DELETE all data
@@ -14,6 +14,16 @@ services:
       - "127.0.0.1:7880:7880"
       - "127.0.0.1:7881:7881"
       - "127.0.0.1:7882:7882/udp"
+
+  # Local email inbox: the app sends every email here instead of to real
+  # recipients. Read them at http://127.0.0.1:8025 (SMTP on 1025).
+  mail:
+    image: axllent/mailpit:v1.27
+    container_name: frontdesk-mail
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
   db:
     image: postgres:17-alpine

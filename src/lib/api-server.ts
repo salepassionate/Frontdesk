@@ -18,7 +18,8 @@ export function fail(error: unknown) {
   if (error instanceof HttpError) return NextResponse.json({ error: error.message }, { status: error.status });
   // Postgres constraint/trigger violations are user-correctable input problems.
   const pgCode = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
-  const status = pgCode.startsWith('23') || pgCode === 'P0001' ? 400 : 500;
+  // 22P02: malformed value such as a bad uuid in the URL.
+  const status = pgCode.startsWith('23') || pgCode === 'P0001' || pgCode === '22P02' ? 400 : 500;
   if (status === 500) console.error(error);
   return NextResponse.json({ error: errorMessage(error) }, { status });
 }

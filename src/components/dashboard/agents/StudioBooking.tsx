@@ -14,9 +14,13 @@ import { errorMessage } from '@/lib/errors';
 
 type ServiceOption = { id: string; name: string; duration_minutes: number };
 
-/** Agent Studio › Test Live › Book {Term}: manual booking for a customer (docs/APP_SPEC.md C14). */
-export function StudioBooking({ businessId, agentId, term, services, closedDays }: {
-  businessId: string; agentId: string; term: string; services: ServiceOption[]; closedDays: number[];
+/**
+ * Agent Studio › Test Live › Book {Term}: manual booking for a customer
+ * (docs/APP_SPEC.md C14). Also the "+ New {Term}" form on the {Appointments} page.
+ */
+export function StudioBooking({ businessId, agentId = null, term, services, closedDays, onBooked }: {
+  businessId: string; agentId?: string | null; term: string; services: ServiceOption[]; closedDays: number[];
+  onBooked?: () => void;
 }) {
   const toast = useToast();
   const [serviceId, setServiceId] = useState('');
@@ -34,7 +38,7 @@ export function StudioBooking({ businessId, agentId, term, services, closedDays 
     const fields = new FormData(event.currentTarget);
     setBusy(true);
     try {
-      await api('/api/public/appointments', {
+      const { emailed } = await api<{ emailed: string[] }>('/api/public/appointments', {
         method: 'POST',
         body: {
           businessId, agentId, serviceId: serviceId || null, start: slot.start,
@@ -44,7 +48,8 @@ export function StudioBooking({ businessId, agentId, term, services, closedDays 
       });
       const when = `${new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}, ${formatSlotTime(slot.time)}`;
       setBooked({ name: String(fields.get('name')), when });
-      toast.success(`${term} booked`);
+      toast.success(`${term} booked`, emailed.length ? `Confirmation email sent to ${fields.get('email')}` : undefined);
+      onBooked?.();
     } catch (issue) { toast.error(errorMessage(issue)); }
     finally { setBusy(false); }
   }

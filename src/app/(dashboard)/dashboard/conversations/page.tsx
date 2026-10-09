@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { CallLogView } from '@/components/dashboard/calls/CallLogView';
 
-export default function Page() {
-  return <ComingSoon phase={4} what="Call log with transcripts and sentiment" />;
+export default function ConversationsPage() {
+  return <CallLogView />;
 }

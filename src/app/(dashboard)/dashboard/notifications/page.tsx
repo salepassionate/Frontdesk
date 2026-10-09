@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { NotificationsView } from '@/components/dashboard/notifications/NotificationsView';
 
-export default function Page() {
-  return <ComingSoon phase={4} what="Notifications list" />;
+export default function NotificationsPage() {
+  return <NotificationsView />;
 }

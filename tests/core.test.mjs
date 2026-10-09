@@ -51,3 +51,16 @@ test('every industry has service, FAQ and agent templates with unique keys', asy
   assert.equal(SERVICE_TEMPLATES.medical.length, 17);
   assert.equal(FAQ_TEMPLATES.auto_dealership.length, 17);
 });
+
+test('business time zone helpers round-trip datetime-local values', async () => {
+  const { toLocalInput, fromLocalInput, dayKey, formatDuration, timeAgo } = await import('../src/lib/dates.ts');
+  const instant = new Date('2026-10-12T14:45:00Z'); // 10:45 AM in New York (EDT)
+  assert.equal(toLocalInput(instant, 'America/New_York'), '2026-10-12T10:45');
+  assert.equal(fromLocalInput('2026-10-12T10:45', 'America/New_York').toISOString(), instant.toISOString());
+  assert.equal(fromLocalInput('2026-10-12T17:45', 'Africa/Addis_Ababa').toISOString(), instant.toISOString());
+  assert.equal(dayKey('2026-10-13T02:00:00Z', 'America/New_York'), '2026-10-12');
+  assert.equal(fromLocalInput('bad', 'UTC'), null);
+  assert.equal(formatDuration(169), '2:49');
+  assert.equal(formatDuration(null), '—');
+  assert.equal(timeAgo(Date.now() - 3 * 60_000), '3 minutes ago');
+});

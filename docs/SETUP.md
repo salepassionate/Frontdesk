@@ -83,6 +83,21 @@ Free-tier notes learned while testing:
 - When the agent asks to book, the browser gets a `confirm_booking` RPC; the widget shows
   the confirm form and the booking is saved only after the caller confirms.
 
+### Emails and notifications
+
+- `docker compose up -d` also starts **Mailpit** (`frontdesk-mail`): every email the app
+  sends lands in a local inbox at http://127.0.0.1:8025 — nothing reaches real people.
+  `.env.development.local`: `SMTP_URL=smtp://127.0.0.1:1025`, `APP_URL`. Without
+  `SMTP_URL` emails are skipped (bookings still work).
+- All appointment side effects live in `src/lib/events.ts` (notification + customer/owner
+  emails, APP_SPEC §5–6): booked, completed, cancelled, rescheduled, cash paid.
+- Voice bookings: after saving, the Python worker calls `POST /api/internal/events` with the
+  shared secret (`INTERNAL_API_SECRET` here = `FRONTDESK_INTERNAL_SECRET` in
+  `AIReceptionist/.env`, plus `FRONTDESK_URL`). If the app is unreachable the worker writes a
+  plain notification itself and no emails are sent.
+- Call sentiment: when a voice call ends the worker asks Gemini for one word
+  (positive / neutral / negative) — one request per call; `CALL_SENTIMENT=off` disables it.
+
 ## Booking Rules
 
 - One appointment at a time per business, regardless of service. Multi-staff/resource scheduling is not implemented.

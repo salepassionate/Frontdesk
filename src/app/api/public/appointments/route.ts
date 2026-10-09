@@ -1,7 +1,7 @@
 import { HttpError, fail, findBusiness, ok, readJson } from '@/lib/api-server';
 import { currentUser } from '@/lib/auth';
 import { transaction } from '@/lib/db';
-import { termsFor } from '@/constants';
+import { appointmentBooked } from '@/lib/events';
 
 // Form bookings: the widget "Book" tab and the Agent Studio manual booking.
 // The database trigger enforces business hours, future-only and no overlaps.
@@ -24,8 +24,8 @@ export async function POST(request: Request) {
     const source = ownBusiness?.id === businessId ? 'dashboard' : 'form';
 
     const appointment = await transaction(async client => {
-      const business = (await client.query<{ industry_id: string; is_active: boolean }>(
-        'select industry_id, is_active from businesses where id = $1', [businessId],
+      const business = (await client.query<{ is_active: boolean }>(
+        'select is_active from businesses where id = $1', [businessId],
       )).rows[0];
       if (!business?.is_active) throw new HttpError(404, 'This business is not available.');
       let service: { id: string; name: string; duration_minutes: number } | undefined;
@@ -52,13 +52,9 @@ export async function POST(request: Request) {
           String(body.interest ?? '').slice(0, 200), name, email, phone, String(body.budget ?? '').slice(0, 80),
           String(body.notes ?? '').slice(0, 1000), start, service?.duration_minutes ?? 30, source],
       )).rows[0];
-      const term = termsFor(business.industry_id).appointment;
-      await client.query(
-        `insert into notifications (business_id, type, title, description, link) values ($1, 'new_booking', $2, $3, '/dashboard/appointments')`,
-        [businessId, `New ${term} Booked`, `${name} booked ${service?.name ?? 'an appointment'}`],
-      );
       return row;
     });
-    return ok({ appointment }, 201);
+    const emailed = await appointmentBooked(appointment.id);
+    return ok({ appointment, emailed }, 201);
   } catch (error) { return fail(error); }
 }

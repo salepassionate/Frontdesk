@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { LeadsView } from '@/components/dashboard/leads/LeadsView';
 
-export default function Page() {
-  return <ComingSoon phase={4} what="AI-captured leads" />;
+export default function LeadsPage() {
+  return <LeadsView />;
 }

@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AppointmentsView } from '@/components/dashboard/appointments/AppointmentsView';
 
-export default function Page() {
-  return <ComingSoon phase={4} what="Bookings list with reschedule, details drawer, complete" />;
+export default function AppointmentsPage() {
+  return <AppointmentsView />;
 }

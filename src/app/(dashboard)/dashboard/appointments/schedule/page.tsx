@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { ScheduleView } from '@/components/dashboard/appointments/ScheduleView';
 
-export default function Page() {
-  return <ComingSoon phase={4} what="Calendar schedule with cash payments" />;
+export default function SchedulePage() {
+  return <ScheduleView />;
 }

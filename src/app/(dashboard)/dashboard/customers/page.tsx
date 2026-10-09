@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { CustomersView } from '@/components/dashboard/customers/CustomersView';
 
-export default function Page() {
-  return <ComingSoon phase={4} what="Customer profiles and booking history" />;
+export default function CustomersPage() {
+  return <CustomersView />;
 }

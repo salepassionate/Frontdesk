@@ -328,7 +328,10 @@ Each phase ends with a working, tested app. Tick items as they land.
 - [x] **Phase 3 — AI agents + voice widget** (done 2026-10-09; browser → LiveKit → Python receptionist, Whisper + Gemini + Piper, see docs/SETUP.md): agents CRUD + templates + plan limit,
       agent↔services, realtime voice in the browser with tools, VoiceWidget
       (Call/Book tabs, transcript, confirm form), agent Test page
-- [ ] **Phase 4 — Bookings & CRM**: appointments from voice + form, call log with
+- [x] **Phase 4 — Bookings & CRM** (done 2026-10-09; emails go to local Mailpit, see docs/SETUP.md;
+      design gaps filled by us: red clock action = "Mark as pending", lead cards with a status
+      select, business-side cancel/reschedule emails; portal sign-up confirmation email moves to
+      Phase 6): appointments from voice + form, call log with
       transcripts/sentiment, leads, clients/customers, schedules, cash payment,
       notifications, emails
 - [ ] **Phase 5 — Catalog & commerce**: catalog items (images, Excel import),
