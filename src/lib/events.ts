@@ -163,3 +163,147 @@ export async function cashPaymentRecorded(appointmentId: string, amount: number)
   await notify(a, 'payment_updated', 'Payment Updated', `Payment status changed to cash — ${formatPrice(amount, a.currency)} received`);
   return [] as string[];
 }
+
+// ---------------------------------------------------------------------------
+// Catalog commerce: inquiries, deposits, orders (APP_SPEC §5–6, Flows 5, 7, 8)
+// ---------------------------------------------------------------------------
+
+type BusinessContext = { id: string; name: string; currency: string; business_email: string; owner_email: string };
+
+async function businessFor(businessId: string) {
+  const [row] = await query<BusinessContext>(
+    `select b.id, b.name, b.currency, b.email::text as business_email, u.email::text as owner_email
+     from businesses b join users u on u.id = b.owner_id where b.id = $1`,
+    [businessId],
+  );
+  if (!row) throw new Error(`Business ${businessId} not found.`);
+  return { ...row, inbox: row.business_email || row.owner_email };
+}
+
+function notifyBusiness(businessId: string, type: string, title: string, description: string, link: string) {
+  return query(
+    'insert into notifications (business_id, type, title, description, link) values ($1, $2, $3, $4, $5)',
+    [businessId, type, title, description, link],
+  );
+}
+
+type InquiryContext = {
+  business_id: string; client_name: string; client_email: string; client_phone: string; message: string; reply: string; title: string;
+};
+
+async function loadInquiry(inquiryId: string) {
+  const [row] = await query<InquiryContext>(
+    `select q.business_id, q.client_name, q.client_email::text as client_email, q.client_phone, q.message, q.reply, i.title
+     from catalog_inquiries q join catalog_items i on i.id = q.item_id where q.id = $1`,
+    [inquiryId],
+  );
+  return row;
+}
+
+export async function inquiryCreated(inquiryId: string) {
+  const q = await loadInquiry(inquiryId);
+  const b = await businessFor(q.business_id);
+  await notifyBusiness(b.id, 'new_inquiry', 'New Catalog Inquiry', `${q.client_name} asked about "${q.title}"`, '/dashboard/storefront?tab=inquiries');
+  const sent = await email(b.inbox, `New Inquiry — ${q.client_name} asked about ${q.title}`, {
+    heading: '💬 New Catalog Inquiry', business: b.name,
+    paragraphs: [`${q.client_name} has a question about ${q.title}:`, q.message],
+    details: [['Client', q.client_name], ['Email', q.client_email], ['Phone', q.client_phone]],
+    button: { label: 'Reply in Dashboard →', href: appUrl('/dashboard/storefront?tab=inquiries') },
+  });
+  return [sent].filter(Boolean) as string[];
+}
+
+export async function inquiryReplied(inquiryId: string) {
+  const q = await loadInquiry(inquiryId);
+  const b = await businessFor(q.business_id);
+  const sent = await email(q.client_email, `Re: ${q.title} — ${b.name}`, {
+    heading: 'Reply to Your Inquiry', business: b.name, greeting: `Hi ${q.client_name},`,
+    paragraphs: [`${b.name} replied to your question about ${q.title}:`, q.reply],
+    details: [['Your question', q.message]],
+    button: { label: 'View in Client Portal →', href: appUrl('/portal/inquiries') },
+  });
+  return [sent].filter(Boolean) as string[];
+}
+
+export async function depositPaid(bookingId: string) {
+  const [d] = await query<{
+    business_id: string; client_name: string; client_email: string; client_phone: string; deposit_amount: number;
+    stripe_payment_intent_id: string; title: string;
+  }>(
+    `select d.business_id, d.client_name, d.client_email::text as client_email, d.client_phone,
+            d.deposit_amount::float as deposit_amount, d.stripe_payment_intent_id, i.title
+     from item_bookings d join catalog_items i on i.id = d.item_id where d.id = $1`,
+    [bookingId],
+  );
+  const b = await businessFor(d.business_id);
+  const amount = formatPrice(d.deposit_amount, b.currency);
+  await notifyBusiness(b.id, 'new_deposit', 'New Booking Deposit Received', `${d.client_name} paid a ${amount} deposit for ${d.title}`, '/dashboard/storefront?tab=bookings');
+  const sent = await Promise.all([
+    email(d.client_email, `Booking Deposit Confirmed — ${d.title}`, {
+      heading: 'Item Booked!', business: b.name, greeting: `Hi ${d.client_name},`,
+      paragraphs: [`Your booking deposit for ${d.title} was received. ${b.name} will be in touch within 1–2 business days to confirm.`],
+      details: [['Item', d.title], ['Deposit paid', amount], ['Reference', d.stripe_payment_intent_id]],
+      button: { label: 'View My Bookings →', href: appUrl('/portal/bookings') },
+    }),
+    email(b.inbox, `New Booking Deposit — ${d.client_name} reserved ${d.title}`, {
+      heading: 'New Booking Deposit Received', business: b.name,
+      paragraphs: [`${d.client_name} paid a ${amount} deposit to reserve ${d.title}. Please confirm with them within 1–2 business days.`],
+      details: [['Client', d.client_name], ['Email', d.client_email], ['Phone', d.client_phone], ['Stripe ref', d.stripe_payment_intent_id]],
+      button: { label: 'Open Storefront →', href: appUrl('/dashboard/storefront?tab=bookings') },
+    }),
+  ]);
+  return sent.filter(Boolean) as string[];
+}
+
+type OrderContext = {
+  business_id: string; order_number: string; buyer_name: string; buyer_email: string; buyer_phone: string;
+  purchase_price: number; status: string; ship_address: string; ship_city: string; ship_state: string; ship_zip: string; title: string;
+};
+
+async function loadOrder(orderId: string) {
+  const [row] = await query<OrderContext>(
+    `select o.business_id, o.order_number, o.buyer_name, o.buyer_email::text as buyer_email, o.buyer_phone,
+            o.purchase_price::float as purchase_price, o.status, o.ship_address, o.ship_city, o.ship_state, o.ship_zip,
+            coalesce(i.title, 'your item') as title
+     from item_orders o left join catalog_items i on i.id = o.item_id where o.id = $1`,
+    [orderId],
+  );
+  return row;
+}
+
+export async function orderPlaced(orderId: string) {
+  const o = await loadOrder(orderId);
+  const b = await businessFor(o.business_id);
+  const price = formatPrice(o.purchase_price, b.currency);
+  const shipTo = [o.ship_address, o.ship_city, o.ship_state, o.ship_zip].filter(Boolean).join(', ');
+  await notifyBusiness(b.id, 'new_order', 'New Order Received', `${o.buyer_name} purchased ${o.title} for ${price}`, '/dashboard/orders');
+  const sent = await Promise.all([
+    email(o.buyer_email, `Order Confirmed — ${o.title}`, {
+      heading: '🛍 Order Confirmed', business: b.name, greeting: `Hi ${o.buyer_name},`,
+      paragraphs: [`Thank you for your purchase! ${b.name} is preparing your order and will email you tracking updates.`],
+      details: [['Item', o.title], ['Total paid', price], ['Order number', o.order_number], ['Ship to', shipTo]],
+      button: { label: 'Track in Client Portal →', href: appUrl('/portal/purchases') },
+    }),
+    email(b.inbox, `New Order — ${o.buyer_name} purchased ${o.title}`, {
+      heading: 'New Order Received', business: b.name,
+      paragraphs: [`${o.buyer_name} purchased ${o.title} for ${price}.`],
+      details: [['Order number', o.order_number], ['Buyer', o.buyer_name], ['Email', o.buyer_email], ['Phone', o.buyer_phone], ['Ship to', shipTo]],
+      button: { label: 'Open Orders →', href: appUrl('/dashboard/orders') },
+    }),
+  ]);
+  return sent.filter(Boolean) as string[];
+}
+
+/** "Order Update — {Status}: {Item}" to the buyer (Flow 7). */
+export async function orderStatusChanged(orderId: string) {
+  const o = await loadOrder(orderId);
+  const b = await businessFor(o.business_id);
+  const status = o.status.charAt(0).toUpperCase() + o.status.slice(1);
+  const sent = await email(o.buyer_email, `Order Update — ${status}: ${o.title}`, {
+    heading: 'Order Update', business: b.name, greeting: `Hi ${o.buyer_name},`,
+    paragraphs: [`Your order for ${o.title} has been updated to: ${status}.`],
+    details: [['Order number', o.order_number], ['Status', status]],
+    button: { label: 'Track in Client Portal →', href: appUrl('/portal/purchases') },
+  });
+  return [sent].filter(Boolean) as string[];
+}

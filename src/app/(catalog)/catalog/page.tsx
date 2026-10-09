@@ -1,5 +1,8 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import type { Metadata } from 'next';
+import { MarketplaceView } from '@/components/public/MarketplaceView';
 
-export default function Page() {
-  return <main className="flex min-h-screen items-center justify-center p-6"><div className="w-full max-w-xl"><ComingSoon phase={5} what="Marketplace: explore services & products" /></div></main>;
+export const metadata: Metadata = { title: 'Explore Services & Products — CallFlow AI' };
+
+export default function MarketplacePage() {
+  return <MarketplaceView />;
 }

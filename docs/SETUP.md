@@ -98,6 +98,22 @@ Free-tier notes learned while testing:
 - Call sentiment: when a voice call ends the worker asks Gemini for one word
   (positive / neutral / negative) — one request per call; `CALL_SENTIMENT=off` disables it.
 
+### Catalog, storefront and payments
+
+- Photos are stored on this computer in `./uploads` (git-ignored, served at `/uploads/…`);
+  only JPG/PNG/WebP/GIF up to 5 MB, checked by their bytes.
+- Excel import reads `.xlsx` and `.csv` in the browser (old `.xls` must be re-saved as
+  `.xlsx`); the server re-validates every row and saves all rows or none.
+- Public pages: marketplace `/catalog`, item page `/catalog/{id}`, storefront `/store/{slug}`.
+  The item page's AI widget sends `item_id`, so the agent talks about that item and voice
+  bookings are linked to it.
+- Deposits ("Book & Pay Deposit") and purchases ("Buy Now", products with a fixed price) use
+  the **business's own Stripe keys** from Settings › Stripe. Use Stripe **test** keys
+  (`pk_test_…` / `sk_test_…`, free account) and test card 4242 4242 4242 4242 — no real money.
+  Without keys the item page shows "Online payments are not set up". After payment the
+  server re-checks the PaymentIntent with Stripe and records the booking/order once
+  (no webhook needed locally).
+
 ## Booking Rules
 
 - One appointment at a time per business, regardless of service. Multi-staff/resource scheduling is not implemented.

@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { CatalogView } from '@/components/dashboard/catalog/CatalogView';
 
-export default function Page() {
-  return <ComingSoon phase={5} what="Catalog list: stats, filters, Excel import, storefront toggles" />;
+export default function CatalogPage() {
+  return <CatalogView />;
 }

@@ -64,3 +64,16 @@ test('business time zone helpers round-trip datetime-local values', async () => 
   assert.equal(formatDuration(null), '—');
   assert.equal(timeAgo(Date.now() - 3 * 60_000), '3 minutes ago');
 });
+
+test('catalog import parses CSV and flags bad rows', async () => {
+  const { parseCsv, rowsFromSheet } = await import('../src/lib/catalog-import.ts');
+  const sheet = parseCsv('Title,price,item_type,features\r\n"Oil, synthetic",$1,299,service,"Fast; ""Pro"""\n,5,service,\nTires,abc,boat,\n');
+  assert.deepEqual(sheet[1], ['Oil, synthetic', '$1', '299', 'service', 'Fast; "Pro"']);
+  const rows = rowsFromSheet(parseCsv('title,price,item_type,features\n"Oil, synthetic","$1,299",service,"Fast; ""Pro"""\n,5,service,\nTires,abc,boat,\n'));
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows[0].issues, []);
+  assert.equal(rows[0].values.price, '1299');
+  assert.equal(rows[0].values.features, 'Fast; "Pro"');
+  assert.deepEqual(rows[1].issues, ['title is required']);
+  assert.equal(rows[2].issues.length, 2);
+});

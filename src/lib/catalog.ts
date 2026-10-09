@@ -1,0 +1,91 @@
+import { HttpError } from './api-server';
+import { query } from './db';
+import { cleanImageList } from './uploads';
+import { PRICE_TYPES } from './validators';
+
+// Server-only. Catalog item validation shared by create, edit and Excel import.
+
+export const ITEM_TYPES = ['service', 'product', 'listing'] as const;
+export const ITEM_STATUSES = ['active', 'inactive', 'sold', 'completed'] as const;
+
+export const ITEM_COLUMNS = `id, item_type, title, description, category, price::float as price, price_max::float as price_max,
+  price_type, status, visible_to_ai, is_featured, storefront_enabled, images, features, details, agent_id,
+  deposit_amount::float as deposit_amount, address, city, state, zip, created_at, updated_at`;
+
+export type ItemInput = {
+  item_type: string; title: string; description: string; category: string; price: number; price_max: number | null;
+  price_type: string; status: string; visible_to_ai: boolean; is_featured: boolean; storefront_enabled: boolean;
+  images: string[]; features: string[]; details: { key: string; value: string }[]; agent_id: string | null;
+  deposit_amount: number | null; address: string; city: string; state: string; zip: string;
+};
+
+const text = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max);
+
+function money(value: unknown, label: string): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < 0 || amount > 100_000_000) throw new HttpError(400, `${label} must be a positive number.`);
+  return Math.round(amount * 100) / 100;
+}
+
+function bool(value: unknown, fallback: boolean) {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'string') {
+    const lowered = value.trim().toLowerCase();
+    if (['true', 'yes', '1'].includes(lowered)) return true;
+    if (['false', 'no', '0'].includes(lowered)) return false;
+  }
+  return fallback;
+}
+
+/** Validates a create/edit/import payload into a complete item. */
+export function parseItem(body: Record<string, unknown>): ItemInput {
+  const title = text(body.title, 160);
+  if (!title) throw new HttpError(400, 'Title is required.');
+  const itemType = text(body.item_type, 20).toLowerCase() || 'service';
+  if (!(ITEM_TYPES as readonly string[]).includes(itemType)) throw new HttpError(400, `Item type must be one of: ${ITEM_TYPES.join(', ')}.`);
+  const status = text(body.status, 20).toLowerCase() || 'active';
+  if (!(ITEM_STATUSES as readonly string[]).includes(status)) throw new HttpError(400, `Status must be one of: ${ITEM_STATUSES.join(', ')}.`);
+  const priceType = text(body.price_type, 20).toLowerCase() || 'fixed';
+  if (!(PRICE_TYPES as readonly string[]).includes(priceType)) throw new HttpError(400, `Price type must be one of: ${PRICE_TYPES.join(', ')}.`);
+  const price = money(body.price, 'Price') ?? 0;
+  const priceMax = priceType === 'range' ? money(body.price_max, 'Maximum price') : null;
+  if (priceMax !== null && priceMax < price) throw new HttpError(400, 'Maximum price must be at least the price.');
+
+  const features = (Array.isArray(body.features) ? body.features : String(body.features ?? '').split(';'))
+    .map(feature => text(feature, 60)).filter(Boolean);
+  const details = Array.isArray(body.details)
+    ? body.details.map(row => ({ key: text((row as { key?: unknown }).key, 60), value: text((row as { value?: unknown }).value, 200) }))
+      .filter(row => row.key).slice(0, 40)
+    : [];
+  const agentId = typeof body.agent_id === 'string' && /^[0-9a-f-]{36}$/i.test(body.agent_id) ? body.agent_id : null;
+
+  return {
+    item_type: itemType, title, description: text(body.description, 4000), category: text(body.category, 80),
+    price, price_max: priceMax, price_type: priceType, status,
+    visible_to_ai: bool(body.visible_to_ai, true), is_featured: bool(body.is_featured, false),
+    storefront_enabled: bool(body.storefront_enabled, true),
+    images: cleanImageList(body.images), features: [...new Set(features)].slice(0, 30), details, agent_id: agentId,
+    deposit_amount: money(body.deposit_amount, 'Deposit') || null,
+    address: text(body.address, 200), city: text(body.city, 80), state: text(body.state, 40), zip: text(body.zip, 20),
+  };
+}
+
+/** Column list + values for insert/update, in a fixed order. */
+export function itemValues(item: ItemInput) {
+  return [
+    item.item_type, item.title, item.description, item.category, item.price, item.price_max, item.price_type, item.status,
+    item.visible_to_ai, item.is_featured, item.storefront_enabled, item.images, item.features, JSON.stringify(item.details),
+    item.agent_id, item.deposit_amount, item.address, item.city, item.state, item.zip,
+  ];
+}
+
+export const ITEM_FIELDS = `item_type, title, description, category, price, price_max, price_type, status, visible_to_ai,
+  is_featured, storefront_enabled, images, features, details, agent_id, deposit_amount, address, city, state, zip`;
+
+/** The item's agent must be one of the business's own agents. */
+export async function assertOwnAgent(businessId: string, agentId: string | null) {
+  if (!agentId) return;
+  const rows = await query('select id from agents where id = $1 and business_id = $2', [agentId, businessId]);
+  if (!rows.length) throw new HttpError(400, 'Choose one of your AI agents.');
+}

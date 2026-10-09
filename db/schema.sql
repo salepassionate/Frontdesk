@@ -294,6 +294,9 @@ create table item_bookings (
 	created_at timestamptz not null default now()
 );
 
+-- A Stripe payment creates at most one deposit booking.
+create unique index item_bookings_payment_intent on item_bookings(stripe_payment_intent_id) where stripe_payment_intent_id <> '';
+
 create table item_orders (
 	id uuid primary key default gen_random_uuid(),
 	order_number text not null unique default lpad((floor(random() * 100000000))::text, 8, '0'),

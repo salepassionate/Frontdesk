@@ -35,6 +35,14 @@ export async function POST(request: Request) {
         )).rows[0];
         if (!service) throw new HttpError(404, 'That service is no longer available.');
       }
+      // Item page "Schedule": a General Appointment with the item as the interest.
+      let item: { id: string; title: string } | undefined;
+      if (body.itemId) {
+        item = (await client.query(
+          `select id, title from catalog_items where id = $1 and business_id = $2 and status <> 'inactive'`, [body.itemId, businessId],
+        )).rows[0];
+        if (!item) throw new HttpError(404, 'That item is no longer available.');
+      }
       const agentId = body.agentId && /^[0-9a-f-]{36}$/i.test(body.agentId)
         ? (await client.query('select id from agents where id = $1 and business_id = $2', [body.agentId, businessId])).rows[0]?.id ?? null
         : null;
@@ -45,12 +53,12 @@ export async function POST(request: Request) {
       )).rows[0];
       const row = (await client.query<{ id: string; scheduled_at: Date; ends_at: Date }>(
         `insert into appointments (business_id, agent_id, service_id, conversation_id, service_name, interest, customer_name,
-           customer_email, customer_phone, budget, notes, scheduled_at, duration_minutes, status, source)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'confirmed', $14)
+           customer_email, customer_phone, budget, notes, scheduled_at, duration_minutes, status, source, item_id)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'confirmed', $14, $15)
          returning id, scheduled_at, ends_at`,
         [businessId, agentId, service?.id ?? null, conversation.id, service?.name ?? 'General Appointment',
-          String(body.interest ?? '').slice(0, 200), name, email, phone, String(body.budget ?? '').slice(0, 80),
-          String(body.notes ?? '').slice(0, 1000), start, service?.duration_minutes ?? 30, source],
+          item?.title ?? String(body.interest ?? '').slice(0, 200), name, email, phone, String(body.budget ?? '').slice(0, 80),
+          String(body.notes ?? '').slice(0, 1000), start, service?.duration_minutes ?? 30, source, item?.id ?? null],
       )).rows[0];
       return row;
     });

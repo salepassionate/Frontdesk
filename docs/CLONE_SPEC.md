@@ -334,7 +334,10 @@ Each phase ends with a working, tested app. Tick items as they land.
       Phase 6): appointments from voice + form, call log with
       transcripts/sentiment, leads, clients/customers, schedules, cash payment,
       notifications, emails
-- [ ] **Phase 5 — Catalog & commerce**: catalog items (images, Excel import),
+- [x] **Phase 5 — Catalog & commerce** (done 2026-10-09; Stripe paths need the business's
+      Stripe test keys to try — untested without them; design gaps filled by us: "Buy Now"
+      checkout for fixed-price products, Storefront Inquiries/Bookings/Orders tabs with inquiry
+      reply + email, delete confirmations, anonymous visitors may use the item-page forms): catalog items (images, Excel import),
       storefront, item pages, inquiries, orders + tracking, Stripe deposits/purchases
 - [ ] **Phase 6 — Client portal**: auto-account on booking, portal pages, reschedule/
       cancel/pay, support tickets, browse catalog, business↔client switch

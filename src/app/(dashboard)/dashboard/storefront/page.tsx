@@ -1,5 +1,6 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { Suspense } from 'react';
+import { StorefrontView } from '@/components/dashboard/storefront/StorefrontView';
 
-export default function Page() {
-  return <ComingSoon phase={5} what="Storefront management: link, stats, inquiries, bookings, orders" />;
+export default function StorefrontPage() {
+  return <Suspense><StorefrontView /></Suspense>;
 }

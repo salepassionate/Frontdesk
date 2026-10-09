@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { OrdersView } from '@/components/dashboard/orders/OrdersView';
 
-export default function Page() {
-  return <ComingSoon phase={5} what="Orders with tracking events" />;
+export default function OrdersPage() {
+  return <OrdersView />;
 }

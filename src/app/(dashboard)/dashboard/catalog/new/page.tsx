@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { NewItemView } from '@/components/dashboard/catalog/NewItemView';
 
-export default function Page() {
-  return <ComingSoon phase={5} what="Create catalog item form" />;
+export default function NewItemPage() {
+  return <NewItemView />;
 }

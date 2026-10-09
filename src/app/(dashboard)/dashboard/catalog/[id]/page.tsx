@@ -1,5 +1,6 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { ItemDetailView } from '@/components/dashboard/catalog/ItemDetailView';
 
-export default function Page() {
-  return <ComingSoon phase={5} what="Item detail and edit" />;
+export default async function ItemPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <ItemDetailView id={id} />;
 }
