@@ -7,7 +7,7 @@ import { LandingNav } from '@/components/landing/LandingNav';
 import { Typewriter } from '@/components/landing/Typewriter';
 import { HeroGraphic } from '@/components/landing/HeroGraphic';
 import { CountUp } from '@/components/landing/CountUp';
-import { DemoButton } from '@/components/landing/DemoButton';
+import { DemoButton, DemoWidget } from '@/components/landing/DemoButton';
 import { APP_NAME, INDUSTRIES, PLANS } from '@/constants';
 import { cn } from '@/lib/utils';
 
@@ -67,6 +67,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-ink-950 text-gray-300">
       <LandingNav />
+      <DemoWidget />
 
       {/* Hero */}
       <section className="relative flex min-h-screen items-center pt-16">

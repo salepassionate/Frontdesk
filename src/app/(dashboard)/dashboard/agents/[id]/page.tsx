@@ -1,5 +1,6 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AgentStudio } from '@/components/dashboard/agents/AgentStudio';
 
-export default function Page() {
-  return <ComingSoon phase={3} what="Agent Studio: configure and test live voice" />;
+export default async function AgentStudioPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <AgentStudio agentId={id} />;
 }

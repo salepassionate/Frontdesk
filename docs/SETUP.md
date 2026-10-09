@@ -51,10 +51,37 @@ same database. Schema: `db/schema.sql` (v2, ~30 tables, see docs/APP_SPEC.md §7
    `npm run dev -- --hostname 127.0.0.1 --port 5196`.
 3. Sign up at `/signup` (business name, email, password, industry). Emails listed in
    `ADMIN_EMAILS` can also open `/admin`.
-4. Voice receptionist: in `AIReceptionist/.env` set `DATABASE_URL` and
-   `RECEPTIONIST_BUSINESS_ID=<business id>` (optional `RECEPTIONIST_AGENT_ID`); the business needs
+4. Voice receptionist: in `AIReceptionist/.env` set `DATABASE_URL`; the business needs
    an active AI agent. It books into `appointments`, saves messages as `leads`, and logs
-   calls in `conversations`.
+   calls (with transcript) in `conversations`.
+
+### Browser voice calls (all free and local)
+
+Browser → LiveKit (Docker, `--dev` keys `devkey`/`secret`) → Python receptionist worker.
+The app mints a token whose room config dispatches agent `receptionist` with metadata
+`{business_id, agent_id, channel: 'web', source}`, so one worker serves every business.
+
+- `docker compose up -d` also starts `frontdesk-livekit` on `ws://127.0.0.1:7880`
+  (use `127.0.0.1`, not `localhost`: `localhost` resolves to IPv6 and times out).
+- `.env.development.local`: `NEXT_PUBLIC_LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`,
+  `RECEPTIONIST_AGENT_NAME=receptionist`, and `NEXT_PUBLIC_DEMO_BUSINESS_ID` for the landing demo.
+- `AIReceptionist/.env`: `VOICE_PROVIDER=pipeline`, `STT_PROVIDER=whisper`, `WHISPER_MODEL=base`,
+  `TTS_PROVIDER=piper`, `LLM_MODEL=gemini-3.5-flash-lite`, `GOOGLE_API_KEY`, the same LiveKit
+  URL/keys, `NOISE_CANCELLATION=off`, `WORKER_IGNORE_LOAD=1`.
+- Piper voices: `python -m piper.download_voices --data-dir voices en_US-lessac-medium en_US-ryan-medium`
+  (run in `AIReceptionist`; the folder is git-ignored).
+- Start the worker: `.venv/Scripts/python.exe scripts/dev_worker.py`.
+
+Free-tier notes learned while testing:
+- Gemini TTS allows only ~10 requests a day, so speech uses local Piper.
+- Use a concrete Gemini model id: the LiveKit plugin only keeps "thought signatures" for
+  names containing `gemini-3`/`gemini-2.5`; `-latest` aliases fail after the first tool call.
+- Whisper `small` needs more free RAM than this laptop usually has; `base` loads reliably.
+- On a busy laptop the worker's reported CPU load can make LiveKit refuse jobs
+  ("no servers available"); `WORKER_IGNORE_LOAD=1` reports zero load. If dispatch still
+  fails after many worker restarts, `docker restart frontdesk-livekit`.
+- When the agent asks to book, the browser gets a `confirm_booking` RPC; the widget shows
+  the confirm form and the booking is saved only after the caller confirms.
 
 ## Booking Rules
 

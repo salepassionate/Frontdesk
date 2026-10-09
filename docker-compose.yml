@@ -1,8 +1,20 @@
-# Local Postgres for Frontdesk and the AI receptionist.
+# Local Postgres and LiveKit for Frontdesk and the AI receptionist.
 #   docker compose up -d        start (schema loads automatically on first start)
 #   docker compose down         stop (data is kept in the frontdesk-pg volume)
 #   docker compose down -v      stop and DELETE all data
 services:
+  # Real-time audio between the browser voice widget and the Python receptionist
+  # (AIReceptionist). Dev mode uses the fixed key pair devkey / secret.
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: frontdesk-livekit
+    restart: unless-stopped
+    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1"]
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+
   db:
     image: postgres:17-alpine
     container_name: frontdesk-db

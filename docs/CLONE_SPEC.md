@@ -325,7 +325,7 @@ Each phase ends with a working, tested app. Tick items as they land.
       sign-in, onboarding with industry pick
 - [x] **Phase 2 — Business setup** (done 2026-10-08; industry templates in src/constants/presets.ts, source-tagged video/designed): settings, business hours, industry presets
       (services, FAQs, agent templates), services, knowledge
-- [ ] **Phase 3 — AI agents + voice widget**: agents CRUD + templates + plan limit,
+- [x] **Phase 3 — AI agents + voice widget** (done 2026-10-09; browser → LiveKit → Python receptionist, Whisper + Gemini + Piper, see docs/SETUP.md): agents CRUD + templates + plan limit,
       agent↔services, realtime voice in the browser with tools, VoiceWidget
       (Call/Book tabs, transcript, confirm form), agent Test page
 - [ ] **Phase 4 — Bookings & CRM**: appointments from voice + form, call log with

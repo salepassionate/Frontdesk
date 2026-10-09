@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AgentsView } from '@/components/dashboard/agents/AgentsView';
 
-export default function Page() {
-  return <ComingSoon phase={3} what="AI agents: templates, plan limit, edit, assign services" />;
+export default function AgentsPage() {
+  return <AgentsView />;
 }

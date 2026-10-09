@@ -61,7 +61,36 @@ export const VOICES = ['marin', 'cedar', 'alloy', 'ash', 'ballad', 'coral', 'ech
 export const PERSONALITIES = ['professional', 'friendly', 'formal', 'casual'] as const;
 export const INTERRUPTION_LEVELS = ['low', 'medium', 'high'] as const;
 
-export const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const VOICE_LABELS: Record<(typeof VOICES)[number], string> = {
+  marin: 'Marin - Natural Female (recommended)', cedar: 'Cedar - Natural Male (recommended)', alloy: 'Alloy - Neutral',
+  ash: 'Ash - Clear Male', ballad: 'Ballad - Expressive Male', coral: 'Coral - Warm Female', echo: 'Echo - Male',
+  sage: 'Sage - Calm Female', shimmer: 'Shimmer - Soft Female', verse: 'Verse - Versatile Male',
+};
+
+export const INTERRUPTION_LABELS: Record<(typeof INTERRUPTION_LEVELS)[number], string> = {
+  low: 'Low - Let AI finish speaking', medium: 'Medium - Balanced', high: 'High - Interrupt immediately',
+};
+
+/** Agent languages: English first, then alphabetical (APP_SPEC C13). ISO 639-1 codes. */
+export const LANGUAGES: { code: string; name: string }[] = [
+  { code: 'en', name: 'English' },
+  ...([
+    ['af', 'Afrikaans'], ['sq', 'Albanian'], ['am', 'Amharic'], ['ar', 'Arabic'], ['hy', 'Armenian'], ['az', 'Azerbaijani'],
+    ['eu', 'Basque'], ['be', 'Belarusian'], ['bn', 'Bengali'], ['bs', 'Bosnian'], ['bg', 'Bulgarian'], ['ca', 'Catalan'],
+    ['zh', 'Chinese (Mandarin)'], ['hr', 'Croatian'], ['cs', 'Czech'], ['da', 'Danish'], ['nl', 'Dutch'], ['et', 'Estonian'],
+    ['fi', 'Finnish'], ['fr', 'French'], ['gl', 'Galician'], ['ka', 'Georgian'], ['de', 'German'], ['el', 'Greek'],
+    ['gu', 'Gujarati'], ['he', 'Hebrew'], ['hi', 'Hindi'], ['hu', 'Hungarian'], ['is', 'Icelandic'], ['id', 'Indonesian'],
+    ['ga', 'Irish'], ['it', 'Italian'], ['ja', 'Japanese'], ['kn', 'Kannada'], ['kk', 'Kazakh'], ['ko', 'Korean'],
+    ['lv', 'Latvian'], ['lt', 'Lithuanian'], ['mk', 'Macedonian'], ['ms', 'Malay'], ['ml', 'Malayalam'], ['mr', 'Marathi'],
+    ['ne', 'Nepali'], ['no', 'Norwegian'], ['om', 'Oromo'], ['fa', 'Persian'], ['pl', 'Polish'], ['pt', 'Portuguese'],
+    ['pa', 'Punjabi'], ['ro', 'Romanian'], ['ru', 'Russian'], ['sr', 'Serbian'], ['sk', 'Slovak'], ['sl', 'Slovenian'],
+    ['so', 'Somali'], ['es', 'Spanish'], ['sw', 'Swahili'], ['sv', 'Swedish'], ['tl', 'Tagalog'], ['ta', 'Tamil'],
+    ['te', 'Telugu'], ['th', 'Thai'], ['ti', 'Tigrinya'], ['tr', 'Turkish'], ['uk', 'Ukrainian'], ['ur', 'Urdu'],
+    ['uz', 'Uzbek'], ['vi', 'Vietnamese'], ['cy', 'Welsh'], ['yo', 'Yoruba'], ['zu', 'Zulu'],
+  ] as const).map(([code, name]) => ({ code, name })),
+];
+
+export const DAYS_OF_WEEK =['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export const CURRENCIES: { code: string; name: string }[] = [
   { code: 'USD', name: 'US Dollar' }, { code: 'EUR', name: 'Euro' }, { code: 'GBP', name: 'British Pound' },
