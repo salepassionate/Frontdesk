@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ImagePlus, Loader2, Plus, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Toggle } from '@/components/ui/Toggle';
@@ -22,10 +22,19 @@ async function upload(file: File) {
   return data.url as string;
 }
 
-export function PhotoPicker({ images, onChange }: { images: string[]; onChange: (images: string[]) => void }) {
+/**
+ * Photos with captions. The AI receptionist narrates the captions when it
+ * shows the photos to a caller, so each caption should say what the photo
+ * shows. "Suggest caption" asks Gemini for a factual draft the owner edits.
+ */
+export function PhotoPicker({ images, captions, title, onChange }: {
+  images: string[]; captions: Record<string, string>; title?: string;
+  onChange: (images: string[], captions: Record<string, string>) => void;
+}) {
   const toast = useToast();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [suggesting, setSuggesting] = useState<string | null>(null);
 
   async function add(files: FileList | null) {
     if (!files?.length) return;
@@ -35,29 +44,64 @@ export function PhotoPicker({ images, onChange }: { images: string[]; onChange: 
       try { added.push(await upload(file)); toast.success('1 photo uploaded'); }
       catch (issue) { toast.error(errorMessage(issue)); }
     }
-    onChange([...images, ...added].slice(0, 12));
+    onChange([...images, ...added].slice(0, 12), captions);
     setBusy(false);
     if (input.current) input.current.value = '';
   }
 
+  function remove(url: string) {
+    onChange(images.filter(item => item !== url), Object.fromEntries(Object.entries(captions).filter(([key]) => key !== url)));
+  }
+
+  function move(url: string, step: number) {
+    const from = images.indexOf(url);
+    const to = from + step;
+    if (to < 0 || to >= images.length) return;
+    const next = [...images];
+    [next[from], next[to]] = [next[to], next[from]];
+    onChange(next, captions);
+  }
+
+  async function suggest(url: string) {
+    setSuggesting(url);
+    try {
+      const { caption } = await api<{ caption: string }>('/api/catalog/caption', { method: 'POST', body: { image: url, title } });
+      onChange(images, { ...captions, [url]: caption });
+    } catch (issue) { toast.error(errorMessage(issue)); }
+    finally { setSuggesting(null); }
+  }
+
   return (
-    <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+    <div className="space-y-3">
+      {images.length > 0 && <p className="text-xs text-muted">Your AI shows these photos to callers in this order and says each caption out loud, like an agent giving a tour.</p>}
       {images.map((url, index) => (
-        <div key={url} className="group relative aspect-square overflow-hidden rounded-xl border border-ink-700 bg-ink-850">
-          {/* eslint-disable-next-line @next/next/no-img-element -- local uploads, any size */}
-          <img src={url} alt="" className="h-full w-full object-cover" />
-          {index === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-crimson px-1.5 py-0.5 text-[10px] font-semibold text-white">Cover</span>}
-          <button type="button" onClick={() => onChange(images.filter(item => item !== url))} aria-label="Remove photo"
-            className="absolute right-1.5 top-1.5 rounded-full bg-black/70 p-1 text-white opacity-0 transition group-hover:opacity-100 focus:opacity-100">
-            <X className="h-3 w-3" />
-          </button>
+        <div key={url} className="flex gap-3 rounded-xl border border-ink-700 bg-ink-850 p-2.5">
+          <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg">
+            {/* eslint-disable-next-line @next/next/no-img-element -- local uploads, any size */}
+            <img src={url} alt="" className="h-full w-full object-cover" />
+            {index === 0 && <span className="absolute left-1 top-1 rounded bg-crimson px-1.5 py-0.5 text-[10px] font-semibold text-white">Cover</span>}
+          </div>
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Textarea rows={2} value={captions[url] ?? ''} maxLength={300} aria-label={`Caption for photo ${index + 1}`}
+              placeholder="What does this photo show? e.g. Bright living room with a balcony facing the park"
+              onChange={event => onChange(images, { ...captions, [url]: event.target.value })} />
+            <div className="flex flex-wrap items-center gap-1">
+              <Button type="button" size="sm" variant="ghost" loading={suggesting === url} disabled={suggesting !== null} onClick={() => void suggest(url)}>
+                <Sparkles className="h-3.5 w-3.5" /> Suggest caption
+              </Button>
+              <span className="flex-1" />
+              <button type="button" onClick={() => move(url, -1)} disabled={index === 0} aria-label="Move photo up" className="rounded p-1.5 text-gray-400 hover:text-white disabled:opacity-30"><ArrowUp className="h-3.5 w-3.5" /></button>
+              <button type="button" onClick={() => move(url, 1)} disabled={index === images.length - 1} aria-label="Move photo down" className="rounded p-1.5 text-gray-400 hover:text-white disabled:opacity-30"><ArrowDown className="h-3.5 w-3.5" /></button>
+              <button type="button" onClick={() => remove(url)} aria-label="Remove photo" className="rounded p-1.5 text-crimson/80 hover:text-crimson-bright"><X className="h-3.5 w-3.5" /></button>
+            </div>
+          </div>
         </div>
       ))}
       {images.length < 12 && (
         <button type="button" onClick={() => input.current?.click()} disabled={busy}
-          className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-ink-600 text-xs text-gray-400 transition hover:border-crimson/60 hover:text-white">
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ink-600 py-4 text-xs text-gray-400 transition hover:border-crimson/60 hover:text-white">
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
-          Add Photo
+          Add Photos
         </button>
       )}
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={event => void add(event.target.files)} />
@@ -108,7 +152,8 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
 
   return (
     <div className="space-y-6">
-      <Section title="Photos"><PhotoPicker images={value.images} onChange={images => set('images', images)} /></Section>
+      <Section title="Photos"><PhotoPicker images={value.images} captions={value.photo_captions} title={value.title}
+        onChange={(images, captions) => onChange({ ...value, images, photo_captions: captions })} /></Section>
 
       <Section title="Item Type">
         <div className="flex flex-wrap gap-2">

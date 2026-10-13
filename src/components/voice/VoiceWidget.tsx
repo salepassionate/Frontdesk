@@ -9,7 +9,7 @@ import { APP_NAME, type IndustryTerms } from '@/constants';
 import { BookingWizard, type WizardService } from './BookingWizard';
 import { ConfirmDetailsForm, formatSlot } from './ConfirmDetailsForm';
 import { TypeQuestion } from './TypeQuestion';
-import { ChatCardView } from './ChatCards';
+import { ChatCardView, cardProgress } from './ChatCards';
 import { useVoiceCall, type VoiceCallSource } from './useVoiceCall';
 
 type WidgetData = {
@@ -122,8 +122,8 @@ export function VoiceWidget({
                       <div className={cn('text-xs', t.faint)}>Conversation will appear here</div>
                       <p className={cn('mt-3 max-w-[260px] text-sm', t.soft)}>{greeting || 'Hi there! 👋 Great to hear from you! What can I help you with?'}</p>
                     </div>
-                  ) : call.transcript.map(line => line.card ? (
-                    <div key={line.id} className="pl-8"><ChatCardView card={line.card} light={light} /></div>
+                  ) : call.transcript.map((line, index) => line.card ? (
+                    <div key={line.id} className="pl-8"><ChatCardView card={line.card} light={light} progress={cardProgress(call.transcript, index)} /></div>
                   ) : (
                     <div key={line.id} className={cn('flex items-end gap-2', line.role === 'user' && 'flex-row-reverse')}>
                       <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full', t.avatar)}>

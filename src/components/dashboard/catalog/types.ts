@@ -7,7 +7,7 @@ export type ItemStatus = 'active' | 'inactive' | 'sold' | 'completed';
 export type CatalogItem = {
   id: string; item_type: ItemType; title: string; description: string; category: string; price: number;
   price_max: number | null; price_type: string; status: ItemStatus; visible_to_ai: boolean; is_featured: boolean;
-  storefront_enabled: boolean; images: string[]; features: string[]; details: { key: string; value: string }[];
+  storefront_enabled: boolean; images: string[]; photo_captions: Record<string, string>; features: string[]; details: { key: string; value: string }[];
   agent_id: string | null; deposit_amount: number | null; address: string; city: string; state: string; zip: string;
   created_at: string; updated_at: string;
 };
@@ -34,7 +34,7 @@ export function emptyDraft(industry: string): ItemDraft {
   const type = presetFor(industry).itemTypes[0].value as ItemType;
   return {
     item_type: type, title: '', description: '', category: '', price: 0, price_max: null, price_type: 'fixed', status: 'active',
-    visible_to_ai: true, is_featured: false, storefront_enabled: true, images: [], features: [],
+    visible_to_ai: true, is_featured: false, storefront_enabled: true, images: [], photo_captions: {}, features: [],
     details: (presetFor(industry).detailKeys[type] ?? []).map(key => ({ key, value: '' })),
     agent_id: null, deposit_amount: null, address: '', city: '', state: '', zip: '',
   };

@@ -9,14 +9,14 @@ export const ITEM_TYPES = ['service', 'product', 'listing'] as const;
 export const ITEM_STATUSES = ['active', 'inactive', 'sold', 'completed'] as const;
 
 export const ITEM_COLUMNS = `id, item_type, title, description, category, price::float as price, price_max::float as price_max,
-  price_type, status, visible_to_ai, is_featured, storefront_enabled, images, features, details, agent_id,
+  price_type, status, visible_to_ai, is_featured, storefront_enabled, images, photo_captions, features, details, agent_id,
   deposit_amount::float as deposit_amount, address, city, state, zip, created_at, updated_at`;
 
 export type ItemInput = {
   item_type: string; title: string; description: string; category: string; price: number; price_max: number | null;
   price_type: string; status: string; visible_to_ai: boolean; is_featured: boolean; storefront_enabled: boolean;
-  images: string[]; features: string[]; details: { key: string; value: string }[]; agent_id: string | null;
-  deposit_amount: number | null; address: string; city: string; state: string; zip: string;
+  images: string[]; photo_captions: Record<string, string>; features: string[]; details: { key: string; value: string }[];
+  agent_id: string | null; deposit_amount: number | null; address: string; city: string; state: string; zip: string;
 };
 
 const text = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max);
@@ -58,6 +58,10 @@ export function parseItem(body: Record<string, unknown>): ItemInput {
     ? body.details.map(row => ({ key: text((row as { key?: unknown }).key, 60), value: text((row as { value?: unknown }).value, 200) }))
       .filter(row => row.key).slice(0, 40)
     : [];
+  const images = cleanImageList(body.images);
+  // Captions are keyed by photo URL so reordering photos keeps them; captions of removed photos are dropped.
+  const rawCaptions = body.photo_captions && typeof body.photo_captions === 'object' ? body.photo_captions as Record<string, unknown> : {};
+  const photoCaptions = Object.fromEntries(images.map(url => [url, text(rawCaptions[url], 300)]).filter(([, caption]) => caption));
   const agentId = typeof body.agent_id === 'string' && /^[0-9a-f-]{36}$/i.test(body.agent_id) ? body.agent_id : null;
 
   return {
@@ -65,7 +69,7 @@ export function parseItem(body: Record<string, unknown>): ItemInput {
     price, price_max: priceMax, price_type: priceType, status,
     visible_to_ai: bool(body.visible_to_ai, true), is_featured: bool(body.is_featured, false),
     storefront_enabled: bool(body.storefront_enabled, true),
-    images: cleanImageList(body.images), features: [...new Set(features)].slice(0, 30), details, agent_id: agentId,
+    images, photo_captions: photoCaptions, features: [...new Set(features)].slice(0, 30), details, agent_id: agentId,
     deposit_amount: money(body.deposit_amount, 'Deposit') || null,
     address: text(body.address, 200), city: text(body.city, 80), state: text(body.state, 40), zip: text(body.zip, 20),
   };
@@ -75,13 +79,13 @@ export function parseItem(body: Record<string, unknown>): ItemInput {
 export function itemValues(item: ItemInput) {
   return [
     item.item_type, item.title, item.description, item.category, item.price, item.price_max, item.price_type, item.status,
-    item.visible_to_ai, item.is_featured, item.storefront_enabled, item.images, item.features, JSON.stringify(item.details),
+    item.visible_to_ai, item.is_featured, item.storefront_enabled, item.images, JSON.stringify(item.photo_captions), item.features, JSON.stringify(item.details),
     item.agent_id, item.deposit_amount, item.address, item.city, item.state, item.zip,
   ];
 }
 
 export const ITEM_FIELDS = `item_type, title, description, category, price, price_max, price_type, status, visible_to_ai,
-  is_featured, storefront_enabled, images, features, details, agent_id, deposit_amount, address, city, state, zip`;
+  is_featured, storefront_enabled, images, photo_captions, features, details, agent_id, deposit_amount, address, city, state, zip`;
 
 /** The item's agent must be one of the business's own agents. */
 export async function assertOwnAgent(businessId: string, agentId: string | null) {

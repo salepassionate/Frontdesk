@@ -3,14 +3,51 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Home, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { ChatCard } from './useVoiceCall';
+import type { ChatCard, TranscriptLine } from './useVoiceCall';
+
+const SENTENCE_END = /[.!?\u1362]+(?=\s|$)/;
+const words = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []);
 
 /**
- * Cards the AI shows in the conversation while it talks (AI Skills Phase B):
- * matching listings, a listing's photos, or a two-listing comparison.
- * Links open the public item page in a new tab (the widget may be framed).
+ * Which photo of a narrated tour (the card at `index`) the agent is talking
+ * about. Agent transcripts arrive in step with its audio, so the gallery
+ * follows the speech: a sentence that shares two or more words with a
+ * photo's caption shows that photo; "another view" (said for photos without
+ * a caption) moves one on. Without captions, or when the agent speaks in
+ * another script than the captions (Amharic speech, English captions), it
+ * moves one photo per finished sentence instead. Other cards ignore this.
  */
-export function ChatCardView({ card, light }: { card: ChatCard; light?: boolean }) {
+export function cardProgress(transcript: TranscriptLine[], index: number) {
+  const card = transcript[index]?.card;
+  if (card?.type !== 'photos') return 0;
+  let spoken = '';
+  for (const line of transcript.slice(index + 1)) {
+    if (line.role === 'user') break;
+    if (!line.card) spoken += ` ${line.text}`;
+  }
+  const sentences = spoken.split(new RegExp(`(?<=${SENTENCE_END.source})`)).map(part => part.trim()).filter(Boolean);
+  const captions = (card.captions ?? []).map(caption => words(caption));
+  const ethiopic = /[\u1200-\u137f]/;
+  const byCaption = captions.some(caption => caption.size > 0)
+    && ethiopic.test(spoken) === ethiopic.test((card.captions ?? []).join(' '));
+  const last = card.images.length - 1;
+  if (!byCaption) return Math.min(sentences.filter(sentence => SENTENCE_END.test(sentence.slice(-1))).length, last);
+  let current = 0;
+  for (const sentence of sentences) {
+    const said = words(sentence);
+    let best = -1;
+    let bestScore = 1;
+    captions.forEach((caption, photo) => {
+      const score = [...caption].filter(word => said.has(word)).length;
+      if (score > bestScore) { best = photo; bestScore = score; }
+    });
+    if (best >= 0) current = best;
+    else if (/another view/i.test(sentence)) current = Math.min(current + 1, last);
+  }
+  return current;
+}
+
+export function ChatCardView({ card, light, progress = 0 }: { card: ChatCard; light?: boolean; progress?: number }) {
   const box = cn('overflow-hidden rounded-xl border', light ? 'border-gray-200 bg-white' : 'border-white/10 bg-white/5');
   const title = light ? 'text-gray-900' : 'text-white';
   const muted = light ? 'text-gray-500' : 'text-gray-400';
@@ -36,7 +73,7 @@ export function ChatCardView({ card, light }: { card: ChatCard; light?: boolean 
     );
   }
 
-  if (card.type === 'photos') return <Gallery card={card} light={light} box={box} titleClass={title} />;
+  if (card.type === 'photos') return <Gallery card={card} light={light} box={box} titleClass={title} progress={progress} />;
 
   return (
     <div className={cn(box, 'w-full')}>
@@ -61,12 +98,15 @@ export function ChatCardView({ card, light }: { card: ChatCard; light?: boolean 
   );
 }
 
-function Gallery({ card, light, box, titleClass }: {
-  card: Extract<ChatCard, { type: 'photos' }>; light?: boolean; box: string; titleClass: string;
+function Gallery({ card, light, box, titleClass, progress }: {
+  card: Extract<ChatCard, { type: 'photos' }>; light?: boolean; box: string; titleClass: string; progress: number;
 }) {
-  const [index, setIndex] = useState(0);
+  // Follows the agent's narration until the viewer flips photos themselves.
+  const [manual, setManual] = useState<number | null>(null);
   const count = card.images.length;
-  const go = (step: number) => setIndex(current => (current + step + count) % count);
+  const index = manual ?? Math.min(progress, count - 1);
+  const go = (step: number) => setManual((index + step + count) % count);
+  const caption = card.captions?.[index];
   return (
     <div className={cn(box, 'w-full')}>
       <div className="relative">
@@ -80,6 +120,7 @@ function Gallery({ card, light, box, titleClass }: {
           </>
         )}
       </div>
+      {caption && <p className={cn('px-2.5 pt-2 text-[12px] leading-snug', light ? 'text-gray-700' : 'text-gray-200')}>{caption}</p>}
       <a href={card.url} target="_blank" rel="noreferrer" className={cn('flex items-center justify-between px-2.5 py-2 text-[12px] font-semibold', titleClass)}>
         {card.title}<ExternalLink className={cn('h-3.5 w-3.5', light ? 'text-gray-400' : 'text-gray-500')} />
       </a>

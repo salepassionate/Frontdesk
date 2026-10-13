@@ -261,6 +261,7 @@ create table catalog_items (
 	is_featured boolean not null default false,
 	storefront_enabled boolean not null default true,
 	images text[] not null default '{}',
+	photo_captions jsonb not null default '{}', -- image url -> owner-approved caption the AI narrates
 	features text[] not null default '{}',
 	details jsonb not null default '[]',
 	agent_id uuid references agents(id) on delete set null,

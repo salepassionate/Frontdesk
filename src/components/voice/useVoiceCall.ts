@@ -21,7 +21,7 @@ export type TranscriptLine = { id: string; role: 'assistant' | 'user'; text: str
 export type PropertyCard = { id: string; title: string; price: string; location: string; facts: string[]; status: string; image: string; url: string };
 export type ChatCard =
   | { type: 'properties'; items: PropertyCard[] }
-  | { type: 'photos'; title: string; images: string[]; url: string }
+  | { type: 'photos'; title: string; images: string[]; captions?: string[]; url: string }
   | { type: 'compare'; items: { title: string; image: string; url: string }[]; rows: { label: string; values: string[] }[] };
 export type BookingDetails = {
   start: string; end: string; time_zone: string; name: string; phone: string; email: string; notes: string; budget: string;

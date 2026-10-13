@@ -6,7 +6,7 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/Feedback';
 import { ConfirmDetailsForm } from '@/components/voice/ConfirmDetailsForm';
 import { TypeQuestion } from '@/components/voice/TypeQuestion';
-import { ChatCardView } from '@/components/voice/ChatCards';
+import { ChatCardView, cardProgress } from '@/components/voice/ChatCards';
 import { useVoiceCall } from '@/components/voice/useVoiceCall';
 import { cn } from '@/lib/utils';
 
@@ -95,8 +95,8 @@ export function StudioVoiceCall({ businessId, agent, term }: {
         <div ref={transcriptRef} className="mt-4 max-h-[520px] min-h-[320px] flex-1 space-y-3 overflow-y-auto px-5">
           {call.transcript.length === 0 ? (
             <EmptyState icon={MessageSquare} title="No conversation yet" description="Start a call or type a question below — the agent always answers out loud" />
-          ) : call.transcript.map(line => line.card ? (
-            <div key={line.id} className="max-w-[85%]"><ChatCardView card={line.card} /></div>
+          ) : call.transcript.map((line, index) => line.card ? (
+            <div key={line.id} className="max-w-[85%]"><ChatCardView card={line.card} progress={cardProgress(call.transcript, index)} /></div>
           ) : (
             <div key={line.id} className={cn('flex flex-col', line.role === 'user' ? 'items-end' : 'items-start')}>
               <div className={cn('max-w-[85%] rounded-2xl px-4 py-2.5 text-sm', line.role === 'user' ? 'bg-ink-700 text-gray-100' : 'bg-[#2a1416] text-gray-100')}>

@@ -169,6 +169,12 @@ Free-tier notes learned while testing:
   On web calls they also send cards (listings, photo gallery, comparison table) to the widget on
   the `frontdesk.cards` topic (`src/components/voice/ChatCards.tsx`). Search reads the listing's
   category (For Sale / For Rent) and the Sub-city, Bedrooms and Size (m²) details.
+- Photo captions (Catalog › item › Photos & Captions): the AI narrates them in a photo tour,
+  one sentence per photo, and the widget gallery follows its speech (`cardProgress` in
+  `ChatCards.tsx` matches spoken words to captions). "Suggest caption" drafts one with Gemini
+  (`GOOGLE_API_KEY`, free AI Studio key, in `.env.development.local`); the owner edits it. After
+  the tour the AI invites a site visit or takes the caller's details as a lead. Existing
+  databases: run `db/migrations/2026-10-14-photo-captions.sql` once.
 - The receptionist (AIReceptionist `receptionist/db.py`) reads the same tables at the start of
   each call, gets full listing details (location, specs, status, deposit), and follows an
   accuracy rule: it only states facts from the skills, FAQs, services and listings.

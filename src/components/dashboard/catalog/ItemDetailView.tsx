@@ -29,6 +29,7 @@ export function ItemDetailView({ id }: { id: string }) {
   const [agents, setAgents] = useState<{ id: string; name: string; is_active: boolean }[]>([]);
   const [editing, setEditing] = useState<ItemDraft | null>(null);
   const [addingPhotos, setAddingPhotos] = useState(false);
+  const [photos, setPhotos] = useState<{ images: string[]; captions: Record<string, string> }>({ images: [], captions: {} });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -111,7 +112,7 @@ export function ItemDetailView({ id }: { id: string }) {
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
               <span>🖼 {item.images.length} photos · First photo is the cover</span>
-              <Button size="sm" variant="ghost" onClick={() => setAddingPhotos(true)}><ImagePlus className="h-4 w-4" /> Add Photos</Button>
+              <Button size="sm" variant="ghost" onClick={() => { setPhotos({ images: item.images, captions: item.photo_captions ?? {} }); setAddingPhotos(true); }}><ImagePlus className="h-4 w-4" /> Photos & Captions</Button>
             </div>
           </Card>
 
@@ -219,9 +220,9 @@ export function ItemDetailView({ id }: { id: string }) {
         </Modal>
       )}
       {addingPhotos && (
-        <Modal open onClose={() => setAddingPhotos(false)} size="lg" title="Photos" subtitle="First photo is the cover"
-          footer={<Button onClick={() => setAddingPhotos(false)}>Done</Button>}>
-          <PhotoPicker images={item.images} onChange={images => void save({ ...draft, images }, 'Photos updated')} />
+        <Modal open onClose={() => setAddingPhotos(false)} size="lg" title="Photos & Captions" subtitle="First photo is the cover · your AI narrates the captions"
+          footer={<><Button variant="ghost" onClick={() => setAddingPhotos(false)}>Cancel</Button><Button loading={busy} onClick={() => void save({ ...draft, images: photos.images, photo_captions: photos.captions }, 'Photos updated')}>Save</Button></>}>
+          <PhotoPicker images={photos.images} captions={photos.captions} title={item.title} onChange={(images, captions) => setPhotos({ images, captions })} />
         </Modal>
       )}
       <Modal open={confirmDelete} onClose={() => setConfirmDelete(false)} size="sm" title="Delete item?" subtitle={`"${item.title}" will be removed from your catalog, storefront and AI agent.`}
