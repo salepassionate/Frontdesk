@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Bot, CheckCircle2, Mic, Phone, Star, User, X } from 'lucide-react';
+import { Bot, CheckCircle2, Mic, MicOff, Phone, Star, User, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
 import { APP_NAME, type IndustryTerms } from '@/constants';
 import { BookingWizard, type WizardService } from './BookingWizard';
 import { ConfirmDetailsForm, formatSlot } from './ConfirmDetailsForm';
+import { TypeQuestion } from './TypeQuestion';
+import { ChatCardView } from './ChatCards';
 import { useVoiceCall, type VoiceCallSource } from './useVoiceCall';
 
 type WidgetData = {
@@ -120,7 +122,9 @@ export function VoiceWidget({
                       <div className={cn('text-xs', t.faint)}>Conversation will appear here</div>
                       <p className={cn('mt-3 max-w-[260px] text-sm', t.soft)}>{greeting || 'Hi there! 👋 Great to hear from you! What can I help you with?'}</p>
                     </div>
-                  ) : call.transcript.map(line => (
+                  ) : call.transcript.map(line => line.card ? (
+                    <div key={line.id} className="pl-8"><ChatCardView card={line.card} light={light} /></div>
+                  ) : (
                     <div key={line.id} className={cn('flex items-end gap-2', line.role === 'user' && 'flex-row-reverse')}>
                       <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full', t.avatar)}>
                         {line.role === 'user' ? <User className="h-3 w-3" /> : <Bot className="h-3 w-3" />}
@@ -134,8 +138,12 @@ export function VoiceWidget({
                 </div>
                 <div className={cn('flex flex-col items-center gap-2 border-t px-4 py-4', t.line)}>
                   {live ? (
-                    <div className="flex w-full items-center justify-between">
-                      <span className={cn('flex items-center gap-1.5 text-xs', t.soft)}><span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ backgroundColor: color }} />{statusText}</span>
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className={cn('flex flex-1 items-center gap-1.5 text-xs', t.soft)}><span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ backgroundColor: color }} />{statusText}</span>
+                      <button onClick={() => void call.toggleMic()} aria-label={call.micOn ? 'Mute microphone' : 'Talk with microphone'} title={call.micOn ? 'Mute microphone' : 'Talk with microphone'}
+                        className={cn('flex h-8 w-8 items-center justify-center rounded-full border', t.line, call.micOn ? t.text : t.faint)}>
+                        {call.micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+                      </button>
                       <button onClick={() => void call.end()} className="rounded-lg px-4 py-1.5 text-xs font-semibold text-white" style={{ backgroundColor: color }}>End</button>
                     </div>
                   ) : (
@@ -145,9 +153,11 @@ export function VoiceWidget({
                         style={{ backgroundColor: color }}>
                         <Mic className="h-6 w-6" />
                       </button>
-                      <span className={cn('text-xs', t.faint)}>{call.status === 'connecting' ? 'Connecting...' : data && !data.agent ? 'No AI agent is active yet' : 'Tap to start'}</span>
+                      <span className={cn('text-xs', t.faint)}>{call.status === 'connecting' ? 'Connecting...' : data && !data.agent ? 'No AI agent is active yet' : 'Tap to talk — or type below'}</span>
                     </>
                   )}
+                  <TypeQuestion light={light} color={color} onSend={text => { setConfirmed(null); return call.sendText(text); }}
+                    disabled={call.status === 'connecting' || !data?.agent} />
                 </div>
               </div>
             ) : (

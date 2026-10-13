@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontdesk",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "dev", "-H", "127.0.0.1", "-p", "5196"],
+      "port": 5196,
+      "url": "http://127.0.0.1:5196"
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Mic, Phone, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, Mic, MicOff, Phone, Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { APP_NAME } from '@/constants';
 import { ConfirmDetailsForm } from './ConfirmDetailsForm';
+import { TypeQuestion } from './TypeQuestion';
+import { ChatCardView } from './ChatCards';
 import { useVoiceCall } from './useVoiceCall';
 
 /**
@@ -62,7 +64,9 @@ export function ItemVoiceWidget({ businessId, businessName, agentId, itemId, ite
                   <div className="flex h-full flex-col items-center justify-center px-4 text-center">
                     <p className="text-sm text-gray-600">Hi! I&apos;m the AI agent for <b className="text-gray-900">{itemTitle}</b>. Ask me anything — pricing, availability, or to schedule an appointment.</p>
                   </div>
-                ) : call.transcript.map(line => (
+                ) : call.transcript.map(line => line.card ? (
+                  <ChatCardView key={line.id} card={line.card} light />
+                ) : (
                   <div key={line.id} className={cn('flex', line.role === 'user' && 'justify-end')}>
                     <div className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-[13px]', line.role === 'user' ? 'bg-gray-100 text-gray-800' : 'bg-[#fdf0f0] text-crimson-dark')}>
                       {line.text || (line.final ? '(no speech detected)' : '...')}
@@ -73,8 +77,12 @@ export function ItemVoiceWidget({ businessId, businessName, agentId, itemId, ite
               </div>
               <div className="flex flex-col items-center gap-2 border-t border-gray-100 px-4 py-4">
                 {live ? (
-                  <div className="flex w-full items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-xs text-gray-600"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-crimson" />{call.agentState === 'speaking' ? 'AI Speaking' : 'Listening...'}</span>
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="flex flex-1 items-center gap-1.5 text-xs text-gray-600"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-crimson" />{call.agentState === 'speaking' ? 'AI Speaking' : call.agentState === 'thinking' ? 'Thinking...' : 'Listening...'}</span>
+                    <button onClick={() => void call.toggleMic()} aria-label={call.micOn ? 'Mute microphone' : 'Talk with microphone'} title={call.micOn ? 'Mute microphone' : 'Talk with microphone'}
+                      className={cn('flex h-8 w-8 items-center justify-center rounded-full border border-gray-200', call.micOn ? 'text-crimson' : 'text-gray-400')}>
+                      {call.micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+                    </button>
                     <button onClick={() => void call.end()} className="rounded-lg border border-red-200 px-4 py-1.5 text-xs font-semibold text-crimson hover:bg-red-50">End</button>
                   </div>
                 ) : (
@@ -83,9 +91,10 @@ export function ItemVoiceWidget({ businessId, businessName, agentId, itemId, ite
                       className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-crimson-bright to-crimson-deeper text-white shadow-lg transition hover:brightness-110 disabled:opacity-50">
                       <Mic className="h-6 w-6" />
                     </button>
-                    <span className="text-xs text-gray-500">{call.status === 'connecting' ? 'Connecting...' : 'Tap to start'}</span>
+                    <span className="text-xs text-gray-500">{call.status === 'connecting' ? 'Connecting...' : 'Tap to talk — or type below'}</span>
                   </>
                 )}
+                <TypeQuestion light color="#b91c1c" onSend={text => { setConfirmed(false); return call.sendText(text); }} disabled={call.status === 'connecting'} />
               </div>
             </>
           )}

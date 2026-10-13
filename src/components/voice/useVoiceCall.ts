@@ -9,11 +9,20 @@ import { errorMessage } from '@/lib/errors';
 // connects, publishes the mic, plays the agent's audio, collects the live
 // transcript ("lk.transcription" text streams), follows the agent state and
 // answers the agent's "confirm_booking" RPC with the on-screen form.
+// Callers can also type: typed questions go to the agent on the "lk.chat"
+// topic and it answers by voice like any spoken question.
 
 export type VoiceCallSource = 'widget' | 'studio' | 'item' | 'website' | 'demo';
 export type CallStatus = 'idle' | 'connecting' | 'live' | 'ended' | 'error';
 export type AgentState = 'initializing' | 'listening' | 'thinking' | 'speaking';
-export type TranscriptLine = { id: string; role: 'assistant' | 'user'; text: string; final: boolean; at: number };
+export type TranscriptLine = { id: string; role: 'assistant' | 'user'; text: string; final: boolean; at: number; card?: ChatCard };
+
+/** Visual cards the agent sends on the "frontdesk.cards" topic (AIReceptionist property_tools.py). */
+export type PropertyCard = { id: string; title: string; price: string; location: string; facts: string[]; status: string; image: string; url: string };
+export type ChatCard =
+  | { type: 'properties'; items: PropertyCard[] }
+  | { type: 'photos'; title: string; images: string[]; url: string }
+  | { type: 'compare'; items: { title: string; image: string; url: string }[]; rows: { label: string; values: string[] }[] };
 export type BookingDetails = {
   start: string; end: string; time_zone: string; name: string; phone: string; email: string; notes: string; budget: string;
 };
@@ -29,13 +38,21 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [endedAt, setEndedAt] = useState<number | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
+  const [micOn, setMicOn] = useState(false);
   const roomRef = useRef<Room | null>(null);
   const audioRef = useRef<HTMLElement[]>([]);
+  // Typed before the agent is ready to listen; sent once it is, so the
+  // message is neither lost nor cutting off the greeting.
+  const queuedRef = useRef<string[]>([]);
+  const agentReadyRef = useRef(false);
 
   const cleanup = useCallback(() => {
     for (const element of audioRef.current) element.remove();
     audioRef.current = [];
     roomRef.current = null;
+    queuedRef.current = [];
+    agentReadyRef.current = false;
+    setMicOn(false);
   }, []);
 
   const end = useCallback(async () => {
@@ -47,7 +64,12 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
     setEndedAt(Date.now());
   }, [cleanup]);
 
-  const start = useCallback(async () => {
+  const postText = useCallback(async (room: Room, text: string) => {
+    await room.localParticipant.sendText(text, { topic: 'lk.chat' });
+  }, []);
+
+  /** Starts a call; with `{ mic: false }` the caller only types (the AI still answers by voice). */
+  const start = useCallback(async ({ mic = true, keepTranscript = false }: { mic?: boolean; keepTranscript?: boolean } = {}) => {
     if (roomRef.current) return;
     // Voice calls need WebRTC. Some privacy extensions and browser settings
     // remove it entirely; say so plainly instead of LiveKit's generic error.
@@ -56,7 +78,7 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
       setStatus('error');
       return;
     }
-    setError(''); setTranscript([]); setStatus('connecting'); setAgentState('initializing');
+    setError(''); if (!keepTranscript) setTranscript([]); setStatus('connecting'); setAgentState('initializing');
     setStartedAt(null); setEndedAt(null);
     try {
       const session = await api<{ url: string; token: string }>('/api/voice/session', {
@@ -74,7 +96,13 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
       });
       room.on(RoomEvent.ParticipantAttributesChanged, (_changed, participant) => {
         const state = participant.attributes['lk.agent.state'];
-        if (participant.kind === ParticipantKind.AGENT && state) setAgentState(state as AgentState);
+        if (participant.kind !== ParticipantKind.AGENT || !state) return;
+        setAgentState(state as AgentState);
+        if (state === 'listening' && !agentReadyRef.current) {
+          agentReadyRef.current = true;
+          const queued = queuedRef.current.splice(0);
+          void (async () => { for (const text of queued) await postText(room, text); })();
+        }
       });
       room.on(RoomEvent.ParticipantDisconnected, participant => {
         if (participant.kind === ParticipantKind.AGENT) void end();
@@ -96,6 +124,13 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
         setTranscript(lines => lines.map(line => (line.id === segmentId ? { ...line, final: true } : line)));
       });
 
+      room.registerTextStreamHandler('frontdesk.cards', async reader => {
+        try {
+          const card = JSON.parse(await reader.readAll()) as ChatCard;
+          setTranscript(lines => [...lines, { id: `card-${reader.info.id}`, role: 'assistant', text: '', final: true, at: Date.now(), card }]);
+        } catch { /* a malformed card is skipped; the agent still answers by voice */ }
+      });
+
       room.registerRpcMethod('confirm_booking', (data: RpcInvocationData) => new Promise(resolve => {
         const details = JSON.parse(data.payload) as BookingDetails;
         setPendingConfirm({ details, resolve: answer => { setPendingConfirm(null); resolve(JSON.stringify(answer)); } });
@@ -103,9 +138,9 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
 
       await room.connect(session.url, session.token);
       await room.startAudio();
-      await room.localParticipant.setMicrophoneEnabled(true);
       setStatus('live');
       setStartedAt(Date.now());
+      if (mic) await enableMic(room);
     } catch (issue) {
       setError(issue instanceof DOMException && issue.name === 'NotAllowedError'
         ? 'Microphone access was blocked. Allow it in your browser to talk to the AI.'
@@ -114,11 +149,45 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
       cleanup();
       setStatus('error');
     }
-  }, [businessId, agentId, source, itemId, cleanup, end]);
+  }, [businessId, agentId, source, itemId, cleanup, end, postText]); // eslint-disable-line react-hooks/exhaustive-deps -- enableMic is stable
+
+  /** Turns the mic on; if the browser blocks it the call carries on by text. */
+  async function enableMic(room: Room) {
+    try {
+      await room.localParticipant.setMicrophoneEnabled(true);
+      setMicOn(true);
+    } catch (issue) {
+      setError(issue instanceof DOMException && issue.name === 'NotAllowedError'
+        ? 'Microphone access is blocked — type your questions below, the AI will answer out loud.'
+        : `Microphone unavailable (${errorMessage(issue)}) — type your questions below.`);
+    }
+  }
+
+  const toggleMic = useCallback(async () => {
+    const room = roomRef.current;
+    if (!room) return;
+    if (micOn) { await room.localParticipant.setMicrophoneEnabled(false); setMicOn(false); return; }
+    setError('');
+    await enableMic(room);
+  }, [micOn]); // eslint-disable-line react-hooks/exhaustive-deps -- enableMic is stable
+
+  /** Sends a typed question (starting a text-only call first if needed). */
+  const sendText = useCallback(async (raw: string) => {
+    const text = raw.trim();
+    if (!text) return;
+    setTranscript(lines => [...lines, { id: `typed-${Date.now()}`, role: 'user', text, final: true, at: Date.now() }]);
+    const room = roomRef.current;
+    if (room && agentReadyRef.current) {
+      try { await postText(room, text); } catch (issue) { setError(errorMessage(issue)); }
+      return;
+    }
+    queuedRef.current.push(text);
+    if (!room) await start({ mic: false, keepTranscript: true });
+  }, [start, postText]);
 
   useEffect(() => () => { void roomRef.current?.disconnect(); }, []);
 
   const clear = useCallback(() => { setTranscript([]); setStatus('idle'); setStartedAt(null); setEndedAt(null); setError(''); }, []);
 
-  return { status, agentState, transcript, error, startedAt, endedAt, pendingConfirm, start, end, clear };
+  return { status, agentState, transcript, error, startedAt, endedAt, pendingConfirm, micOn, start, end, clear, sendText, toggleMic };
 }

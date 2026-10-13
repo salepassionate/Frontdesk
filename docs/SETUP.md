@@ -100,10 +100,11 @@ Free-tier notes learned while testing:
 
 ### Plans and admin
 
-- Plans: Free (1 agent, 5 bookings total), Pro $49 (10 agents, 99 bookings per 30-day
-  period), Business $199 (unlimited). The booking limit is the database trigger
+- Plans: Free (1 agent, 5 bookings total), Pro ETB 1,500 (10 agents, 99 bookings per 30-day
+  period), Business ETB 5,000 (unlimited); prices in `src/constants/index.ts`. The booking limit is the database trigger
   `enforce_booking_limit`, so the widget, voice agent, dashboard and portal all obey it.
-  Upgrades use the platform Stripe keys, or `DEV_FREE_CHECKOUT=1` locally. A paid plan whose
+  Upgrades are paid on the platform Chapa account (`CHAPA_SECRET_KEY`), or free with
+  `DEV_FREE_CHECKOUT=1` locally. A paid plan whose
   period has ended falls back to Free automatically.
 - Admin panel at `/admin` for emails in `ADMIN_EMAILS`. Suspending a user sends them to
   `/blocked` (appeal with documents) and takes their business offline; approving an appeal
@@ -118,9 +119,9 @@ Free-tier notes learned while testing:
   microphone permission; only `/embed/*` may be framed by other sites (next.config.mjs).
   Try it on `/widget-demo?w={widget id}` (linked from the Widget page).
 - Website Builder edits the site with a live preview; published sites are at `/sites/{slug}`.
-  Publishing costs $29/month on the **platform** Stripe account (`STRIPE_SECRET_KEY`,
-  `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`). Without them, `DEV_FREE_CHECKOUT=1` (development
-  only, set in `.env.development.local`) publishes for free and records a $0 payment.
+  Publishing costs ETB 800/month on the **platform** Chapa account (`CHAPA_SECRET_KEY`).
+  Without it, `DEV_FREE_CHECKOUT=1` (development only, set in `.env.development.local`)
+  publishes for free and records a 0 payment.
 
 ### Client portal
 
@@ -141,12 +142,36 @@ Free-tier notes learned while testing:
 - Public pages: marketplace `/catalog`, item page `/catalog/{id}`, storefront `/store/{slug}`.
   The item page's AI widget sends `item_id`, so the agent talks about that item and voice
   bookings are linked to it.
-- Deposits ("Book & Pay Deposit") and purchases ("Buy Now", products with a fixed price) use
-  the **business's own Stripe keys** from Settings › Stripe. Use Stripe **test** keys
-  (`pk_test_…` / `sk_test_…`, free account) and test card 4242 4242 4242 4242 — no real money.
-  Without keys the item page shows "Online payments are not set up". After payment the
-  server re-checks the PaymentIntent with Stripe and records the booking/order once
-  (no webhook needed locally).
+- Deposits ("Book & Pay Deposit"), purchases ("Buy Now", products with a fixed price) and
+  online appointment payments use the **business's own Chapa secret key** from
+  Settings › Chapa Payments. Chapa takes ETB and USD only, so the business currency must be
+  one of those. Use the **test** key (`CHASECK_TEST-…`, free account at dashboard.chapa.co)
+  with Chapa's test cards / phone numbers (developer.chapa.co → Testing) — no real money.
+  Without a key the item page shows "Online payments are not set up".
+- Every online payment is a Chapa hosted checkout (`src/lib/payments.ts`): the server stores
+  what to create in `chapa_checkouts`, sends the customer to Chapa, and Chapa returns them
+  to `/payments/chapa`, where the server verifies the transaction with Chapa and records the
+  booking/order/plan exactly once. On a public `APP_URL` Chapa also calls
+  `/api/payments/chapa/callback`, so the payment is recorded even if the tab is closed.
+- Databases created before the switch from Stripe: run `db/migrations/2026-10-13-chapa.sql`
+  once (keeps data; see the command at the top of that file).
+
+### AI Skills
+
+- Dashboard › AI Skills: the platform's skill menu for the business's industry (real estate
+  first: property details, availability, prices, location, site visits, payment plans, bank
+  loans, diaspora buyers, legal, construction) plus the owner's own topics. Owners switch
+  skills on/off and write their details; "Coming soon" skills are shown but not used yet.
+- The menu lives in `db/skills.sql` (re-runnable; loaded automatically for new databases).
+  Existing databases: `docker compose exec -T db psql -U frontdesk -d frontdesk < db/skills.sql`.
+- Search, photos and compare (skills `re_property_search`, `re_photos`, `re_compare`) are tools
+  in AIReceptionist `receptionist/property_tools.py`, added to a call only when the skill is on.
+  On web calls they also send cards (listings, photo gallery, comparison table) to the widget on
+  the `frontdesk.cards` topic (`src/components/voice/ChatCards.tsx`). Search reads the listing's
+  category (For Sale / For Rent) and the Sub-city, Bedrooms and Size (m²) details.
+- The receptionist (AIReceptionist `receptionist/db.py`) reads the same tables at the start of
+  each call, gets full listing details (location, specs, status, deposit), and follows an
+  accuracy rule: it only states facts from the skills, FAQs, services and listings.
 
 ## Booking Rules
 

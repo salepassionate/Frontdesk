@@ -1193,18 +1193,20 @@ export const CATALOG_PRESETS: Partial<Record<IndustryId, CatalogPreset>> & { def
       { value: 'listing', label: 'Property Listing' },
       { value: 'service', label: 'Service' },
     ],
+    // Tuned for Addis Ababa developers; the AI's property search reads
+    // Sub-city, Bedrooms, Size (m²) and the For Sale / For Rent category.
     categories: [
-      'For Sale', 'For Rent', 'Single Family', 'Condo / Townhome', 'Multi-Family', 'Land', 'Commercial',
-      'Luxury', 'New Construction', 'Open House',
+      'For Sale', 'For Rent', 'Apartment', 'Villa / G+1', 'Penthouse', 'Commercial / Shop', 'Office',
+      'Land', 'Off-plan', 'Ready to Move In',
     ],
     features: [
-      'Pool', 'Garage', 'Waterfront', 'Fireplace', 'Updated Kitchen', 'Hardwood Floors', 'Central Air',
-      'Fenced Yard', 'Basement', 'Pet Friendly', 'In-Unit Laundry', 'HOA', 'Solar Panels',
+      'Elevator', 'Standby Generator', 'Basement Parking', 'Water Reservoir', 'Security 24/7', 'CCTV',
+      'Balcony', 'Gym', 'Kids Play Area', 'Fully Finished', 'Semi Finished', 'Shared Garden', 'Rooftop Terrace',
     ],
     detailKeys: {
       listing: [
-        'Address', 'Bedrooms', 'Bathrooms', 'Square Feet', 'Lot Size', 'Year Built', 'Property Type',
-        'HOA Fee', 'MLS #',
+        'Sub-city', 'Address', 'Bedrooms', 'Bathrooms', 'Size (m²)', 'Floor', 'Finishing', 'Parking',
+        'Handover Date', 'Price per m²',
       ],
       service: ['Service Type', 'Estimated Time', 'Included'],
     },
