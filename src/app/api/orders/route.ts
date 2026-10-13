@@ -7,7 +7,7 @@ export async function GET() {
     const business = await requireBusiness(await requireUser());
     const orders = await query<{ id: string }>(
       `select o.id, o.order_number, o.buyer_name, o.buyer_email::text as buyer_email, o.buyer_phone,
-              o.purchase_price::float as purchase_price, o.stripe_payment_intent_id, o.payment_status, o.status,
+              o.purchase_price::float as purchase_price, o.payment_ref, o.payment_status, o.status,
               o.ship_address, o.ship_city, o.ship_state, o.ship_zip, o.ship_country, o.notes, o.created_at,
               coalesce(i.title, 'Deleted item') as item_title, i.images[1] as item_image, i.city as item_city, i.state as item_state
        from item_orders o left join catalog_items i on i.id = o.item_id

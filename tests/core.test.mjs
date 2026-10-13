@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { initials, slugify, formatPrice } from '../src/lib/utils.ts';
-import { INDUSTRIES, PLANS, termsFor, industry } from '../src/constants/index.ts';
+import { INDUSTRIES, PLANS, termsFor, industry, formatPlanPrice } from '../src/constants/index.ts';
 
 test('slugify makes URL-safe business slugs', () => {
   assert.equal(slugify('Sweet Restaurant!'), 'sweet-restaurant');
@@ -23,11 +23,12 @@ test('industry terms relabel the dashboard', () => {
   assert.equal(industry('unknown').id, 'other');
 });
 
-test('plans match the video', () => {
+test('plans keep the video limits, priced in Birr for Chapa', () => {
   assert.deepEqual([PLANS.free.agents, PLANS.free.bookings], [1, 5]);
-  assert.deepEqual([PLANS.pro.price, PLANS.pro.agents, PLANS.pro.bookings], [49, 10, 99]);
-  assert.equal(PLANS.business.price, 199);
+  assert.deepEqual([PLANS.pro.price, PLANS.pro.agents, PLANS.pro.bookings], [1500, 10, 99]);
+  assert.equal(PLANS.business.price, 5000);
   assert.equal(formatPrice(49), '$49.00');
+  assert.equal(formatPlanPrice(1500).replace(/\s/g, ' '), 'ETB 1,500');
 });
 
 test('service prices are formatted like the video', async () => {

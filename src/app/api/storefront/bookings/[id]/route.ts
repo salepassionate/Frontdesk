@@ -5,7 +5,7 @@ type Params = { params: Promise<{ id: string }> };
 
 const STATUSES = ['pending', 'confirmed', 'cancelled', 'completed'];
 
-// Deposit booking status (Storefront › Bookings tab). Refunds happen in Stripe.
+// Deposit booking status (Storefront › Bookings tab). Refunds happen in the Chapa dashboard.
 export async function PATCH(request: Request, { params }: Params) {
   try {
     const { id } = await params;

@@ -20,11 +20,11 @@ import { CURRENCIES, DAYS_OF_WEEK, INDUSTRIES } from '@/constants';
 type Profile = {
   name: string; phone: string; email: string; website: string; industry_id: string; address: string;
   city: string; state: string; zip: string; timezone: string; currency: string;
-  stripe_publishable_key: string; stripe_secret_set: boolean;
+  chapa_secret_set: boolean;
 };
 type DayHours = { day: number; is_open: boolean; open: string; close: string };
 type Settings = { profile: Profile; hours: DayHours[]; clientPortalActive: boolean };
-type Tab = 'profile' | 'hours' | 'stripe';
+type Tab = 'profile' | 'hours' | 'chapa';
 
 function timezones(current: string) {
   const supported = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
@@ -63,11 +63,11 @@ export function SettingsView() {
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[
         { id: 'profile', label: '🏢 Business Profile' },
         { id: 'hours', label: '🕒 Business Hours' },
-        { id: 'stripe', label: '💳 Stripe Payments' },
+        { id: 'chapa', label: '💳 Chapa Payments' },
       ]} />
       {tab === 'profile' && <ProfileTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
       {tab === 'hours' && <HoursTab hours={settings.hours} onSaved={hours => setSettings({ ...settings, hours })} />}
-      {tab === 'stripe' && <StripeTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
+      {tab === 'chapa' && <ChapaTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
     </div>
   );
 }
@@ -207,10 +207,9 @@ function HoursTab({ hours, onSaved }: { hours: DayHours[]; onSaved: (hours: DayH
   );
 }
 
-function StripeTab({ profile, onSaved }: { profile: Profile; onSaved: (profile: Profile) => void }) {
+function ChapaTab({ profile, onSaved }: { profile: Profile; onSaved: (profile: Profile) => void }) {
   const toast = useToast();
-  const connected = Boolean(profile.stripe_publishable_key && profile.stripe_secret_set);
-  const [publishableKey, setPublishableKey] = useState(profile.stripe_publishable_key);
+  const connected = profile.chapa_secret_set;
   const [secretKey, setSecretKey] = useState('');
   const [showSecret, setShowSecret] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -219,10 +218,10 @@ function StripeTab({ profile, onSaved }: { profile: Profile; onSaved: (profile: 
     event.preventDefault();
     setBusy(true);
     try {
-      await api('/api/settings/stripe', { method: 'PUT', body: { publishableKey, secretKey } });
-      onSaved({ ...profile, stripe_publishable_key: publishableKey, stripe_secret_set: true });
+      await api('/api/settings/chapa', { method: 'PUT', body: { secretKey } });
+      onSaved({ ...profile, chapa_secret_set: true });
       setSecretKey('');
-      toast.success('Stripe payment keys saved', 'Clients can now pay online via your Stripe account');
+      toast.success('Chapa key saved', 'Clients can now pay online via your Chapa account');
     } catch (issue) { toast.error(errorMessage(issue)); }
     finally { setBusy(false); }
   }
@@ -230,49 +229,46 @@ function StripeTab({ profile, onSaved }: { profile: Profile; onSaved: (profile: 
   return (
     <div className="space-y-5">
       <Card className="pb-5">
-        <CardHeader icon={CreditCard} title="Appointment Payment (Your Stripe Account)"
-          subtitle="Clients pay booking fees directly into your Stripe account. These are different from the SaaS subscription keys." />
+        <CardHeader icon={CreditCard} title="Client Payments (Your Chapa Account)"
+          subtitle="Clients pay deposits, orders and appointments into your Chapa account with telebirr, CBE Birr, bank or card." />
         <form onSubmit={save} className="space-y-4 px-5 pt-5">
           <div className={cn('flex items-start gap-3 rounded-xl border px-4 py-3',
             connected ? 'border-green-500/30 bg-green-500/10' : 'border-amber-500/30 bg-amber-500/10')}>
             {connected ? <ShieldCheck className="mt-0.5 h-5 w-5 text-green-400" /> : <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-400" />}
             <div>
               <div className={cn('text-sm font-semibold', connected ? 'text-green-300' : 'text-amber-300')}>
-                {connected ? 'Stripe connected — clients can pay online' : 'Not connected — clients can only pay cash'}
+                {connected ? 'Chapa connected — clients can pay online' : 'Not connected — clients can only pay cash'}
               </div>
               <div className="text-xs text-gray-400">
-                {connected ? 'Your Stripe publishable key is saved. Update by entering new keys below.' : 'Enter your Stripe API keys to enable online appointment payments.'}
+                {connected ? 'Your Chapa secret key is saved. Enter a new key below to replace it.' : 'Enter your Chapa secret key to enable online payments.'}
               </div>
             </div>
           </div>
-          <Field label="Publishable Key (starts with pk_)" hint="Safe to store — this key is public-facing">
-            <Input value={publishableKey} onChange={event => setPublishableKey(event.target.value)} placeholder="pk_test_..." required className="font-mono" />
-          </Field>
-          <Field label="Secret Key (starts with sk_)" hint="Stored encrypted. Never shared with clients. Used server-side only to create payment intents.">
+          <Field label="Secret Key (starts with CHASECK)" hint="Stored encrypted. Never shared with clients. Used server-side only to start and verify payments.">
             <div className="relative">
-              <Input type={showSecret ? 'text' : 'password'} value={secretKey} onChange={event => setSecretKey(event.target.value)}
-                placeholder={profile.stripe_secret_set ? '•••• (enter new key to update)' : 'sk_test_...'} className="pr-16 font-mono" autoComplete="off" />
+              <Input type={showSecret ? 'text' : 'password'} value={secretKey} onChange={event => setSecretKey(event.target.value)} required
+                placeholder={connected ? '•••• (enter new key to update)' : 'CHASECK_TEST-...'} className="pr-16 font-mono" autoComplete="off" />
               <button type="button" onClick={() => setShowSecret(!showSecret)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-white">
                 {showSecret ? 'Hide' : 'Show'}
               </button>
             </div>
           </Field>
           <div className="flex flex-wrap items-center gap-4">
-            <Button type="submit" loading={busy}>{connected ? <><Check className="h-4 w-4" /> Update Stripe Keys</> : 'Connect Stripe'}</Button>
-            <span className="text-xs text-muted">Get your keys at dashboard.stripe.com → Developers → API Keys</span>
+            <Button type="submit" loading={busy}>{connected ? <><Check className="h-4 w-4" /> Update Chapa Key</> : 'Connect Chapa'}</Button>
+            <span className="text-xs text-muted">Get your key at dashboard.chapa.co → Settings → API</span>
           </div>
         </form>
       </Card>
       <Card className="p-5">
-        <div className="flex items-center gap-2 text-sm font-semibold text-white"><Info className="h-4 w-4 text-blue-400" /> Two Stripe accounts — how it works</div>
+        <div className="flex items-center gap-2 text-sm font-semibold text-white"><Info className="h-4 w-4 text-blue-400" /> Two Chapa accounts — how it works</div>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <div className="rounded-xl border border-ink-700 bg-ink-850 p-4">
             <div className="text-sm font-medium text-white">Plan subscriptions (Free → Pro → Business)</div>
-            <div className="mt-1 text-xs text-muted">Charged to the platform&apos;s Stripe account (set in server env vars)</div>
+            <div className="mt-1 text-xs text-muted">Charged to the platform&apos;s Chapa account (set in server env vars)</div>
           </div>
           <div className="rounded-xl border border-ink-700 bg-ink-850 p-4">
             <div className="text-sm font-medium text-white">Service payments from clients</div>
-            <div className="mt-1 text-xs text-muted">Charged to your Stripe account — money goes directly to you</div>
+            <div className="mt-1 text-xs text-muted">Charged to your Chapa account — money goes directly to you</div>
           </div>
         </div>
       </Card>

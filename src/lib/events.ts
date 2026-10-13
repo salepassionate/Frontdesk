@@ -249,10 +249,10 @@ export async function inquiryReplied(inquiryId: string) {
 export async function depositPaid(bookingId: string) {
   const [d] = await query<{
     business_id: string; client_name: string; client_email: string; client_phone: string; deposit_amount: number;
-    stripe_payment_intent_id: string; title: string;
+    payment_ref: string; title: string;
   }>(
     `select d.business_id, d.client_name, d.client_email::text as client_email, d.client_phone,
-            d.deposit_amount::float as deposit_amount, d.stripe_payment_intent_id, i.title
+            d.deposit_amount::float as deposit_amount, d.payment_ref, i.title
      from item_bookings d join catalog_items i on i.id = d.item_id where d.id = $1`,
     [bookingId],
   );
@@ -263,13 +263,13 @@ export async function depositPaid(bookingId: string) {
     email(d.client_email, `Booking Deposit Confirmed — ${d.title}`, {
       heading: 'Item Booked!', business: b.name, greeting: `Hi ${d.client_name},`,
       paragraphs: [`Your booking deposit for ${d.title} was received. ${b.name} will be in touch within 1–2 business days to confirm.`],
-      details: [['Item', d.title], ['Deposit paid', amount], ['Reference', d.stripe_payment_intent_id]],
+      details: [['Item', d.title], ['Deposit paid', amount], ['Reference', d.payment_ref]],
       button: { label: 'View My Bookings →', href: appUrl('/portal/bookings') },
     }),
     email(b.inbox, `New Booking Deposit — ${d.client_name} reserved ${d.title}`, {
       heading: 'New Booking Deposit Received', business: b.name,
       paragraphs: [`${d.client_name} paid a ${amount} deposit to reserve ${d.title}. Please confirm with them within 1–2 business days.`],
-      details: [['Client', d.client_name], ['Email', d.client_email], ['Phone', d.client_phone], ['Stripe ref', d.stripe_payment_intent_id]],
+      details: [['Client', d.client_name], ['Email', d.client_email], ['Phone', d.client_phone], ['Payment ref', d.payment_ref]],
       button: { label: 'Open Storefront →', href: appUrl('/dashboard/storefront?tab=bookings') },
     }),
   ]);

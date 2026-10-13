@@ -15,7 +15,7 @@ export type PortalAppointment = {
 export const APPOINTMENT_SELECT = `
   select a.id, a.business_id, b.name as business_name, b.phone as business_phone, b.email as business_email,
          b.timezone, b.currency, b.industry_id,
-         (b.stripe_publishable_key <> '' and b.stripe_secret_key <> '') as payments_enabled,
+         (b.chapa_secret_key <> '') as payments_enabled,
          a.service_name, a.interest, a.budget, a.notes, a.customer_phone, a.customer_email::text as customer_email,
          a.scheduled_at, a.duration_minutes, a.status, a.payment_status, a.payment_method, a.amount_paid::float as amount_paid,
          a.service_id,

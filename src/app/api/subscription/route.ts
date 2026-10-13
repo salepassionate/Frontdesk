@@ -1,7 +1,7 @@
 import { fail, ok, requireBusiness, requireUser } from '@/lib/api-server';
 import { query } from '@/lib/db';
 import { planState } from '@/lib/plans';
-import { devFreeCheckout, platformStripe } from '@/lib/stripe';
+import { devFreeCheckout, platformChapaKey } from '@/lib/chapa';
 
 // Plan & Billing (APP_SPEC C19): current plan, usage, website add-on, checkout mode.
 export async function GET() {
@@ -13,7 +13,7 @@ export async function GET() {
     return ok({
       state: await planState(business.id, business.plan),
       website: website ?? null,
-      checkout: platformStripe() ? 'stripe' : devFreeCheckout() ? 'dev' : 'none',
+      checkout: platformChapaKey() ? 'chapa' : devFreeCheckout() ? 'dev' : 'none',
     });
   } catch (error) { return fail(error); }
 }

@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
+import { PLATFORM_CURRENCY } from '@/constants';
 
 // Shared building blocks for the admin panel pages (APP_SPEC G0–G12).
 
@@ -105,6 +106,6 @@ export function Loading() { return <PageSkeleton />; }
 
 export const day = (value: string | null | undefined) => (value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
 export const dateTime = (value: string | null | undefined) => (value ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
-export const money = (amount: number, currency = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
+export const money = (amount: number, currency: string = PLATFORM_CURRENCY) => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
 export const duration = (seconds: number | null) => (seconds == null ? '—' : `${Math.floor(seconds / 60)}m ${seconds % 60}s`);
 export const matches = (query: string, ...values: unknown[]) => !query.trim() || values.some(value => String(value ?? '').toLowerCase().includes(query.trim().toLowerCase()));

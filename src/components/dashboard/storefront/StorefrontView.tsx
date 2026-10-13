@@ -24,7 +24,7 @@ type Inquiry = {
 };
 type Booking = {
   id: string; client_name: string; client_email: string; client_phone: string; deposit_amount: number;
-  stripe_payment_intent_id: string; status: string; notes: string; created_at: string; item_id: string; item_title: string;
+  payment_ref: string; status: string; notes: string; created_at: string; item_id: string; item_title: string;
 };
 type Data = {
   slug: string; currency: string;
@@ -123,7 +123,7 @@ export function StorefrontView() {
               <div className="min-w-[200px] flex-1">
                 <div className="text-sm font-semibold text-white">{booking.client_name} <span className="font-normal text-muted">· {booking.item_title}</span></div>
                 <div className="text-xs text-muted">{[booking.client_email, booking.client_phone].filter(Boolean).join(' · ')}</div>
-                <div className="mt-1 font-mono text-[11px] text-gray-500">{booking.stripe_payment_intent_id} · {timeAgo(booking.created_at)}</div>
+                <div className="mt-1 font-mono text-[11px] text-gray-500">{booking.payment_ref} · {timeAgo(booking.created_at)}</div>
               </div>
               <div className="text-right"><div className="text-sm font-bold text-green-400">{money(booking.deposit_amount)}</div><div className="text-[11px] text-muted">deposit paid</div></div>
               <Select value={booking.status} className="h-8 w-36 px-2 text-xs" aria-label="Booking status"

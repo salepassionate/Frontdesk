@@ -13,12 +13,12 @@ import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import type { PlanState } from '@/lib/plans';
-import { PLANS, WEBSITE_BUILDER_PRICE, type PlanId } from '@/constants';
+import { PLANS, WEBSITE_BUILDER_PRICE, type PlanId, formatPlanPrice } from '@/constants';
 
 type Data = {
   state: PlanState;
   website: { subscription_status: string; subscription_period_end: string | null; is_published: boolean; slug: string } | null;
-  checkout: 'stripe' | 'dev' | 'none';
+  checkout: 'chapa' | 'dev' | 'none';
 };
 
 const date = (value: string) => new Date(value).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' });
@@ -94,8 +94,8 @@ export function SubscriptionView() {
             </div>
             <div className="text-sm text-muted">
               {state.plan === 'free' ? 'Free forever'
-                : state.status === 'canceled' ? `$${plan.price}/month · Ends ${date(state.periodEnd!)} — then Free`
-                  : `$${plan.price}/month · Renews ${date(state.periodEnd!)}`}
+                : state.status === 'canceled' ? `${formatPlanPrice(plan.price)}/month · Ends ${date(state.periodEnd!)} — then Free`
+                  : `${formatPlanPrice(plan.price)}/month · Renews ${date(state.periodEnd!)}`}
             </div>
           </div>
           <div className="flex gap-2">
@@ -120,7 +120,7 @@ export function SubscriptionView() {
               <Card key={id} className={cn('relative flex flex-col p-5', current && 'border-crimson/60')}>
                 {current && <span className="absolute right-4 top-4 rounded-full bg-crimson/15 px-2 text-[11px] text-crimson-bright">Current</span>}
                 <div className="text-sm font-semibold text-white">{option.name}</div>
-                <div className="mt-2 text-3xl font-bold text-white">{option.price ? `$${option.price}` : 'Free'}{option.price > 0 && <span className="text-sm font-normal text-muted">/month</span>}</div>
+                <div className="mt-2 text-3xl font-bold text-white">{option.price ? formatPlanPrice(option.price) : 'Free'}{option.price > 0 && <span className="text-sm font-normal text-muted">/month</span>}</div>
                 <ul className="mt-4 flex-1 space-y-2">{option.features.map(feature => <li key={feature} className="flex items-center gap-2 text-sm text-gray-300"><Check className="h-4 w-4 text-green-400" />{feature}</li>)}</ul>
                 {!current && id !== 'free' && (
                   <Button className={cn('mt-5 w-full', id === 'business' && 'bg-none bg-purple-600 hover:bg-purple-500')} onClick={() => setUpgrade(true)}>Upgrade</Button>
@@ -134,7 +134,7 @@ export function SubscriptionView() {
       <Card className="flex flex-wrap items-center gap-4 p-5">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400"><Globe className="h-5 w-5" /></span>
         <div className="flex-1">
-          <div className="font-semibold text-white">Website Builder add-on · ${WEBSITE_BUILDER_PRICE}/month</div>
+          <div className="font-semibold text-white">Website Builder add-on · {formatPlanPrice(WEBSITE_BUILDER_PRICE)}/month</div>
           <div className="text-sm text-muted">
             {siteActive ? `Active until ${date(site!.subscription_period_end!)} · ${site!.is_published ? `live at /sites/${site!.slug}` : 'not published'}` : 'Design for free; pay when you publish your website.'}
           </div>

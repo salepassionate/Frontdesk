@@ -19,7 +19,7 @@ export async function GET() {
       ),
       query(
         `select d.id, d.client_name, d.client_email::text as client_email, d.client_phone, d.deposit_amount::float as deposit_amount,
-                d.stripe_payment_intent_id, d.status, d.notes, d.created_at, d.item_id, i.title as item_title
+                d.payment_ref, d.status, d.notes, d.created_at, d.item_id, i.title as item_title
          from item_bookings d join catalog_items i on i.id = d.item_id where d.business_id = $1 order by d.created_at desc`, [id],
       ),
       query(

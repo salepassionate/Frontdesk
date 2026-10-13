@@ -49,13 +49,21 @@ export type PlanId = 'free' | 'pro' | 'business';
 export const PLANS: Record<PlanId, { name: string; price: number; agents: number; bookings: number; features: string[] }> = {
   free: { name: 'Free', price: 0, agents: 1, bookings: 5,
     features: ['1 AI agent', '5 bookings total', 'Basic voice widget', 'Email support'] },
-  pro: { name: 'Pro', price: 49, agents: 10, bookings: 99,
+  pro: { name: 'Pro', price: 1500, agents: 10, bookings: 99,
     features: ['10 AI agents', 'Up to 99 bookings', 'All voice features', 'Priority support', 'Website builder'] },
-  business: { name: 'Business', price: 199, agents: Infinity, bookings: Infinity,
+  business: { name: 'Business', price: 5000, agents: Infinity, bookings: Infinity,
     features: ['Unlimited AI agents', 'Unlimited bookings', 'All Pro features', 'Dedicated support', 'Custom integrations'] },
 };
 
-export const WEBSITE_BUILDER_PRICE = 29;
+/** Plan and Website Builder prices are charged in this currency (Chapa). */
+export const PLATFORM_CURRENCY = 'ETB';
+
+/** Plan / Website Builder price in the platform currency, whole units: "ETB 1,500". */
+export function formatPlanPrice(amount: number) {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: PLATFORM_CURRENCY, maximumFractionDigits: 0 }).format(amount);
+}
+
+export const WEBSITE_BUILDER_PRICE = 800;
 
 export const VOICES = ['marin', 'cedar', 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse'] as const;
 export const PERSONALITIES = ['professional', 'friendly', 'formal', 'casual'] as const;

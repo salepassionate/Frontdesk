@@ -6,7 +6,7 @@ export async function GET() {
   try {
     const user = await requireUser();
     const bookings = await query(
-      `select d.id, d.status, d.deposit_amount::float as deposit_amount, d.stripe_payment_intent_id, d.created_at,
+      `select d.id, d.status, d.deposit_amount::float as deposit_amount, d.payment_ref, d.created_at,
               i.id as item_id, i.title, i.category, i.images[1] as image, i.city, i.state,
               b.name as business_name, b.currency
        from item_bookings d join catalog_items i on i.id = d.item_id join businesses b on b.id = d.business_id

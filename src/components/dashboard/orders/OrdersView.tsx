@@ -16,7 +16,7 @@ import { cn, formatPrice } from '@/lib/utils';
 type TrackingEvent = { id: string; type: string; title: string; description: string; location: string; created_at: string };
 type Order = {
   id: string; order_number: string; buyer_name: string; buyer_email: string; buyer_phone: string; purchase_price: number;
-  stripe_payment_intent_id: string | null; payment_status: string; status: string; ship_address: string; ship_city: string;
+  payment_ref: string | null; payment_status: string; status: string; ship_address: string; ship_city: string;
   ship_state: string; ship_zip: string; ship_country: string; created_at: string; item_title: string; item_image: string | null;
   item_city: string | null; item_state: string | null; events: TrackingEvent[];
 };
@@ -133,10 +133,10 @@ function OrderCard({ order, currency, onStatus, onChanged }: {
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[['Sale Price', formatPrice(order.purchase_price, currency)], ['Payment', label(order.payment_status)],
           ['Date', new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })],
-          ['Stripe Ref', order.stripe_payment_intent_id ?? '—']].map(([title, value]) => (
+          ['Payment Ref', order.payment_ref ?? '—']].map(([title, value]) => (
           <div key={title} className="rounded-lg bg-ink-850 p-3">
             <div className="text-[10px] uppercase tracking-wide text-gray-500">{title}</div>
-            <div className={cn('mt-0.5 truncate text-sm text-gray-100', title === 'Stripe Ref' && 'font-mono text-xs')} title={value}>{value}</div>
+            <div className={cn('mt-0.5 truncate text-sm text-gray-100', title === 'Payment Ref' && 'font-mono text-xs')} title={value}>{value}</div>
           </div>
         ))}
       </div>

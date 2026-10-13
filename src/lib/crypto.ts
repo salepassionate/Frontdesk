@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
-// Server-only AES-256-GCM for secrets stored in the database (tenant Stripe
+// Server-only AES-256-GCM for secrets stored in the database (tenant Chapa
 // secret keys). The key comes from SECRETS_KEY; development falls back to a
 // key derived from DATABASE_URL so local setups work without extra config.
 

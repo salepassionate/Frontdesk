@@ -232,7 +232,7 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
       </div>
 
       {showDeposit && (
-        <Field label={`Deposit Amount (${business?.currency ?? 'USD'})`} hint="Customers pay this online to reserve the item. Needs Stripe keys in Settings.">
+        <Field label={`Deposit Amount (${business?.currency ?? 'USD'})`} hint="Customers pay this online to reserve the item. Needs your Chapa key in Settings.">
           <Input type="number" min="0" step="0.01" value={value.deposit_amount ?? ''} placeholder="e.g. 100 — leave blank to disable deposits"
             onChange={event => set('deposit_amount', event.target.value ? Number(event.target.value) : null)} />
         </Field>

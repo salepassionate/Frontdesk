@@ -87,14 +87,13 @@ create table businesses (
 	website text not null default '',
 	logo_url text not null default '',
 	timezone text not null default 'America/New_York',
-	currency text not null default 'USD',
+	currency text not null default 'ETB',
 	industry_id text not null default 'other' check (industry_id in (
 		'real_estate', 'legal', 'medical', 'auto_dealership', 'salon_spa', 'fitness',
 		'education', 'home_services', 'insurance', 'hospitality', 'retail', 'other')),
 	plan text not null default 'free' check (plan in ('free', 'pro', 'business')),
 	is_active boolean not null default true,
-	stripe_publishable_key text not null default '',
-	stripe_secret_key text not null default '',
+	chapa_secret_key text not null default '', -- encrypted; the business's own Chapa account
 	created_at timestamptz not null default now(),
 	updated_at timestamptz not null default now()
 );
@@ -118,8 +117,7 @@ create table subscriptions (
 	amount numeric(10,2) not null default 0,
 	period_start timestamptz not null default now(),
 	period_end timestamptz not null default now() + interval '30 days',
-	stripe_customer_id text not null default '',
-	stripe_subscription_id text not null default '',
+	payment_ref text not null default '', -- Chapa tx_ref of the payment
 	created_at timestamptz not null default now()
 );
 create index subscriptions_business on subscriptions(business_id);
@@ -130,14 +128,31 @@ create table payments (
 	business_id uuid references businesses(id) on delete set null,
 	kind text not null check (kind in ('plan', 'website', 'deposit', 'appointment', 'order', 'cash')),
 	amount numeric(12,2) not null check (amount >= 0),
-	currency text not null default 'USD',
+	currency text not null default 'ETB',
 	status text not null default 'succeeded' check (status in ('pending', 'succeeded', 'failed', 'refunded')),
-	stripe_payment_intent_id text not null default '',
+	payment_ref text not null default '',
 	payer_email text not null default '',
 	description text not null default '',
 	created_at timestamptz not null default now()
 );
 create index payments_business on payments(business_id, created_at desc);
+
+-- A Chapa hosted checkout waiting to be paid. What to create once Chapa
+-- confirms the payment lives here, keyed by our tx_ref, not in Chapa's
+-- metadata; flipping status to 'paid' is the once-only fulfilment gate.
+create table chapa_checkouts (
+	tx_ref text primary key,
+	business_id uuid not null references businesses(id) on delete cascade,
+	payee text not null check (payee in ('platform', 'business')),
+	kind text not null check (kind in ('deposit', 'purchase', 'appointment', 'plan', 'website')),
+	amount numeric(12,2) not null check (amount > 0),
+	currency text not null check (currency in ('ETB', 'USD')),
+	details jsonb not null default '{}',
+	return_path text not null default '/',
+	status text not null default 'pending' check (status in ('pending', 'paid')),
+	created_at timestamptz not null default now(),
+	paid_at timestamptz
+);
 
 -- ---------------------------------------------------------------------------
 -- Services, knowledge, agents, widgets
@@ -287,15 +302,15 @@ create table item_bookings (
 	client_email citext not null,
 	client_phone text not null default '',
 	deposit_amount numeric(12,2) not null default 0,
-	stripe_payment_intent_id text not null default '',
+	payment_ref text not null default '',
 	status text not null default 'confirmed' check (status in ('pending', 'confirmed', 'cancelled', 'completed')),
 	scheduled_at timestamptz,
 	notes text not null default '',
 	created_at timestamptz not null default now()
 );
 
--- A Stripe payment creates at most one deposit booking.
-create unique index item_bookings_payment_intent on item_bookings(stripe_payment_intent_id) where stripe_payment_intent_id <> '';
+-- A payment creates at most one deposit booking.
+create unique index item_bookings_payment_ref on item_bookings(payment_ref) where payment_ref <> '';
 
 create table item_orders (
 	id uuid primary key default gen_random_uuid(),
@@ -306,7 +321,7 @@ create table item_orders (
 	buyer_email citext not null,
 	buyer_phone text not null default '',
 	purchase_price numeric(12,2) not null default 0,
-	stripe_payment_intent_id text unique,
+	payment_ref text unique,
 	payment_status text not null default 'pending' check (payment_status in ('pending', 'paid', 'failed', 'refunded')),
 	status text not null default 'pending' check (status in ('pending', 'confirmed', 'cancelled', 'completed')),
 	ship_address text not null default '',

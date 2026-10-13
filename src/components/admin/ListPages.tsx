@@ -39,7 +39,7 @@ export function AdminSubscriptions() {
         { label: 'Plan', render: sub => <StatusPill tone={planTone(sub.plan)}>{sub.plan}</StatusPill> },
         { label: 'Status', render: sub => (sub.plan === 'free' ? 'Free' : <StatusPill status={sub.status === 'canceled' ? 'cancelled' : 'active'}>{sub.status}</StatusPill>) },
         { label: 'Period', render: sub => (sub.plan === 'free' ? '→ —' : `${day(sub.period_start)} → ${day(sub.period_end)}`) },
-        { label: 'MRR', render: sub => (sub.plan === 'free' ? '$0' : money(PLANS[sub.plan as 'pro' | 'business'].price)) },
+        { label: 'MRR', render: sub => (sub.plan === 'free' ? money(0) : money(PLANS[sub.plan as 'pro' | 'business'].price)) },
         { label: 'Created', render: sub => day(sub.created_at) },
       ]} />
       {data.websites.length > 0 && (
@@ -56,7 +56,7 @@ export function AdminSubscriptions() {
   );
 }
 
-type Payment = { id: string; kind: string; amount: number; currency: string; status: string; stripe_payment_intent_id: string; payer_email: string; description: string; created_at: string; business_name: string | null };
+type Payment = { id: string; kind: string; amount: number; currency: string; status: string; payment_ref: string; payer_email: string; description: string; created_at: string; business_name: string | null };
 
 /** G5 Payments (not shown in the video — our design: every recorded payment). */
 export function AdminPayments() {
@@ -79,7 +79,7 @@ export function AdminPayments() {
         { label: 'Date', render: payment => day(payment.created_at) }, { label: 'Business', render: payment => payment.business_name ?? '—' },
         { label: 'Type', render: payment => <StatusPill tone="blue">{payment.kind}</StatusPill> }, { label: 'Description', render: payment => payment.description },
         { label: 'Amount', render: payment => money(payment.amount, payment.currency) }, { label: 'Payer', render: payment => payment.payer_email || '—' },
-        { label: 'Stripe ref', render: payment => <span className="font-mono text-[11px]">{payment.stripe_payment_intent_id || '—'}</span> },
+        { label: 'Payment ref', render: payment => <span className="font-mono text-[11px]">{payment.payment_ref || '—'}</span> },
       ]} />
     </div>
   );

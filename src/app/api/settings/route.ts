@@ -8,7 +8,7 @@ export async function GET() {
     const business = await requireBusiness(user);
     const [profile] = await query(
       `select name, phone, email, website, industry_id, address, city, state, zip, timezone, currency,
-              stripe_publishable_key, stripe_secret_key <> '' as stripe_secret_set
+              chapa_secret_key <> '' as chapa_secret_set
        from businesses where id = $1`,
       [business.id],
     );

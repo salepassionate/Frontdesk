@@ -48,7 +48,7 @@ const Box = ({ label, value }: { label: string; value: React.ReactNode }) => (
 const day = (value: string) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 type Purchase = {
-  id: string; order_number: string; purchase_price: number; payment_status: string; status: string; stripe_payment_intent_id: string | null;
+  id: string; order_number: string; purchase_price: number; payment_status: string; status: string; payment_ref: string | null;
   created_at: string; item_id: string | null; title: string; category: string | null; image: string | null; business_name: string;
   business_phone: string; business_email: string; currency: string;
   events: { id: string; type: string; title: string; description: string; location: string; created_at: string }[];
@@ -110,7 +110,7 @@ export function PurchasesView() {
                 <span className="font-medium text-gray-300">{order.business_name}</span>
                 {order.business_phone && <span>{order.business_phone}</span>}
                 {order.business_email && <a href={`mailto:${order.business_email}`} className="text-crimson-bright hover:underline">{order.business_email}</a>}
-                {order.stripe_payment_intent_id && <span className="font-mono">Ref: {order.stripe_payment_intent_id}</span>}
+                {order.payment_ref && <span className="font-mono">Ref: {order.payment_ref}</span>}
                 {order.item_id && <Link href={`/catalog/${order.item_id}`} className="ml-auto inline-flex items-center gap-1 text-crimson-bright hover:underline"><ArrowUpRight className="h-3.5 w-3.5" /> View Item</Link>}
               </div>
             </article>

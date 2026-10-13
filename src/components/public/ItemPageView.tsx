@@ -115,7 +115,7 @@ export function ItemPageView({ item }: { item: PublicItem }) {
             </div>
             <ul className="mt-5 space-y-3 text-xs text-gray-400">
               <li className="flex gap-2"><Bot className="mt-0.5 h-4 w-4 shrink-0 text-crimson-bright" /><span><b className="text-gray-200">AI Agent available</b> — use the phone button at the bottom-right</span></li>
-              {canDeposit && <li className="flex gap-2"><CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-crimson-bright" /><span><b className="text-gray-200">Secure Deposit via Stripe</b> — Pay {formatPrice(item.deposit_amount ?? 0, item.currency)} to reserve your spot. Confirmed within 1–2 business days.</span></li>}
+              {canDeposit && <li className="flex gap-2"><CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-crimson-bright" /><span><b className="text-gray-200">Secure Deposit via Chapa</b> — Pay {formatPrice(item.deposit_amount ?? 0, item.currency)} to reserve your spot. Confirmed within 1–2 business days.</span></li>}
               <li className="flex gap-2"><CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-crimson-bright" /><span><b className="text-gray-200">Book an Appointment</b> — Select a date that works for you. Confirmation sent by email.</span></li>
             </ul>
             {(canBuy || canDeposit) && !item.payments_enabled && <p className="mt-4 rounded-lg bg-orange-500/10 p-2.5 text-xs text-orange-300">Online payments are not set up for this business yet.</p>}

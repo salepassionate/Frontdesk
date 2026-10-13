@@ -362,6 +362,8 @@ Each phase ends with a working, tested app. Tick items as they land.
       + appeals, `/blocked`
 - [ ] **Phase 9 — Customize**: our branding, Amharic, real phone calls (Python
       LiveKit receptionist), Sweet Restaurant
+      - 2026-10-13: Chapa replaces Stripe for every payment (plans in ETB: Pro 1,500,
+        Business 5,000, Website Builder 800); Amharic voice via Addis AI in AIReceptionist.
 
 ## 10. Open decisions
 1. **Voice engine** for the exact clone: OpenAI Realtime in the browser (paid, matches

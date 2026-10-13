@@ -8,7 +8,7 @@ import { Typewriter } from '@/components/landing/Typewriter';
 import { HeroGraphic } from '@/components/landing/HeroGraphic';
 import { CountUp } from '@/components/landing/CountUp';
 import { DemoButton, DemoWidget } from '@/components/landing/DemoButton';
-import { APP_NAME, INDUSTRIES, PLANS } from '@/constants';
+import { APP_NAME, INDUSTRIES, PLANS, formatPlanPrice } from '@/constants';
 import { cn } from '@/lib/utils';
 
 // Marketing landing page (docs/APP_SPEC.md A1).
@@ -245,7 +245,7 @@ export default function LandingPage() {
               {popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-crimson px-3 py-1 text-[10px] font-bold tracking-[0.16em] text-white">MOST POPULAR</span>}
               <h3 className="text-lg font-semibold text-white">{plan.name}</h3>
               <p className="mt-1 text-sm text-muted">{blurb}</p>
-              <div className="mt-6 font-display text-5xl text-white">{plan.price === 0 ? 'Free' : `$${plan.price}`}{plan.price > 0 && <span className="font-sans text-base text-muted">/month</span>}</div>
+              <div className="mt-6 font-display text-5xl text-white">{plan.price === 0 ? 'Free' : formatPlanPrice(plan.price)}{plan.price > 0 && <span className="font-sans text-base text-muted">/month</span>}</div>
               <ul className="mt-6 flex-1 space-y-3 text-sm">
                 {[...limits, ...SHARED_FEATURES].map(feature => (
                   <li key={feature} className="flex items-center gap-2.5 text-gray-300"><Check className="h-4 w-4 text-crimson-bright" />{feature}</li>

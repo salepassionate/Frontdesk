@@ -1,10 +1,10 @@
 import type { PoolClient } from 'pg';
 import { WEBSITE_BUILDER_PRICE } from '@/constants';
 
-// Server-only. Activating the $29/month Website Builder subscription and
+// Server-only. Activating the monthly Website Builder subscription and
 // publishing the site (APP_SPEC Flow 18). Called after a verified platform
-// Stripe payment, or by the local test checkout (amount 0, no charge).
-export async function activateWebsite(client: PoolClient, businessId: string, payment: { amount: number; intentId: string; note: string }) {
+// Chapa payment, or by the local test checkout (amount 0, no charge).
+export async function activateWebsite(client: PoolClient, businessId: string, payment: { amount: number; currency: string; ref: string; note: string }) {
   await client.query(
     `update agency_websites set is_published = true, subscription_status = 'active',
        subscription_period_end = greatest(coalesce(subscription_period_end, now()), now()) + interval '30 days', updated_at = now()
@@ -12,13 +12,13 @@ export async function activateWebsite(client: PoolClient, businessId: string, pa
     [businessId],
   );
   await client.query(
-    `insert into subscriptions (business_id, kind, plan, status, amount, stripe_subscription_id)
+    `insert into subscriptions (business_id, kind, plan, status, amount, payment_ref)
      values ($1, 'website', 'website', 'active', $2, $3)`,
-    [businessId, WEBSITE_BUILDER_PRICE, payment.intentId],
+    [businessId, WEBSITE_BUILDER_PRICE, payment.ref],
   );
   await client.query(
-    `insert into payments (business_id, kind, amount, currency, stripe_payment_intent_id, description)
-     values ($1, 'website', $2, 'USD', $3, $4)`,
-    [businessId, payment.amount, payment.intentId, payment.note],
+    `insert into payments (business_id, kind, amount, currency, payment_ref, description)
+     values ($1, 'website', $2, $3, $4, $5)`,
+    [businessId, payment.amount, payment.currency, payment.ref, payment.note],
   );
 }

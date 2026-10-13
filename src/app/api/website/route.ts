@@ -1,7 +1,7 @@
 import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
 import { assertOwnAgent } from '@/lib/catalog';
 import { query } from '@/lib/db';
-import { devFreeCheckout, platformStripe } from '@/lib/stripe';
+import { devFreeCheckout, platformChapaKey } from '@/lib/chapa';
 import { getWebsite, parseWebsite, slugAvailable } from '@/lib/website-server';
 import { WEBSITE_BUILDER_PRICE } from '@/constants';
 
@@ -16,7 +16,7 @@ export async function GET() {
     return ok({
       website, agents,
       business: { id: business.id, name: business.name, industry_id: business.industry_id },
-      checkout: { mode: platformStripe() ? 'stripe' : devFreeCheckout() ? 'dev' : 'none', price: WEBSITE_BUILDER_PRICE },
+      checkout: { mode: platformChapaKey() ? 'chapa' : devFreeCheckout() ? 'dev' : 'none', price: WEBSITE_BUILDER_PRICE },
     });
   } catch (error) { return fail(error); }
 }

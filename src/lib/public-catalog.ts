@@ -19,7 +19,7 @@ const COLUMNS = `i.id, i.item_type, i.title, i.description, i.category, i.price:
   i.city, i.state, i.agent_id, i.created_at, b.id as business_id, b.name as business_name, b.slug as business_slug,
   b.industry_id, b.currency, b.city as business_city, b.state as business_state, b.phone as business_phone,
   b.email as business_email, b.logo_url,
-  (b.stripe_publishable_key <> '' and b.stripe_secret_key <> '') as payments_enabled`;
+  (b.chapa_secret_key <> '') as payments_enabled`;
 
 export type CatalogFilters = {
   search?: string; industry?: string; category?: string; type?: string; min?: number; max?: number; businessId?: string;

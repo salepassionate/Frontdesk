@@ -1,16 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Ban, Check, CheckCircle2, ExternalLink, Eye, Globe, Loader2, Lock, Pencil, Save, Shield, X } from 'lucide-react';
+import { Ban, Check, CheckCircle2, ExternalLink, Eye, Globe, Lock, Pencil, Save, Shield, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { PageSkeleton } from '@/components/ui/Feedback';
 import { useToast } from '@/components/ui/Toast';
 import { useDashboard } from '@/components/dashboard/DashboardContext';
-import { StripeCheckout } from '@/components/payments/StripeCheckout';
 import { SiteRenderer } from '@/components/website/SiteRenderer';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
+import { formatPlanPrice } from '@/constants';
 import { FONTS, SLUG_PATTERN, TEMPLATES, type SiteContent, type TemplateId, type Website } from '@/lib/website';
 import { ImageField, Label, ListEditor, Section, Stars, Text } from './BuilderFields';
 
@@ -18,7 +18,7 @@ type Data = {
   website: Website & { saved: boolean };
   agents: { id: string; name: string; is_active: boolean }[];
   business: { id: string; name: string; industry_id: string };
-  checkout: { mode: 'stripe' | 'dev' | 'none'; price: number };
+  checkout: { mode: 'chapa' | 'dev' | 'none'; price: number };
 };
 
 const THUMBS: Record<TemplateId, string> = {
@@ -256,25 +256,21 @@ export function WebsiteBuilderView() {
 
 const INCLUDED = ['3 professional website templates', 'Full content & brand editor', 'AI voice widget embedded', 'Published at your custom URL', 'Renew anytime — cancel anytime'];
 
-/** "Website Builder" $29/month checkout (platform Stripe), or the local test checkout. */
+/** "Website Builder" monthly checkout (platform Chapa account), or the local test checkout. */
 function PublishModal({ checkout, onClose, onPublished }: { checkout: Data['checkout']; onClose: () => void; onPublished: () => Promise<void> }) {
   const toast = useToast();
-  const [intent, setIntent] = useState<{ clientSecret: string; publishableKey: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   async function start() {
     setBusy(true); setError('');
     try {
-      const result = await api<{ published: boolean; clientSecret?: string; publishableKey?: string }>('/api/website/publish', { method: 'POST' });
-      if (result.published) await onPublished();
-      else setIntent({ clientSecret: result.clientSecret!, publishableKey: result.publishableKey! });
-    } catch (issue) { setError(errorMessage(issue)); }
-    finally { setBusy(false); }
+      const result = await api<{ published: boolean; checkoutUrl?: string }>('/api/website/publish', { method: 'POST' });
+      if (result.published) { await onPublished(); setBusy(false); }
+      // Chapa's page takes over; it sends the user back to /payments/chapa.
+      else window.location.assign(result.checkoutUrl!);
+    } catch (issue) { setError(errorMessage(issue)); setBusy(false); }
   }
-
-  // With Stripe keys the payment form is prepared straight away.
-  useEffect(() => { if (checkout.mode === 'stripe') void start(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -282,32 +278,28 @@ function PublishModal({ checkout, onClose, onPublished }: { checkout: Data['chec
       <div role="dialog" aria-modal="true" aria-label="Website Builder" className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-ink-700 bg-ink-800 p-6 shadow-2xl">
         <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 rounded-lg p-1.5 text-gray-400 hover:text-white"><X className="h-5 w-5" /></button>
         <h2 className="text-lg font-semibold text-white">Website Builder</h2>
-        <p className="text-sm text-muted">Monthly subscription · Secure card payment</p>
+        <p className="text-sm text-muted">Monthly subscription · Secure payment via Chapa</p>
         <div className="mt-5 rounded-xl border border-ink-700 bg-ink-850 p-4">
-          <div className="flex items-baseline justify-between"><span className="text-sm text-gray-300">Monthly Subscription</span><span className="text-2xl font-bold text-white">${checkout.price.toFixed(2)}</span></div>
+          <div className="flex items-baseline justify-between"><span className="text-sm text-gray-300">Monthly Subscription</span><span className="text-2xl font-bold text-white">{formatPlanPrice(checkout.price)}</span></div>
           <ul className="mt-3 space-y-1.5">{INCLUDED.map(line => <li key={line} className="flex items-center gap-2 text-sm text-gray-300"><CheckCircle2 className="h-4 w-4 text-green-400" />{line}</li>)}</ul>
         </div>
         <div className="mt-5">
-          {checkout.mode === 'stripe' ? (
-            intent ? (
-              <StripeCheckout clientSecret={intent.clientSecret} publishableKey={intent.publishableKey} payLabel={`Pay $${checkout.price.toFixed(2)}`}
-                note="🛡 Payments secured by Stripe · SSL encrypted"
-                onPaid={async paymentIntentId => {
-                  await api('/api/website/publish/confirm', { method: 'POST', body: { paymentIntentId } });
-                  await onPublished();
-                }} />
-            ) : error ? <p className="text-sm text-crimson-bright">{error}</p>
-              : <p className="flex items-center gap-2 text-sm text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Preparing secure checkout...</p>
+          {checkout.mode === 'chapa' ? (
+            <div className="space-y-3">
+              {error && <p className="text-sm text-crimson-bright">{error}</p>}
+              <Button className="w-full" loading={busy} onClick={() => void start()}>Pay {formatPlanPrice(checkout.price)} with Chapa</Button>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Shield className="h-3.5 w-3.5" /> telebirr, CBE Birr, bank or card</p>
+            </div>
           ) : checkout.mode === 'dev' ? (
             <div className="space-y-3">
               <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-                <Shield className="mt-0.5 h-4 w-4 shrink-0" />Local test checkout: no platform Stripe keys are set, so publishing here is free and nothing is charged (DEV_FREE_CHECKOUT=1).
+                <Shield className="mt-0.5 h-4 w-4 shrink-0" />Local test checkout: no platform Chapa key is set, so publishing here is free and nothing is charged (DEV_FREE_CHECKOUT=1).
               </p>
               {error && <p className="text-sm text-crimson-bright">{error}</p>}
               <Button className="w-full" loading={busy} onClick={() => void start().catch(issue => toast.error(errorMessage(issue)))}>Publish (test checkout — free)</Button>
             </div>
           ) : (
-            <p className="text-sm text-crimson-bright">Payments are not set up yet. Add the platform Stripe keys (see docs/SETUP.md) to publish.</p>
+            <p className="text-sm text-crimson-bright">Payments are not set up yet. Add the platform Chapa key (see docs/SETUP.md) to publish.</p>
           )}
         </div>
       </div>

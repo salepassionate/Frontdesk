@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowRight, Banknote, Briefcase, CalendarClock, CheckCircle2, ChevronDown, CreditCard, DollarSign, Loader2, Shield, X, XCircle } from 'lucide-react';
 import { SlotGrid } from '@/components/booking/SlotGrid';
 import { useSlots, type Slot } from '@/components/booking/useSlots';
-import { StripeCheckout } from '@/components/payments/StripeCheckout';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
@@ -200,11 +199,10 @@ function Reschedule({ appointment, busy, onCancel, onConfirm }: {
   );
 }
 
-/** "Pay for Appointment": cash at the visit, or online on the business's Stripe. */
+/** "Pay for Appointment": cash at the visit, or online via Chapa to the business's account. */
 function PayModal({ appointment, onClose, onPaid }: { appointment: PortalAppointment; onClose: () => void; onPaid: () => Promise<void> }) {
   const toast = useToast();
-  const [step, setStep] = useState<'choose' | 'online' | 'cash-done' | 'paid'>('choose');
-  const [intent, setIntent] = useState<{ clientSecret: string; publishableKey: string } | null>(null);
+  const [step, setStep] = useState<'choose' | 'cash-done'>('choose');
   const [busy, setBusy] = useState<'cash' | 'online' | null>(null);
   const due = appointment.amount_due;
   const money = due != null ? formatPrice(due, appointment.currency) : null;
@@ -212,11 +210,11 @@ function PayModal({ appointment, onClose, onPaid }: { appointment: PortalAppoint
   async function choose(method: 'cash' | 'online') {
     setBusy(method);
     try {
-      const result = await api<{ clientSecret?: string; publishableKey?: string }>(`/api/portal/appointments/${appointment.id}/pay`, { method: 'POST', body: { method } });
-      if (method === 'cash') { setStep('cash-done'); await onPaid(); }
-      else { setIntent({ clientSecret: result.clientSecret!, publishableKey: result.publishableKey! }); setStep('online'); }
-    } catch (issue) { toast.error(errorMessage(issue)); }
-    finally { setBusy(null); }
+      const result = await api<{ checkoutUrl?: string }>(`/api/portal/appointments/${appointment.id}/pay`, { method: 'POST', body: { method } });
+      if (method === 'cash') { setStep('cash-done'); setBusy(null); await onPaid(); }
+      // Chapa's page takes over; it sends the client back to /payments/chapa.
+      else window.location.assign(result.checkoutUrl!);
+    } catch (issue) { toast.error(errorMessage(issue)); setBusy(null); }
   }
 
   return (
@@ -227,22 +225,12 @@ function PayModal({ appointment, onClose, onPaid }: { appointment: PortalAppoint
         <h2 className="text-lg font-semibold text-white">Pay for Appointment</h2>
         <p className="text-sm text-muted">{appointment.service_name || 'General Appointment'}</p>
 
-        {step === 'cash-done' || step === 'paid' ? (
+        {step === 'cash-done' ? (
           <div className="flex flex-col items-center py-6 text-center">
             <CheckCircle2 className="h-14 w-14 text-green-400" />
-            <h3 className="mt-3 text-xl font-bold text-white">{step === 'paid' ? 'Payment Received!' : 'Cash Payment Noted!'}</h3>
-            <p className="mt-1 text-sm text-gray-300">{step === 'paid' ? `Thank you — ${appointment.business_name} has been notified and a receipt is on its way.` : `Please bring cash to your appointment. ${appointment.business_name} has been notified.`}</p>
+            <h3 className="mt-3 text-xl font-bold text-white">Cash Payment Noted!</h3>
+            <p className="mt-1 text-sm text-gray-300">Please bring cash to your appointment. {appointment.business_name} has been notified.</p>
             <button onClick={onClose} className="mt-6 rounded-field bg-ink-700 px-6 py-2.5 text-sm font-medium text-white">Done</button>
-          </div>
-        ) : step === 'online' && intent ? (
-          <div className="mt-5">
-            <StripeCheckout clientSecret={intent.clientSecret} publishableKey={intent.publishableKey} payLabel={`Pay ${money} Online`} receiptEmail={appointment.customer_email}
-              note={`🛡 Payments secured by Stripe · SSL encrypted · Goes directly to ${appointment.business_name}`} onBack={() => setStep('choose')}
-              onPaid={async paymentIntentId => {
-                await api(`/api/portal/appointments/${appointment.id}/pay/confirm`, { method: 'POST', body: { paymentIntentId } });
-                setStep('paid');
-                await onPaid();
-              }} />
           </div>
         ) : (
           <div className="mt-5 space-y-4">
@@ -256,7 +244,7 @@ function PayModal({ appointment, onClose, onPaid }: { appointment: PortalAppoint
               className="flex w-full items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-4 text-left transition hover:border-crimson/50 disabled:opacity-50">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-crimson/15 text-crimson-bright">{busy === 'online' ? <Loader2 className="h-5 w-5 animate-spin" /> : <DollarSign className="h-5 w-5" />}</span>
               <span><span className="block font-semibold text-white">Pay Online</span>
-                <span className="block text-xs text-muted">{appointment.payments_enabled ? 'Pay securely with card via Stripe' : `${appointment.business_name} doesn't take online payments yet`}</span></span>
+                <span className="block text-xs text-muted">{appointment.payments_enabled ? 'Pay with telebirr, CBE Birr, bank or card via Chapa' : `${appointment.business_name} doesn't take online payments yet`}</span></span>
             </button>
             <button disabled={busy !== null} onClick={() => void choose('cash')}
               className="flex w-full items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-4 text-left transition hover:border-crimson/50 disabled:opacity-50">

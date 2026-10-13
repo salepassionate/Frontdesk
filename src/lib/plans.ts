@@ -3,7 +3,7 @@ import { query } from './db';
 import { PLANS, type PlanId } from '@/constants';
 
 // Server-only. Paid plans (APP_SPEC C19, §9, Flow 16): 30-day periods paid
-// on the platform Stripe account. The booking limit itself is a database
+// on the platform Chapa account. The booking limit itself is a database
 // trigger (enforce_booking_limit); the agent limit is in lib/agents.ts. Expiry
 // back to Free happens in findBusiness (lib/api-server.ts).
 
@@ -34,15 +34,15 @@ export async function planState(businessId: string, plan: PlanId): Promise<PlanS
 }
 
 /** After a verified payment (or the local test checkout): switch plan, start a 30-day period. */
-export async function activatePlan(client: PoolClient, businessId: string, plan: Exclude<PlanId, 'free'>, payment: { amount: number; intentId: string; note: string }) {
+export async function activatePlan(client: PoolClient, businessId: string, plan: Exclude<PlanId, 'free'>, payment: { amount: number; currency: string; ref: string; note: string }) {
   await client.query(`update subscriptions set status = 'canceled' where business_id = $1 and kind = 'plan' and status = 'active'`, [businessId]);
   await client.query(
-    `insert into subscriptions (business_id, kind, plan, status, amount, stripe_subscription_id) values ($1, 'plan', $2, 'active', $3, $4)`,
-    [businessId, plan, PLANS[plan].price, payment.intentId],
+    `insert into subscriptions (business_id, kind, plan, status, amount, payment_ref) values ($1, 'plan', $2, 'active', $3, $4)`,
+    [businessId, plan, PLANS[plan].price, payment.ref],
   );
   await client.query('update businesses set plan = $1, updated_at = now() where id = $2', [plan, businessId]);
   await client.query(
-    `insert into payments (business_id, kind, amount, currency, stripe_payment_intent_id, description) values ($1, 'plan', $2, 'USD', $3, $4)`,
-    [businessId, payment.amount, payment.intentId, payment.note],
+    `insert into payments (business_id, kind, amount, currency, payment_ref, description) values ($1, 'plan', $2, $3, $4, $5)`,
+    [businessId, payment.amount, payment.currency, payment.ref, payment.note],
   );
 }

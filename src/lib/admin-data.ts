@@ -1,6 +1,6 @@
 import { adminEmails } from './auth';
 import { query } from './db';
-import { devFreeCheckout, platformStripe } from './stripe';
+import { devFreeCheckout, platformChapaKey } from './chapa';
 import { PLANS } from '@/constants';
 
 // Server-only. Data for the admin panel (APP_SPEC G1–G12), across all
@@ -73,7 +73,7 @@ async function subscriptions() {
 async function payments() {
   return {
     payments: await query(
-      `select p.id, p.kind, p.amount::float as amount, p.currency, p.status, p.stripe_payment_intent_id, p.payer_email, p.description, p.created_at,
+      `select p.id, p.kind, p.amount::float as amount, p.currency, p.status, p.payment_ref, p.payer_email, p.description, p.created_at,
               b.name as business_name
        from payments p left join businesses b on b.id = p.business_id order by p.created_at desc limit 500`,
     ),
@@ -156,7 +156,7 @@ async function system() {
   return {
     node: process.version, mode: process.env.NODE_ENV ?? 'development',
     services: [
-      { name: 'Stripe Payments (platform)', variable: 'STRIPE_SECRET_KEY', configured: Boolean(platformStripe()), note: devFreeCheckout() ? 'Local test checkout on (DEV_FREE_CHECKOUT)' : '' },
+      { name: 'Chapa Payments (platform)', variable: 'CHAPA_SECRET_KEY', configured: Boolean(platformChapaKey()), note: devFreeCheckout() ? 'Local test checkout on (DEV_FREE_CHECKOUT)' : '' },
       { name: 'PostgreSQL Database', variable: 'DATABASE_URL', configured: Boolean(process.env.DATABASE_URL), note: '' },
       { name: 'Email (SMTP)', variable: 'SMTP_URL', configured: Boolean(process.env.SMTP_URL), note: process.env.SMTP_URL?.includes('127.0.0.1:1025') ? 'Local Mailpit inbox' : '' },
       { name: 'LiveKit (voice)', variable: 'LIVEKIT_API_KEY', configured: Boolean(process.env.LIVEKIT_API_KEY && process.env.NEXT_PUBLIC_LIVEKIT_URL), note: '' },

@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { CalendarCheck, CheckCircle2, CreditCard, Loader2, MessageSquare, X } from 'lucide-react';
-import { StripeCheckout } from '@/components/payments/StripeCheckout';
 import { SlotGrid } from '@/components/booking/SlotGrid';
 import { formatSlotTime, useSlots, type Slot } from '@/components/booking/useSlots';
 import { api } from '@/lib/api';
@@ -162,20 +161,17 @@ export function ScheduleModal({ item, onClose }: { item: ModalItem; onClose: () 
 }
 
 type Shipping = { address: string; city: string; state: string; zip: string; country: string };
-type Started = { clientSecret: string; publishableKey: string; amount: number };
 
 /**
  * "Book & Pay Deposit · $X" (APP_SPEC A5, Flow 5) and "Buy Now" for products
- * (our design for Flow 7): details → Stripe Payment Element on the business's
- * own Stripe account → server-verified confirmation.
+ * (our design for Flow 7): details → Chapa checkout page on the business's own
+ * Chapa account → /payments/chapa, which verifies and shows the confirmation.
  */
 export function PaymentModal({ item, kind, onClose }: { item: ModalItem; kind: 'deposit' | 'purchase'; onClose: () => void }) {
   const [contact, setContact] = useContact();
-  const [shipping, setShipping] = useState<Shipping>({ address: '', city: '', state: '', zip: '', country: 'US' });
-  const [started, setStarted] = useState<Started | null>(null);
+  const [shipping, setShipping] = useState<Shipping>({ address: '', city: '', state: '', zip: '', country: 'Ethiopia' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [ref, setRef] = useState('');
   const amount = kind === 'deposit' ? item.deposit_amount ?? 0 : item.price;
   const money = formatPrice(amount, item.currency);
 
@@ -183,59 +179,42 @@ export function PaymentModal({ item, kind, onClose }: { item: ModalItem; kind: '
     event.preventDefault();
     setBusy(true); setError('');
     try {
-      setStarted(await api<Started>('/api/public/payments/intent', {
+      const { checkoutUrl } = await api<{ checkoutUrl: string }>('/api/public/payments/start', {
         method: 'POST', body: { itemId: item.id, kind, ...contact, shipping: kind === 'purchase' ? shipping : undefined },
-      }));
-    } catch (issue) { setError(errorMessage(issue)); }
-    finally { setBusy(false); }
+      });
+      // Chapa's page takes over; it sends the customer back to /payments/chapa.
+      window.location.assign(checkoutUrl);
+    } catch (issue) { setError(errorMessage(issue)); setBusy(false); }
   }
 
   const title = kind === 'deposit' ? 'Book & Pay Deposit' : 'Buy Now';
   return (
     <Shell title={title} subtitle={`${money} ${kind === 'deposit' ? 'Deposit' : 'Total'} · ${item.title}`} onClose={onClose}>
-      {ref ? (
-        <Success title={kind === 'deposit' ? 'Booking Confirmed!' : 'Order Confirmed!'} onClose={onClose}
-          action={<a href={kind === 'deposit' ? '/portal/bookings' : '/portal/purchases'} className="rounded-field bg-primary-gradient px-5 py-2.5 text-sm font-semibold text-white">{kind === 'deposit' ? 'View My Bookings' : 'View My Purchases'}</a>}>
-          <div>{kind === 'deposit'
-            ? 'Deposit paid. Check your email for details. The business will be in touch within 1–2 business days.'
-            : 'Payment received. Check your email for your order details and tracking updates.'}</div>
-          <div className="font-mono text-xs text-gray-500">Ref: {ref}</div>
-        </Success>
-      ) : started ? (
-        <StripeCheckout clientSecret={started.clientSecret} publishableKey={started.publishableKey}
-          payLabel={kind === 'deposit' ? `Pay Deposit · ${money}` : `Pay ${money}`} billingName={contact.name} receiptEmail={contact.email}
-          note={`💳 Secured by Stripe${kind === 'deposit' ? ' · Deposit may be refundable if booking is not confirmed.' : ''}`}
-          onBack={() => setStarted(null)}
-          onPaid={async paymentIntentId => {
-            const { ref } = await api<{ ref: string }>('/api/public/payments/confirm', { method: 'POST', body: { itemId: item.id, paymentIntentId } });
-            setRef(ref);
-          }} />
-      ) : (
-        <form onSubmit={start} className="space-y-4">
-          <div className="rounded-xl border border-crimson/30 bg-crimson/10 p-3 text-sm text-gray-200">
-            {kind === 'deposit'
-              ? <>Pay a <b className="text-white">{money}</b> deposit to book <b className="text-white">{item.title}</b>. The business confirms within 1–2 business days.</>
-              : <>Buy <b className="text-white">{item.title}</b> for <b className="text-white">{money}</b>. The seller ships it to the address below.</>}
-          </div>
-          <ContactFields value={contact} onChange={setContact} />
-          {kind === 'purchase' && (
-            <div className="space-y-3">
-              <div className="label-caps">Ship To</div>
-              <input className="field" required placeholder="Address line 1 *" value={shipping.address} onChange={event => setShipping({ ...shipping, address: event.target.value })} aria-label="Address" />
-              <div className="grid grid-cols-2 gap-3">
-                <input className="field" required placeholder="City *" value={shipping.city} onChange={event => setShipping({ ...shipping, city: event.target.value })} aria-label="City" />
-                <input className="field" placeholder="State" value={shipping.state} onChange={event => setShipping({ ...shipping, state: event.target.value })} aria-label="State" />
-                <input className="field" placeholder="Postal code" value={shipping.zip} onChange={event => setShipping({ ...shipping, zip: event.target.value })} aria-label="Postal code" />
-                <input className="field" placeholder="Country" value={shipping.country} onChange={event => setShipping({ ...shipping, country: event.target.value })} aria-label="Country" />
-              </div>
+      <form onSubmit={start} className="space-y-4">
+        <div className="rounded-xl border border-crimson/30 bg-crimson/10 p-3 text-sm text-gray-200">
+          {kind === 'deposit'
+            ? <>Pay a <b className="text-white">{money}</b> deposit to book <b className="text-white">{item.title}</b>. The business confirms within 1–2 business days.</>
+            : <>Buy <b className="text-white">{item.title}</b> for <b className="text-white">{money}</b>. The seller ships it to the address below.</>}
+        </div>
+        <ContactFields value={contact} onChange={setContact} />
+        {kind === 'purchase' && (
+          <div className="space-y-3">
+            <div className="label-caps">Ship To</div>
+            <input className="field" required placeholder="Address line 1 *" value={shipping.address} onChange={event => setShipping({ ...shipping, address: event.target.value })} aria-label="Address" />
+            <div className="grid grid-cols-2 gap-3">
+              <input className="field" required placeholder="City *" value={shipping.city} onChange={event => setShipping({ ...shipping, city: event.target.value })} aria-label="City" />
+              <input className="field" placeholder="State" value={shipping.state} onChange={event => setShipping({ ...shipping, state: event.target.value })} aria-label="State" />
+              <input className="field" placeholder="Postal code" value={shipping.zip} onChange={event => setShipping({ ...shipping, zip: event.target.value })} aria-label="Postal code" />
+              <input className="field" placeholder="Country" value={shipping.country} onChange={event => setShipping({ ...shipping, country: event.target.value })} aria-label="Country" />
             </div>
-          )}
-          {error && <p className="text-sm text-crimson-bright">{error}</p>}
-          <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-field bg-primary-gradient py-3 text-sm font-semibold text-white disabled:opacity-60">
-            {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Preparing secure checkout…</> : <><CreditCard className="h-4 w-4" /> Continue to Payment →</>}
-          </button>
-        </form>
-      )}
+          </div>
+        )}
+        {error && <p className="text-sm text-crimson-bright">{error}</p>}
+        <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-field bg-primary-gradient py-3 text-sm font-semibold text-white disabled:opacity-60">
+          {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Preparing secure checkout…</> : <><CreditCard className="h-4 w-4" /> Continue to Payment →</>}
+        </button>
+        <p className="text-center text-xs text-muted">You&apos;ll pay on Chapa&apos;s secure page — telebirr, CBE Birr, bank or card.</p>
+      </form>
     </Shell>
   );
 }
