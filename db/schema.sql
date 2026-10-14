@@ -85,6 +85,7 @@ create table businesses (
 	state text not null default '',
 	zip text not null default '',
 	website text not null default '',
+	social_links jsonb not null default '{}', -- {youtube|tiktok|instagram|facebook|telegram|...: url}
 	logo_url text not null default '',
 	timezone text not null default 'America/New_York',
 	currency text not null default 'ETB',
@@ -186,6 +187,22 @@ create table faqs (
 	created_at timestamptz not null default now()
 );
 create index faqs_business on faqs(business_id);
+
+-- "Import from website": one crawl + AI draft per run; the owner reviews the
+-- draft and imports what they keep (src/lib/site-import).
+create table site_imports (
+	id uuid primary key default gen_random_uuid(),
+	business_id uuid not null references businesses(id) on delete cascade,
+	url text not null,
+	status text not null default 'crawling' check (status in ('crawling', 'analyzing', 'ready', 'failed', 'imported')),
+	pages_read integer not null default 0,
+	message text not null default '',
+	crawl jsonb not null default '{}',  -- origin, images (id -> src), socials, phones, emails
+	draft jsonb,
+	created_at timestamptz not null default now(),
+	updated_at timestamptz not null default now()
+);
+create index site_imports_business on site_imports(business_id, created_at desc);
 
 create table agents (
 	id uuid primary key default gen_random_uuid(),

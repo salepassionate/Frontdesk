@@ -1,0 +1,154 @@
+import { parse, type HTMLElement } from 'node-html-parser';
+import { safeGet } from './fetch';
+
+// Server-only. Reads a business's own website for the import: the home page,
+// its sitemap and same-site links (most useful pages first), keeping each
+// page's text, its images with their alt text and nearby text, contact
+// details and social media links. No JavaScript runs, so sites that only
+// render in the browser yield little; the caller reports that.
+
+export type CrawledImage = { id: string; src: string; alt: string; context: string; page: string };
+export type CrawledPage = { url: string; title: string; text: string };
+export type CrawlResult = {
+  origin: string; pages: CrawledPage[]; images: CrawledImage[];
+  socials: Record<string, string>; phones: string[]; emails: string[];
+};
+
+const MAX_HTML_BYTES = 2 * 1024 * 1024;
+const MAX_PAGE_TEXT = 8_000;
+const MAX_IMAGES = 80;
+
+// Pages most likely to describe what the business sells come first.
+const USEFUL = /project|propert|listing|apartment|villa|home|house|unit|condo|price|payment|plan|about|contact|faq|service|location|gallery|sale|rent|offer|product|menu|ፕሮጀክት|ቤት/i;
+const SKIP = /\.(pdf|zip|docx?|xlsx?|pptx?|mp4|mp3|jpe?g|png|gif|webp|svg)(\?|$)|\/(wp-admin|wp-login|cart|checkout|account|login|signup|tag|author|feed)\b|[?&](replytocom|share)=/i;
+
+const SOCIAL_HOSTS: Record<string, RegExp> = {
+  youtube: /(^|\.)youtube\.com$|(^|\.)youtu\.be$/,
+  tiktok: /(^|\.)tiktok\.com$/,
+  instagram: /(^|\.)instagram\.com$/,
+  facebook: /(^|\.)facebook\.com$|(^|\.)fb\.com$/,
+  telegram: /(^|\.)t\.me$|(^|\.)telegram\.me$/,
+  linkedin: /(^|\.)linkedin\.com$/,
+  x: /(^|\.)twitter\.com$|(^|\.)x\.com$/,
+};
+
+const isHtml = (type: string) => type.includes('text/html') || type.includes('application/xhtml');
+const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
+/** First `max` characters without splitting an emoji (a split one breaks Postgres JSON). */
+const cut = (text: string, max: number) => Array.from(text).slice(0, max).join('');
+
+function sameSite(url: URL, origin: URL) {
+  return url.hostname.replace(/^www\./, '') === origin.hostname.replace(/^www\./, '');
+}
+
+function normalise(href: string, base: URL): URL | null {
+  try {
+    const url = new URL(href, base);
+    url.hash = '';
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url;
+  } catch { return null; }
+}
+
+/** Page text without navigation, scripts and footers' boilerplate. */
+function pageText(root: HTMLElement) {
+  for (const tag of root.querySelectorAll('script, style, noscript, svg, iframe, nav, form')) tag.remove();
+  const main = root.querySelector('main') ?? root.querySelector('article') ?? root.querySelector('body') ?? root;
+  const blocks = main.querySelectorAll('h1, h2, h3, h4, p, li, td, th, dt, dd, figcaption, address, span.price, .price');
+  const text = blocks.length ? blocks.map(block => clean(block.text)).filter(line => line.length > 1) : [clean(main.text)];
+  return cut([...new Set(text)].join('\n'), MAX_PAGE_TEXT);
+}
+
+function imageSource(img: HTMLElement) {
+  const srcset = img.getAttribute('srcset') ?? img.getAttribute('data-srcset') ?? '';
+  const largest = srcset.split(',').map(part => part.trim().split(/\s+/)).filter(part => part[0])
+    .sort((a, b) => parseInt(b[1] ?? '0') - parseInt(a[1] ?? '0'))[0]?.[0];
+  return largest ?? img.getAttribute('data-src') ?? img.getAttribute('data-lazy-src') ?? img.getAttribute('src') ?? '';
+}
+
+async function sitemapUrls(origin: URL): Promise<string[]> {
+  const found: string[] = [];
+  const queue = [new URL('/sitemap.xml', origin).href, new URL('/sitemap_index.xml', origin).href];
+  const robots = await safeGet(new URL('/robots.txt', origin), { accept: () => true, maxBytes: 200_000 }).catch(() => null);
+  for (const line of robots?.body.toString('utf8').split('\n') ?? []) {
+    const match = line.match(/^\s*sitemap:\s*(\S+)/i);
+    if (match) queue.unshift(match[1]);
+  }
+  const seen = new Set<string>();
+  while (queue.length && seen.size < 6) {
+    const next = queue.shift()!;
+    if (seen.has(next)) continue;
+    seen.add(next);
+    const response = await safeGet(next, { accept: type => type.includes('xml') || type.includes('text'), maxBytes: MAX_HTML_BYTES }).catch(() => null);
+    if (!response) continue;
+    for (const [, loc] of response.body.toString('utf8').matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)) {
+      if (/sitemap[^/]*\.xml/i.test(loc)) queue.push(loc); else found.push(loc);
+    }
+  }
+  return found;
+}
+
+export async function crawlSite(start: string, { maxPages = 30, onProgress }: {
+  maxPages?: number; onProgress?: (pagesRead: number) => Promise<void> | void;
+} = {}): Promise<CrawlResult> {
+  const first = await safeGet(start, { accept: isHtml, maxBytes: MAX_HTML_BYTES });
+  if (!first) throw new Error('The website did not return a web page. Check the address and try again.');
+  const origin = new URL(first.url.origin);
+  const result: CrawlResult = { origin: origin.href, pages: [], images: [], socials: {}, phones: [], emails: [] };
+  const queued = new Set<string>([first.url.href]);
+  const queue: string[] = [];
+  const imageSeen = new Set<string>();
+
+  function enqueue(url: URL | null) {
+    if (!url || !sameSite(url, origin) || SKIP.test(url.pathname + url.search) || queued.has(url.href)) return;
+    queued.add(url.href);
+    queue.push(url.href);
+  }
+
+  function readPage(url: URL, html: string) {
+    const root = parse(html, { comment: false });
+    const title = clean(root.querySelector('title')?.text ?? root.querySelector('h1')?.text ?? '');
+    for (const anchor of root.querySelectorAll('a[href]')) {
+      const href = anchor.getAttribute('href') ?? '';
+      if (href.startsWith('tel:')) { result.phones.push(clean(decodeURIComponent(href.slice(4)))); continue; }
+      if (href.startsWith('mailto:')) { result.emails.push(clean(decodeURIComponent(href.slice(7).split('?')[0]))); continue; }
+      const link = normalise(href, url);
+      if (!link) continue;
+      const network = Object.entries(SOCIAL_HOSTS).find(([, host]) => host.test(link.hostname.toLowerCase()))?.[0];
+      if (network) {
+        if (!result.socials[network] && link.pathname.length > 1 && !/\/(share|sharer|intent)/i.test(link.pathname)) result.socials[network] = link.href;
+        continue;
+      }
+      enqueue(link);
+    }
+    for (const img of root.querySelectorAll('img')) {
+      if (result.images.length >= MAX_IMAGES) break;
+      const src = normalise(imageSource(img), url);
+      if (!src || imageSeen.has(src.href) || /\.svg(\?|$)|logo|icon|sprite|avatar|placeholder|loader|pixel/i.test(src.href)) continue;
+      const width = Number(img.getAttribute('width') ?? 0);
+      if (width && width < 200) continue;
+      imageSeen.add(src.href);
+      const figure = img.closest('figure') ?? img.parentNode;
+      const context = cut(clean((img.closest('figure')?.querySelector('figcaption')?.text ?? '') + ' ' + (figure?.parentNode?.text ?? '')), 240);
+      result.images.push({ id: `img${result.images.length + 1}`, src: src.href, alt: clean(img.getAttribute('alt') ?? ''), context, page: url.href });
+    }
+    const text = pageText(root);
+    if (text) result.pages.push({ url: url.href, title, text });
+  }
+
+  readPage(first.url, first.body.toString('utf8'));
+  await onProgress?.(1);
+  for (const loc of await sitemapUrls(origin)) enqueue(normalise(loc, origin));
+
+  while (queue.length && result.pages.length < maxPages) {
+    queue.sort((a, b) => Number(USEFUL.test(b)) - Number(USEFUL.test(a)));
+    const next = queue.shift()!;
+    const page = await safeGet(next, { accept: isHtml, maxBytes: MAX_HTML_BYTES }).catch(() => null);
+    if (page && sameSite(page.url, origin)) readPage(page.url, page.body.toString('utf8'));
+    await onProgress?.(result.pages.length);
+  }
+
+  result.phones = [...new Set(result.phones)].slice(0, 5);
+  result.emails = [...new Set(result.emails)].slice(0, 5);
+  return result;
+}

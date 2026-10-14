@@ -1,5 +1,5 @@
 import {
-  BarChart3, Bell, Bot, Calendar, CalendarDays, ClipboardList, Code2, Globe, Headset, Lightbulb,
+  BarChart3, Bell, Bot, Calendar, CalendarDays, ClipboardList, Code2, Download, Globe, Headset, Lightbulb,
   LayoutGrid, MessageSquare, Package, Settings, ShoppingBag, Sparkles, Store, UserPlus, Users, Wand2, type LucideIcon,
 } from 'lucide-react';
 import type { IndustryTerms } from '@/constants';
@@ -44,6 +44,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: 'TOOLS',
     items: [
+      { href: '/dashboard/import', icon: Download, label: fixed('Import Website'), title: fixed('Import from Website'), subtitle: fixed('Set up your business from your existing website') },
       { href: '/dashboard/agents', icon: Bot, label: fixed('AI Agents'), title: fixed('AI Agents'), subtitle: fixed('Configure voice agent personalities') },
       { href: '/dashboard/services', icon: ClipboardList, label: fixed('Services'), title: fixed('Services'), subtitle: fixed('Your service catalog') },
       { href: '/dashboard/skills', icon: Wand2, label: fixed('AI Skills'), title: fixed('AI Skills'), subtitle: fixed('Choose what your AI can discuss with callers') },

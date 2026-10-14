@@ -179,6 +179,20 @@ Free-tier notes learned while testing:
   each call, gets full listing details (location, specs, status, deposit), and follows an
   accuracy rule: it only states facts from the skills, FAQs, services and listings.
 
+### Import from website
+
+- Dashboard › Import Website: the owner pastes their own site and confirms they own it. The
+  server (`src/lib/site-import`) reads the home page, sitemap and same-site pages (up to 30,
+  most useful first), then Gemini (`GOOGLE_API_KEY`) drafts contact details, listings with
+  photos and captions, services, FAQs, AI Skill details and "About us" from the site's own
+  words. A code check drops listing numbers (bedrooms, floor, size…) not written on the page.
+- Nothing is saved until the owner reviews the draft and clicks Import selected; photos are
+  then downloaded into `uploads/`, and social links go to `businesses.social_links`.
+- Fetching is SSRF-safe (`fetch.ts`): http(s) only, public addresses only, every redirect
+  re-checked, size and time limits. `SITE_IMPORT_ALLOW_PRIVATE=1` (development only) allows a
+  local test site. Sites that only render with JavaScript yield little text; the import says so.
+- Existing databases: run `db/migrations/2026-10-14-site-import.sql` once.
+
 ## Booking Rules
 
 - One appointment at a time per business, regardless of service. Multi-staff/resource scheduling is not implemented.
