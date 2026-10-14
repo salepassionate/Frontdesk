@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Globe } from 'lucide-react';
 import { AuthSplit } from '@/components/auth/AuthSplit';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
@@ -14,11 +14,15 @@ import { INDUSTRIES, type IndustryId } from '@/constants';
 
 // Business sign-up — not shown in the video; designed from the narration
 // (CLONE_SPEC §8.2): business name, email, password, confirm → pick industry.
+// Optionally the business's own website: right after the account exists the
+// website import starts and the owner lands on Import Website to review it.
 export default function SignupPage() {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [account, setAccount] = useState({ businessName: '', email: '', password: '' });
   const [industry, setIndustry] = useState<IndustryId>('other');
+  const [website, setWebsite] = useState('');
+  const [ownsWebsite, setOwnsWebsite] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -31,12 +35,22 @@ export default function SignupPage() {
   }
 
   async function create() {
+    const url = website.trim();
+    if (url && !ownsWebsite) { setError('Confirm that you own or manage this website, or leave it empty.'); return; }
     setBusy(true); setError('');
     try {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       await api('/api/auth/signup', { method: 'POST', body: { ...account, industry, timezone } });
-      router.replace('/dashboard');
-    } catch (issue) { setError(errorMessage(issue)); setBusy(false); }
+    } catch (issue) { setError(errorMessage(issue)); setBusy(false); return; }
+    if (!url) { router.replace('/dashboard'); return; }
+    // The account exists now; an import that cannot start (e.g. a mistyped
+    // address) is retried from the Import page with the address filled in.
+    try {
+      await api('/api/site-import', { method: 'POST', body: { url, ownerConfirmed: true } });
+      router.replace('/dashboard/import');
+    } catch (issue) {
+      router.replace(`/dashboard/import?url=${encodeURIComponent(url)}&error=${encodeURIComponent(errorMessage(issue))}`);
+    }
   }
 
   return (
@@ -64,10 +78,22 @@ export default function SignupPage() {
               </button>
             ))}
           </div>
+          <div className="mt-6 rounded-xl border border-ink-700 bg-ink-850 p-4">
+            <Field label={<span className="flex items-center gap-1.5"><Globe className="h-4 w-4 text-crimson-bright" /> Your website (optional)</span>}
+              hint="We'll read it and set up your listings, photos, FAQs and AI for you — you review everything first.">
+              <Input value={website} onChange={event => setWebsite(event.target.value)} placeholder="www.yourcompany.com" inputMode="url" autoComplete="url" />
+            </Field>
+            {website.trim() && (
+              <label className="mt-3 flex items-start gap-2 text-sm text-gray-300">
+                <input type="checkbox" checked={ownsWebsite} onChange={event => setOwnsWebsite(event.target.checked)} className="mt-1" />
+                I own or manage this website and its content.
+              </label>
+            )}
+          </div>
           {error && <p role="alert" className="mt-4 text-sm text-crimson-bright">{error}</p>}
           <div className="mt-6 flex gap-3">
             <Button variant="secondary" size="lg" onClick={() => setStep(1)} disabled={busy}><ArrowLeft className="h-4 w-4" /> Back</Button>
-            <Button size="lg" className="flex-1" loading={busy} onClick={() => void create()}>Create Account</Button>
+            <Button size="lg" className="flex-1" loading={busy} onClick={() => void create()}>{website.trim() ? 'Create Account & Import' : 'Create Account'}</Button>
           </div>
         </div>
       )}

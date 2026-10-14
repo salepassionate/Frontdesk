@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, Globe, Loader2, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -31,6 +32,10 @@ const SKILL_TITLES: Record<string, string> = {
 
 export function ImportView() {
   const toast = useToast();
+  // Sign-up sends ?url=&error= when the import could not start there.
+  const params = useSearchParams();
+  const signupUrl = params.get('url') ?? '';
+  const signupError = params.get('error') ?? '';
   const [run, setRun] = useState<Run | null | undefined>(undefined);
   const [configured, setConfigured] = useState(true);
   const [restart, setRestart] = useState(false);
@@ -72,9 +77,10 @@ export function ImportView() {
   if (!run || restart || run.status === 'failed' || run.status === 'imported') {
     return (
       <div className="space-y-5">
+        {signupError && !run && <Card className="border-crimson/40 p-4 text-sm text-crimson-bright">We couldn&apos;t start reading your website: {signupError}</Card>}
         {run?.status === 'failed' && !restart && <Card className="border-crimson/40 p-4 text-sm text-crimson-bright">The last import of {run.url} failed: {run.message}</Card>}
         {run?.status === 'imported' && !restart && <Card className="p-4 text-sm text-gray-300">Your last import of {run.url} was saved. Run it again to pick up new listings.</Card>}
-        <StartForm configured={configured} defaultUrl={run?.url ?? ''} onStarted={async () => { setRestart(false); await load(); }} />
+        <StartForm configured={configured} defaultUrl={run?.url ?? signupUrl} onStarted={async () => { setRestart(false); await load(); }} />
       </div>
     );
   }
