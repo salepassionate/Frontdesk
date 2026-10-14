@@ -131,6 +131,10 @@ insert into skills (key, industry_id, category, title, description, ai_instructi
  '', '', '', false, 'coming_soon', 170),
 
 -- Every industry -------------------------------------------------------------
+('gen_presentation', null, 'Sales', 'Company presentation',
+ 'When callers ask about your company, services or projects, the AI opens a short full-screen presentation in the website chat (your intro, key listings with photos, payment options) and narrates it, ending with a form to leave their phone number. Mark your best listings as Featured in the Catalog.',
+ 'When a caller asks about the company, what you offer, your services or projects in general, use the present_business tool.',
+ '', '', true, 'available', 800),
 ('gen_callback', null, 'Contact', 'Talk to a person',
  'When a caller asks for a person, the AI takes a callback request and alerts your team.',
  '', '', '', false, 'coming_soon', 900)

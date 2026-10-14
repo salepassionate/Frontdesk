@@ -10,6 +10,7 @@ import { BookingWizard, type WizardService } from './BookingWizard';
 import { ConfirmDetailsForm, formatSlot } from './ConfirmDetailsForm';
 import { TypeQuestion } from './TypeQuestion';
 import { ChatCardView, cardProgress } from './ChatCards';
+import { Presenter } from './Presenter';
 import { useVoiceCall, type VoiceCallSource } from './useVoiceCall';
 
 type WidgetData = {
@@ -123,7 +124,7 @@ export function VoiceWidget({
                       <p className={cn('mt-3 max-w-[260px] text-sm', t.soft)}>{greeting || 'Hi there! 👋 Great to hear from you! What can I help you with?'}</p>
                     </div>
                   ) : call.transcript.map((line, index) => line.card ? (
-                    <div key={line.id} className="pl-8"><ChatCardView card={line.card} light={light} progress={cardProgress(call.transcript, index)} /></div>
+                    <div key={line.id} className="pl-8"><ChatCardView card={line.card} light={light} progress={cardProgress(call.transcript, index)} onOpen={() => call.setPresenting(line.id)} /></div>
                   ) : (
                     <div key={line.id} className={cn('flex items-end gap-2', line.role === 'user' && 'flex-row-reverse')}>
                       <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full', t.avatar)}>
@@ -182,6 +183,7 @@ export function VoiceWidget({
           </div>
         </div>
       )}
+      {call.presenting && <Presenter transcript={call.transcript} lineId={call.presenting} onClose={() => call.setPresenting(null)} />}
       <button onClick={() => setOpen(!open)} aria-label="Talk to AI" title="Talk to AI"
         className="relative flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg" style={{ backgroundColor: color }}>
         {!open && <span className="absolute inset-0 animate-ping rounded-full opacity-30" style={{ backgroundColor: color }} />}

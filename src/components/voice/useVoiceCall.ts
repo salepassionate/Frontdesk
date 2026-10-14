@@ -22,7 +22,15 @@ export type PropertyCard = { id: string; title: string; price: string; location:
 export type ChatCard =
   | { type: 'properties'; items: PropertyCard[] }
   | { type: 'photos'; title: string; images: string[]; captions?: string[]; url: string }
-  | { type: 'compare'; items: { title: string; image: string; url: string }[]; rows: { label: string; values: string[] }[] };
+  | { type: 'compare'; items: { title: string; image: string; url: string }[]; rows: { label: string; values: string[] }[] }
+  | { type: 'presentation'; business_id: string; business_name: string; slides: PresentationSlide[] };
+export type PresentationSlide = {
+  kind: 'intro' | 'listing' | 'text' | 'cta'; title: string; subtitle?: string; text?: string; image?: string;
+  facts?: string[]; price?: string; url?: string;
+};
+
+/** Cards that open full screen (Presenter) as soon as they arrive. */
+export const isPresentable = (card?: ChatCard) => card?.type === 'presentation' || card?.type === 'photos';
 export type BookingDetails = {
   start: string; end: string; time_zone: string; name: string; phone: string; email: string; notes: string; budget: string;
 };
@@ -39,6 +47,8 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
   const [endedAt, setEndedAt] = useState<number | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
   const [micOn, setMicOn] = useState(false);
+  // The transcript line id of the card shown full screen (presentation / photo tour), if any.
+  const [presenting, setPresenting] = useState<string | null>(null);
   const roomRef = useRef<Room | null>(null);
   const audioRef = useRef<HTMLElement[]>([]);
   // Typed before the agent is ready to listen; sent once it is, so the
@@ -127,7 +137,9 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
       room.registerTextStreamHandler('frontdesk.cards', async reader => {
         try {
           const card = JSON.parse(await reader.readAll()) as ChatCard;
-          setTranscript(lines => [...lines, { id: `card-${reader.info.id}`, role: 'assistant', text: '', final: true, at: Date.now(), card }]);
+          const id = `card-${reader.info.id}`;
+          setTranscript(lines => [...lines, { id, role: 'assistant', text: '', final: true, at: Date.now(), card }]);
+          if (isPresentable(card)) setPresenting(id);
         } catch { /* a malformed card is skipped; the agent still answers by voice */ }
       });
 
@@ -189,5 +201,8 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
 
   const clear = useCallback(() => { setTranscript([]); setStatus('idle'); setStartedAt(null); setEndedAt(null); setError(''); }, []);
 
-  return { status, agentState, transcript, error, startedAt, endedAt, pendingConfirm, micOn, start, end, clear, sendText, toggleMic };
+  return {
+    status, agentState, transcript, error, startedAt, endedAt, pendingConfirm, micOn, presenting,
+    start, end, clear, sendText, toggleMic, setPresenting,
+  };
 }

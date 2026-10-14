@@ -7,6 +7,7 @@ import { APP_NAME } from '@/constants';
 import { ConfirmDetailsForm } from './ConfirmDetailsForm';
 import { TypeQuestion } from './TypeQuestion';
 import { ChatCardView, cardProgress } from './ChatCards';
+import { Presenter } from './Presenter';
 import { useVoiceCall } from './useVoiceCall';
 
 /**
@@ -65,7 +66,7 @@ export function ItemVoiceWidget({ businessId, businessName, agentId, itemId, ite
                     <p className="text-sm text-gray-600">Hi! I&apos;m the AI agent for <b className="text-gray-900">{itemTitle}</b>. Ask me anything — pricing, availability, or to schedule an appointment.</p>
                   </div>
                 ) : call.transcript.map((line, index) => line.card ? (
-                  <ChatCardView key={line.id} card={line.card} light progress={cardProgress(call.transcript, index)} />
+                  <ChatCardView key={line.id} card={line.card} light progress={cardProgress(call.transcript, index)} onOpen={() => call.setPresenting(line.id)} />
                 ) : (
                   <div key={line.id} className={cn('flex', line.role === 'user' && 'justify-end')}>
                     <div className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-[13px]', line.role === 'user' ? 'bg-gray-100 text-gray-800' : 'bg-[#fdf0f0] text-crimson-dark')}>
@@ -103,6 +104,7 @@ export function ItemVoiceWidget({ businessId, businessName, agentId, itemId, ite
           </div>
         </div>
       )}
+      {call.presenting && <Presenter transcript={call.transcript} lineId={call.presenting} onClose={() => call.setPresenting(null)} />}
       <button onClick={() => setOpen(!open)} aria-label="Talk to AI" title="Talk to AI"
         className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-crimson to-crimson-deeper text-white shadow-glow">
         {!open && <span className="absolute inset-0 animate-ping rounded-full bg-crimson/30" />}

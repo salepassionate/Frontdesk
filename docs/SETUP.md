@@ -169,6 +169,14 @@ Free-tier notes learned while testing:
   On web calls they also send cards (listings, photo gallery, comparison table) to the widget on
   the `frontdesk.cards` topic (`src/components/voice/ChatCards.tsx`). Search reads the listing's
   category (For Sale / For Rent) and the Sub-city, Bedrooms and Size (m²) details.
+- Company presentation (skill `gen_presentation`, every industry, on by default): when a caller
+  asks about the company or its services, the agent's `present_business` tool sends a
+  presentation card (intro from the "About us" topic, up to 4 listings with photos, featured
+  and caller-relevant first, payment options, a closing slide). The widget opens it full screen
+  (`Presenter.tsx`), follows the narration, and the closing slide's "Call me back" form saves a
+  lead (`/api/public/leads`) with a notification and email. Inside the embed iframe the widget
+  script stretches the iframe over the window while it is open (`callflow:fullscreen`).
+  Photo tours open full screen the same way.
 - Photo captions (Catalog › item › Photos & Captions): the AI narrates them in a photo tour,
   one sentence per photo, and the widget gallery follows its speech (`cardProgress` in
   `ChatCards.tsx` matches spoken words to captions). "Suggest caption" drafts one with Gemini

@@ -4,7 +4,8 @@ import { appUrl } from '@/lib/email';
 //   <script src="{APP_URL}/api/widget-script" data-business-id="…" data-widget-id="…"
 //           data-position="bottom-right" data-color="#991b1b" data-agent-id="…"></script>
 // It adds an iframe running /embed/widget (with microphone permission) in the
-// page corner and grows it when the visitor opens the widget. window.CallFlow
+// page corner and grows it when the visitor opens the widget (and over the
+// whole window while the AI shows a presentation). window.CallFlow
 // .open() opens it from the host page.
 export async function GET() {
   const origin = appUrl();
@@ -30,14 +31,23 @@ export async function GET() {
   frame.style.cssText = 'position:fixed;bottom:0;' + (left ? 'left:0;' : 'right:0;') +
     'width:96px;height:96px;border:0;background:transparent;color-scheme:normal;z-index:2147483000;';
   frame.setAttribute('allowtransparency', 'true');
+  var isOpen = false;
   function size(open) {
+    isOpen = open;
     var small = window.innerWidth < 420;
     frame.style.width = open ? (small ? '100vw' : '400px') : '96px';
     frame.style.height = open ? (small ? '100vh' : '600px') : '96px';
   }
+  // The AI's presentations cover the whole window while they are open.
+  function fullscreen(on) {
+    if (!on) return size(isOpen);
+    frame.style.width = '100vw';
+    frame.style.height = '100vh';
+  }
   window.addEventListener('message', function (event) {
     if (event.origin !== origin || event.source !== frame.contentWindow || !event.data) return;
     if (event.data.type === 'callflow:resize') size(Boolean(event.data.open));
+    if (event.data.type === 'callflow:fullscreen') fullscreen(Boolean(event.data.on));
   });
   window.CallFlow = {
     open: function (tab) { frame.contentWindow && frame.contentWindow.postMessage({ type: 'callflow:open', tab: tab || 'call' }, origin); }

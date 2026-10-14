@@ -328,3 +328,20 @@ export async function orderStatusChanged(orderId: string) {
   });
   return [sent].filter(Boolean) as string[];
 }
+
+/** A caller left their phone number on the AI presentation's closing slide. */
+export async function presentationLead(leadId: string) {
+  const [lead] = await query<{ business_id: string; name: string; phone: string; interest: string }>(
+    'select business_id, name, phone, interest from leads where id = $1', [leadId],
+  );
+  if (!lead) return [];
+  const b = await businessFor(lead.business_id);
+  await notifyBusiness(b.id, 'new_lead', 'New Lead from AI Presentation', `${lead.name} (${lead.phone}) wants a call back`, '/dashboard/leads');
+  const sent = await email(b.inbox, `New lead — ${lead.name} wants a call back`, {
+    heading: '📞 New Lead', business: b.name,
+    paragraphs: [`${lead.name} watched your AI presentation and asked your sales team to call back.`],
+    details: [['Name', lead.name], ['Phone', lead.phone], ['Interested in', lead.interest]],
+    button: { label: 'Open Leads →', href: appUrl('/dashboard/leads') },
+  });
+  return [sent].filter(Boolean) as string[];
+}

@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/Feedback';
 import { ConfirmDetailsForm } from '@/components/voice/ConfirmDetailsForm';
 import { TypeQuestion } from '@/components/voice/TypeQuestion';
 import { ChatCardView, cardProgress } from '@/components/voice/ChatCards';
+import { Presenter } from '@/components/voice/Presenter';
 import { useVoiceCall } from '@/components/voice/useVoiceCall';
 import { cn } from '@/lib/utils';
 
@@ -41,6 +42,7 @@ export function StudioVoiceCall({ businessId, agent, term }: {
 
   return (
     <div className="grid gap-5 xl:grid-cols-2">
+      {call.presenting && <Presenter transcript={call.transcript} lineId={call.presenting} onClose={() => call.setPresenting(null)} />}
       <Card className="pb-6">
         <CardHeader icon={Mic} title="Live Test" subtitle="Talk to your agent in real time" />
         <div className="mx-5 mt-4 flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-3">
@@ -96,7 +98,7 @@ export function StudioVoiceCall({ businessId, agent, term }: {
           {call.transcript.length === 0 ? (
             <EmptyState icon={MessageSquare} title="No conversation yet" description="Start a call or type a question below — the agent always answers out loud" />
           ) : call.transcript.map((line, index) => line.card ? (
-            <div key={line.id} className="max-w-[85%]"><ChatCardView card={line.card} progress={cardProgress(call.transcript, index)} /></div>
+            <div key={line.id} className="max-w-[85%]"><ChatCardView card={line.card} progress={cardProgress(call.transcript, index)} onOpen={() => call.setPresenting(line.id)} /></div>
           ) : (
             <div key={line.id} className={cn('flex flex-col', line.role === 'user' ? 'items-end' : 'items-start')}>
               <div className={cn('max-w-[85%] rounded-2xl px-4 py-2.5 text-sm', line.role === 'user' ? 'bg-ink-700 text-gray-100' : 'bg-[#2a1416] text-gray-100')}>
