@@ -20,11 +20,11 @@ import { CURRENCIES, DAYS_OF_WEEK, INDUSTRIES } from '@/constants';
 type Profile = {
   name: string; phone: string; email: string; website: string; industry_id: string; address: string;
   city: string; state: string; zip: string; timezone: string; currency: string;
-  chapa_secret_set: boolean;
+  chapa_secret_set: boolean; telegram_bot_username: string;
 };
 type DayHours = { day: number; is_open: boolean; open: string; close: string };
 type Settings = { profile: Profile; hours: DayHours[]; clientPortalActive: boolean };
-type Tab = 'profile' | 'hours' | 'chapa';
+type Tab = 'profile' | 'hours' | 'chapa' | 'telegram';
 
 function timezones(current: string) {
   const supported = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
@@ -64,9 +64,11 @@ export function SettingsView() {
         { id: 'profile', label: '🏢 Business Profile' },
         { id: 'hours', label: '🕒 Business Hours' },
         { id: 'chapa', label: '💳 Chapa Payments' },
+        { id: 'telegram', label: '📨 Telegram' },
       ]} />
       {tab === 'profile' && <ProfileTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
       {tab === 'hours' && <HoursTab hours={settings.hours} onSaved={hours => setSettings({ ...settings, hours })} />}
+      {tab === 'telegram' && <TelegramTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
       {tab === 'chapa' && <ChapaTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
     </div>
   );
@@ -272,6 +274,75 @@ function ChapaTab({ profile, onSaved }: { profile: Profile; onSaved: (profile: P
           </div>
         </div>
       </Card>
+    </div>
+  );
+}
+
+function TelegramTab({ profile, onSaved }: { profile: Profile; onSaved: (profile: Profile) => void }) {
+  const toast = useToast();
+  const [token, setToken] = useState('');
+  const [busy, setBusy] = useState(false);
+  const bot = profile.telegram_bot_username;
+
+  async function connect(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const { username } = await api<{ username: string }>('/api/settings/telegram', { method: 'PUT', body: { token } });
+      onSaved({ ...profile, telegram_bot_username: username });
+      setToken('');
+      toast.success(`@${username} connected`, 'Your AI now answers on Telegram');
+    } catch (issue) { toast.error(errorMessage(issue)); }
+    finally { setBusy(false); }
+  }
+
+  async function disconnect() {
+    setBusy(true);
+    try {
+      await api('/api/settings/telegram', { method: 'DELETE' });
+      onSaved({ ...profile, telegram_bot_username: '' });
+      toast.success('Telegram bot disconnected');
+    } catch (issue) { toast.error(errorMessage(issue)); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="space-y-5">
+      <Card className="pb-5">
+        <CardHeader icon={Globe2} title="Telegram bot" subtitle="Your AI answers buyers on Telegram, sends photos, asks for their number and follows up" />
+        <div className="space-y-4 px-5 pt-5">
+          <div className={cn('flex items-start gap-3 rounded-xl border px-4 py-3', bot ? 'border-green-500/30 bg-green-500/10' : 'border-amber-500/30 bg-amber-500/10')}>
+            {bot ? <ShieldCheck className="mt-0.5 h-5 w-5 text-green-400" /> : <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-400" />}
+            <div className="text-sm">
+              <div className={cn('font-semibold', bot ? 'text-green-300' : 'text-amber-300')}>{bot ? `Connected: @${bot}` : 'Not connected'}</div>
+              <div className="text-xs text-gray-400">{bot
+                ? <>Buyers chat at <a className="text-crimson-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">t.me/{bot}</a></>
+                : 'Create a bot with @BotFather in Telegram (/newbot), then paste its token here.'}</div>
+            </div>
+          </div>
+          <form onSubmit={connect} className="space-y-3">
+            <Field label={bot ? 'Replace with another bot token' : 'Bot token from @BotFather'} hint="Stored encrypted. Only used on our server to talk to Telegram.">
+              <Input type="password" value={token} onChange={event => setToken(event.target.value)} placeholder="123456789:AA…" className="font-mono" autoComplete="off" required />
+            </Field>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" loading={busy}>{bot ? 'Replace bot' : 'Connect bot'}</Button>
+              {bot && <Button type="button" variant="ghost" onClick={() => void disconnect()} disabled={busy}>Disconnect</Button>}
+            </div>
+          </form>
+        </div>
+      </Card>
+      {bot && (
+        <Card className="p-5 text-sm text-gray-300">
+          <div className="flex items-center gap-2 font-semibold text-white"><Info className="h-4 w-4 text-blue-400" /> Links that track where buyers come from</div>
+          <p className="mt-2 text-xs text-muted">Post these in the right place; the buyer&apos;s card in Pipeline will show the source.</p>
+          <ul className="mt-3 space-y-1 font-mono text-xs">
+            {['tiktok', 'facebook', 'instagram', 'telegram_channel'].map(source => (
+              <li key={source}><span className="text-gray-500">{source}:</span> https://t.me/{bot}?start={source}</li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-muted">Follow-ups and visit reminders: AI Skills › Follow-up.</p>
+        </Card>
+      )}
     </div>
   );
 }

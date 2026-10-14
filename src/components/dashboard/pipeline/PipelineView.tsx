@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { AlarmClock, CalendarCheck, Handshake, MessageSquare, Phone, Plus, Search, Target, Users } from 'lucide-react';
+import { AlarmClock, CalendarCheck, Handshake, MessageSquare, Phone, Plus, Search, Send, Target, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PageSkeleton } from '@/components/ui/Feedback';
@@ -103,7 +103,10 @@ export function PipelineView() {
                     </div>
                     {customer.interest && <div className="mt-0.5 truncate text-xs text-gray-400">{customer.interest}</div>}
                     <div className="mt-2 flex items-center justify-between text-[11px] text-muted">
-                      <span className="rounded-full bg-ink-700 px-2 py-0.5">{sourceLabel(customer.source)}</span>
+                      <span className="flex items-center gap-1">
+                        <span className="rounded-full bg-ink-700 px-2 py-0.5">{sourceLabel(customer.source)}</span>
+                        {customer.telegram_linked && <span title="On Telegram"><Send className="h-3 w-3 text-sky-400" /></span>}
+                      </span>
                       <span>{ago(customer.last_activity_at)}</span>
                     </div>
                   </button>
@@ -131,6 +134,8 @@ function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => 
   const [data, setData] = useState<CardData | null>(null);
   const [draft, setDraft] = useState<PipelineCustomer | null>(null);
   const [note, setNote] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -164,6 +169,18 @@ function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => 
       setData(result); setNote('');
       await onChanged();
     } catch (issue) { toast.error(errorMessage(issue)); }
+  }
+
+  async function sendTelegram(event: FormEvent) {
+    event.preventDefault();
+    if (!message.trim()) return;
+    setSending(true);
+    try {
+      const result = await api<CardData>(`/api/pipeline/${id}/telegram`, { method: 'POST', body: { text: message } });
+      setData(result); setMessage('');
+      toast.success('Sent on Telegram');
+    } catch (issue) { toast.error(errorMessage(issue)); }
+    finally { setSending(false); }
   }
 
   const when = (value: string) => formatInZone(value, data?.timezone ?? 'UTC', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -204,6 +221,15 @@ function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => 
           </form>
 
           <div>
+            {data.customer.telegram_linked && (
+              <form onSubmit={sendTelegram} className="mb-4 rounded-xl border border-sky-500/30 bg-sky-500/5 p-3">
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-sky-300"><Send className="h-3.5 w-3.5" /> Message on Telegram</div>
+                <div className="flex gap-2">
+                  <Input value={message} onChange={event => setMessage(event.target.value)} placeholder="Write to the buyer…" aria-label="Telegram message" />
+                  <Button type="submit" loading={sending} disabled={!message.trim()}>Send</Button>
+                </div>
+              </form>
+            )}
             <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-white"><Target className="h-4 w-4 text-crimson-bright" /> Journey</div>
             <form onSubmit={addNote} className="mb-3 flex gap-2">
               <Input value={note} onChange={event => setNote(event.target.value)} placeholder="Add a note — e.g. called, will visit Saturday" aria-label="New note" />
@@ -213,7 +239,8 @@ function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => 
               {data.events.map(event => (
                 <li key={event.id} className="relative">
                   <span className={cn('absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full',
-                    event.kind === 'note' ? 'bg-blue-400' : event.kind === 'stage' ? 'bg-gray-400' : 'bg-crimson-bright')} />
+                    event.kind === 'note' ? 'bg-blue-400' : event.kind === 'stage' ? 'bg-gray-400'
+                      : event.kind.startsWith('telegram') || event.kind === 'follow_up' ? 'bg-sky-400' : 'bg-crimson-bright')} />
                   <div className="text-sm text-white">{event.title}</div>
                   {event.detail && <div className="whitespace-pre-line text-xs text-gray-400">{event.detail}</div>}
                   <div className="text-[11px] text-muted">{when(event.at)}</div>

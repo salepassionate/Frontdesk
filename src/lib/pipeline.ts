@@ -9,10 +9,11 @@ import { cleanSource } from './traffic';
 export type PipelineCustomer = {
   id: string; name: string; phone: string; email: string; source: string; stage: string; interest: string;
   notes: string; next_follow_up: string | null; last_activity_at: string; created_at: string; needs_follow_up: boolean;
+  telegram_linked: boolean;
 };
 
 const COLUMNS = `id, name, phone, email::text as email, source, stage, interest, notes,
-  to_char(next_follow_up, 'YYYY-MM-DD') as next_follow_up, last_activity_at, created_at,
+  to_char(next_follow_up, 'YYYY-MM-DD') as next_follow_up, last_activity_at, created_at, telegram_chat_id is not null as telegram_linked,
   (stage in ('new', 'engaged', 'visited') and coalesce(next_follow_up <= current_date,
     last_activity_at < now() - make_interval(days => ${FOLLOW_UP_DAYS}))) as needs_follow_up`;
 

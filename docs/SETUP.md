@@ -203,6 +203,22 @@ Free-tier notes learned while testing:
   embed script passes the host page's `src` and referrer into the widget iframe.
 - Existing databases: `docker compose exec -T db psql -U frontdesk -d frontdesk < db/journey.sql`.
 
+### Telegram (journey phase 2)
+
+- Each business makes a bot with @BotFather and pastes its token in Settings › Telegram (checked
+  with Telegram, stored encrypted with `SECRETS_KEY` — the same value must be in
+  `AIReceptionist/.env`). Tracking links: `https://t.me/<bot>?start=tiktok` etc.
+- Start the worker (in `AIReceptionist`): `.venv/Scripts/python.exe scripts/telegram_worker.py`.
+  It long-polls every connected bot (no public URL needed) and answers with the business's AI
+  (same prompt as the voice agent) plus tools: find listings, send listing photos as an album
+  (read from `FRONTDESK_UPLOADS_DIR`, default `../frontdesk/uploads`), show a "Share my phone
+  number" button, leave a message for the team. A shared number links the chat to the buyer's
+  Pipeline card (source from the start link).
+- Every 5 minutes it sends follow-ups to quiet linked buyers (AI Skills › Follow up quiet buyers
+  on Telegram, off by default, at most every 3 days) and reminders the day before visits (AI
+  Skills › Visit reminders on Telegram, on by default).
+- Pipeline › buyer card › "Message on Telegram" lets the team write to a linked buyer.
+
 ### Import from website
 
 - Dashboard › Import Website: the owner pastes their own site and confirms they own it. The

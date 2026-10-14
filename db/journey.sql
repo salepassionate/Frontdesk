@@ -178,6 +178,60 @@ create trigger journey_deposit after insert on item_bookings for each row execut
 drop trigger if exists journey_order on item_orders;
 create trigger journey_order after insert on item_orders for each row execute function journey_from_order();
 
+-- Telegram (journey phase 2): each business connects its own bot (token
+-- encrypted with SECRETS_KEY); AIReceptionist's telegram worker answers
+-- chats, links buyers who share their number, follows up quiet buyers and
+-- sends visit reminders.
+alter table businesses add column if not exists telegram_bot_token text not null default '';
+alter table businesses add column if not exists telegram_bot_username text not null default '';
+alter table customers add column if not exists telegram_chat_id bigint;
+alter table customers add column if not exists last_follow_up_at timestamptz;
+
+create table if not exists telegram_chats (
+	business_id uuid not null references businesses(id) on delete cascade,
+	chat_id bigint not null,
+	first_name text not null default '',
+	username text not null default '',
+	source text not null default 'telegram', -- from t.me/<bot>?start=<source>
+	customer_id uuid references customers(id) on delete set null,
+	started_at timestamptz not null default now(),
+	last_message_at timestamptz not null default now(),
+	primary key (business_id, chat_id)
+);
+
+create table if not exists telegram_messages (
+	id bigserial primary key,
+	business_id uuid not null references businesses(id) on delete cascade,
+	chat_id bigint not null,
+	role text not null check (role in ('user', 'assistant', 'team')),
+	text text not null,
+	at timestamptz not null default now()
+);
+create index if not exists telegram_messages_chat on telegram_messages(business_id, chat_id, at desc);
+
+-- Visit reminders already sent (one per appointment).
+create table if not exists telegram_reminders (
+	appointment_id uuid primary key references appointments(id) on delete cascade,
+	sent_at timestamptz not null default now()
+);
+
+insert into skills (key, industry_id, category, title, description, ai_instruction, content_label, content_example, default_enabled, status, sort_order) values
+('gen_telegram_followup', null, 'Follow-up', 'Follow up quiet buyers on Telegram',
+ 'Buyers who chatted with your Telegram bot and shared their number get a friendly follow-up when they go quiet (2 days without activity), at most every 3 days. Write the message; {name}, {interest} and {business} are filled in.',
+ 'Telegram follow-ups are sent by the system, not during calls.',
+ 'Follow-up message',
+ 'Hi {name}, this is {business}. Are you still interested in {interest}? I am happy to answer any question or arrange a site visit for you.',
+ false, 'available', 810),
+('gen_visit_reminders', null, 'Follow-up', 'Visit reminders on Telegram',
+ 'Buyers linked to your Telegram bot get a reminder the day before their visit or appointment.',
+ 'Visit reminders are sent by the system, not during calls.',
+ '', '', true, 'available', 820)
+on conflict (key) do update set
+	industry_id = excluded.industry_id, category = excluded.category, title = excluded.title,
+	description = excluded.description, ai_instruction = excluded.ai_instruction,
+	content_label = excluded.content_label, content_example = excluded.content_example,
+	default_enabled = excluded.default_enabled, status = excluded.status, sort_order = excluded.sort_order;
+
 -- Backfill: replay existing rows oldest first (events are unique per row, so
 -- a re-run adds nothing new).
 do $$
