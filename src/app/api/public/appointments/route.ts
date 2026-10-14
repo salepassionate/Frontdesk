@@ -1,6 +1,7 @@
 import { HttpError, fail, findBusiness, ok, readJson } from '@/lib/api-server';
 import { currentUser } from '@/lib/auth';
-import { transaction } from '@/lib/db';
+import { sourcedTransaction } from '@/lib/db';
+import { cleanSource } from '@/lib/traffic';
 import { appointmentBooked } from '@/lib/events';
 
 // Form bookings: the widget "Book" tab and the Agent Studio manual booking.
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
     const ownBusiness = user ? await findBusiness(user.id) : null;
     const source = ownBusiness?.id === businessId ? 'dashboard' : 'form';
 
-    const appointment = await transaction(async client => {
+    const appointment = await sourcedTransaction(source === 'dashboard' ? 'walk_in' : cleanSource(body.trafficSource), async client => {
       const business = (await client.query<{ is_active: boolean }>(
         'select is_active from businesses where id = $1', [businessId],
       )).rows[0];

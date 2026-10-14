@@ -15,6 +15,17 @@ export async function query<T extends QueryResultRow>(text: string, values: unkn
   return (await pool().query<T>(text, values)).rows;
 }
 
+/**
+ * Like `transaction`, but writes in it record where the buyer came from on
+ * their customer-journey card (db/journey.sql reads `frontdesk.source`).
+ */
+export async function sourcedTransaction<T>(source: string, work: (client: PoolClient) => Promise<T>) {
+  return transaction(async client => {
+    if (source) await client.query("select set_config('frontdesk.source', $1, true)", [source]);
+    return work(client);
+  });
+}
+
 export async function transaction<T>(work: (client: PoolClient) => Promise<T>) {
   const client = await pool().connect();
   try {

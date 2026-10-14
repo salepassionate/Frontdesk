@@ -23,6 +23,11 @@ export async function GET() {
   if (d.position) params.set('p', d.position);
   if (d.color) params.set('c', d.color);
   if (d.theme) params.set('t', d.theme);
+  // Where the visitor came from, for the business's customer journey.
+  var page = new URLSearchParams(window.location.search);
+  var src = page.get('src') || page.get('utm_source');
+  if (src) params.set('src', src);
+  if (document.referrer) params.set('ref', document.referrer);
   var left = d.position === 'bottom-left';
   var frame = document.createElement('iframe');
   frame.src = origin + '/embed/widget?' + params.toString();

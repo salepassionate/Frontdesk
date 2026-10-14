@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ParticipantKind, Room, RoomEvent, Track, type RemoteTrack, type RpcInvocationData } from 'livekit-client';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
+import { trafficSource } from '@/lib/traffic';
 
 // Browser side of a voice call with the Python receptionist (via LiveKit):
 // connects, publishes the mic, plays the agent's audio, collects the live
@@ -92,7 +93,7 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
     setStartedAt(null); setEndedAt(null);
     try {
       const session = await api<{ url: string; token: string }>('/api/voice/session', {
-        method: 'POST', body: { businessId, agentId, source, itemId },
+        method: 'POST', body: { businessId, agentId, source, itemId, trafficSource: source === 'studio' ? '' : trafficSource() },
       });
       const room = new Room({ adaptiveStream: true, dynacast: true });
       roomRef.current = room;

@@ -5,6 +5,7 @@ import { CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Home, Loader2, M
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
+import { trafficSource } from '@/lib/traffic';
 import { cardProgress } from './ChatCards';
 import type { ChatCard, PresentationSlide, TranscriptLine } from './useVoiceCall';
 
@@ -109,7 +110,7 @@ function LeadSlide({ slide, businessId, interest }: { slide: PresentationSlide; 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true); setError('');
-    try { await api('/api/public/leads', { method: 'POST', body: { businessId, name, phone, interest } }); setDone(true); }
+    try { await api('/api/public/leads', { method: 'POST', body: { businessId, name, phone, interest, trafficSource: trafficSource() } }); setDone(true); }
     catch (issue) { setError(errorMessage(issue)); }
     finally { setBusy(false); }
   }

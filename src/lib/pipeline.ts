@@ -1,0 +1,122 @@
+import { HttpError } from './api-server';
+import { query, sourcedTransaction, transaction } from './db';
+import { FOLLOW_UP_DAYS, isStage, stageLabel } from './journey';
+import { cleanSource } from './traffic';
+
+// Server-only. The Pipeline page: buyers (customers) of one business with
+// their stage, timeline and follow-ups (db/journey.sql keeps them current).
+
+export type PipelineCustomer = {
+  id: string; name: string; phone: string; email: string; source: string; stage: string; interest: string;
+  notes: string; next_follow_up: string | null; last_activity_at: string; created_at: string; needs_follow_up: boolean;
+};
+
+const COLUMNS = `id, name, phone, email::text as email, source, stage, interest, notes,
+  to_char(next_follow_up, 'YYYY-MM-DD') as next_follow_up, last_activity_at, created_at,
+  (stage in ('new', 'engaged', 'visited') and coalesce(next_follow_up <= current_date,
+    last_activity_at < now() - make_interval(days => ${FOLLOW_UP_DAYS}))) as needs_follow_up`;
+
+export function listCustomers(businessId: string) {
+  return query<PipelineCustomer>(`select ${COLUMNS} from customers where business_id = $1 order by last_activity_at desc limit 1000`, [businessId]);
+}
+
+export async function customerWithEvents(businessId: string, id: string) {
+  const [customer] = await query<PipelineCustomer>(`select ${COLUMNS} from customers where id = $1 and business_id = $2`, [id, businessId]);
+  if (!customer) throw new HttpError(404, 'Customer not found.');
+  const events = await query(
+    'select id, kind, title, detail, at from customer_events where customer_id = $1 order by at desc limit 200', [id],
+  );
+  return { customer, events };
+}
+
+const text = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max);
+
+function contact(body: Record<string, unknown>) {
+  const phone = text(body.phone, 40);
+  const email = text(body.email, 254).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address.');
+  if (phone && (phone.match(/\d/g) ?? []).length < 9) throw new HttpError(400, 'Enter a full phone number.');
+  return { phone, email };
+}
+
+/** A buyer the team met by phone, walk-in or referral. Matches an existing card by phone/email. */
+export async function addCustomer(businessId: string, body: Record<string, unknown>) {
+  const name = text(body.name, 120);
+  if (name.length < 2) throw new HttpError(400, 'Enter the customer name.');
+  const { phone, email } = contact(body);
+  if (!phone && !email) throw new HttpError(400, 'Add a phone number or email so we can recognise them later.');
+  const notes = text(body.notes, 2000);
+  return sourcedTransaction(cleanSource(body.source) || 'walk_in', async client => {
+    const id = (await client.query<{ id: string }>(
+      `select journey_touch($1, $2, $3, $4, null, 'created', 'Added by the team', $5, '', null, now(), $6) as id`,
+      [businessId, name, phone, email, notes, text(body.interest, 300)],
+    )).rows[0].id;
+    if (notes) await client.query(`update customers set notes = $2 where id = $1 and notes = ''`, [id, notes]);
+    return id;
+  });
+}
+
+/** Owner edits: details, stage (logged on the timeline) and the next follow-up date. */
+export async function updateCustomer(businessId: string, id: string, body: Record<string, unknown>) {
+  return transaction(async client => {
+    const current = (await client.query<{ stage: string }>(
+      'select stage from customers where id = $1 and business_id = $2 for update', [id, businessId],
+    )).rows[0];
+    if (!current) throw new HttpError(404, 'Customer not found.');
+    const sets: string[] = [];
+    const values: unknown[] = [id];
+    const set = (column: string, value: unknown, expression = (param: string) => param) => {
+      values.push(value);
+      sets.push(`${column} = ${expression(`$${values.length}`)}`);
+    };
+    if ('name' in body) {
+      const name = text(body.name, 120);
+      if (name.length < 2) throw new HttpError(400, 'Enter the customer name.');
+      set('name', name);
+    }
+    if ('phone' in body || 'email' in body) {
+      const { phone, email } = contact({ phone: body.phone, email: body.email });
+      if ('phone' in body) { set('phone', phone); set('phone_key', phone, param => `journey_phone_key(${param})`); }
+      if ('email' in body) set('email', email);
+    }
+    if ('interest' in body) set('interest', text(body.interest, 300));
+    if ('notes' in body) set('notes', text(body.notes, 4000));
+    if ('source' in body) set('source', cleanSource(body.source));
+    if ('next_follow_up' in body) {
+      const date = text(body.next_follow_up, 10);
+      if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new HttpError(400, 'Pick a follow-up date.');
+      set('next_follow_up', date || null, param => `${param}::date`);
+    }
+    if (body.stage !== undefined) {
+      if (!isStage(body.stage)) throw new HttpError(400, 'Unknown stage.');
+      if (body.stage !== current.stage) {
+        set('stage', body.stage);
+        await client.query(
+          `insert into customer_events (business_id, customer_id, kind, title) values ($1, $2, 'stage', $3)`,
+          [businessId, id, `Moved from ${stageLabel(current.stage)} to ${stageLabel(body.stage)}`],
+        );
+      }
+    }
+    if (!sets.length) return;
+    try {
+      await client.query(`update customers set ${sets.join(', ')}, updated_at = now() where id = $1`, values);
+    } catch (error) {
+      if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
+        throw new HttpError(409, 'Another customer already has that phone number or email.');
+      }
+      throw error;
+    }
+  });
+}
+
+export async function addNote(businessId: string, id: string, note: string) {
+  const body = note.trim().slice(0, 2000);
+  if (!body) throw new HttpError(400, 'Write a note.');
+  const rows = await query(
+    `with c as (update customers set last_activity_at = now(), updated_at = now() where id = $2 and business_id = $1 returning id)
+     insert into customer_events (business_id, customer_id, kind, title, detail)
+     select $1, id, 'note', 'Note from the team', $3 from c returning id`,
+    [businessId, id, body],
+  );
+  if (!rows.length) throw new HttpError(404, 'Customer not found.');
+}

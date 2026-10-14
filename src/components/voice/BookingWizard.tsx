@@ -6,6 +6,7 @@ import { Calendar } from '@/components/booking/Calendar';
 import { SlotGrid } from '@/components/booking/SlotGrid';
 import { formatSlotTime, useSlots, type Slot } from '@/components/booking/useSlots';
 import { api } from '@/lib/api';
+import { trafficSource } from '@/lib/traffic';
 import { cn, formatServicePrice } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
 
@@ -37,7 +38,7 @@ export function BookingWizard({ businessId, agentId, services, closedDays, curre
         method: 'POST',
         body: {
           businessId, agentId, serviceId: service?.id, start: slot.start, name: fields.get('name'), email: fields.get('email'),
-          phone: fields.get('phone'), budget: fields.get('budget'), notes: fields.get('notes'),
+          phone: fields.get('phone'), budget: fields.get('budget'), notes: fields.get('notes'), trafficSource: trafficSource(),
         },
       });
       setDone(true);

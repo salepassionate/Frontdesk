@@ -68,6 +68,8 @@ export async function completeCheckout(txRef: string): Promise<CheckoutResult> {
   }
 
   const after = await transaction(async client => {
+    // Where the buyer came from, for their customer-journey card (db/journey.sql).
+    if (checkout.details.traffic_source) await client.query("select set_config('frontdesk.source', $1, true)", [checkout.details.traffic_source]);
     // The once-only gate: concurrent return-page and callback calls race here.
     const claimed = (await client.query(
       `update chapa_checkouts set status = 'paid', paid_at = now() where tx_ref = $1 and status = 'pending' returning tx_ref`, [txRef],

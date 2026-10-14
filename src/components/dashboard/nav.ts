@@ -1,6 +1,6 @@
 import {
   BarChart3, Bell, Bot, Calendar, CalendarDays, ClipboardList, Code2, Download, Globe, Headset, Lightbulb,
-  LayoutGrid, MessageSquare, Package, Settings, ShoppingBag, Sparkles, Store, UserPlus, Users, Wand2, type LucideIcon,
+  KanbanSquare, LayoutGrid, MessageSquare, Package, Settings, ShoppingBag, Sparkles, Store, UserPlus, Users, Wand2, type LucideIcon,
 } from 'lucide-react';
 import type { IndustryTerms } from '@/constants';
 
@@ -29,6 +29,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: '/dashboard/storefront', icon: Store, label: fixed('Storefront'), title: fixed('Storefront'), subtitle: fixed('Online inquiries, bookings & orders') },
       { href: '/dashboard/orders', icon: ShoppingBag, label: fixed('Orders'), title: fixed('Orders'), subtitle: fixed('Purchase orders from customers') },
       { href: '/dashboard/conversations', icon: MessageSquare, label: fixed('Call Log'), title: fixed('Call Log'), subtitle: fixed('Client call history and transcripts') },
+      { href: '/dashboard/pipeline', icon: KanbanSquare, label: fixed('Pipeline'), title: fixed('Sales Pipeline'), subtitle: fixed('Every buyer, where they came from and what happens next') },
       { href: '/dashboard/leads', icon: UserPlus, label: fixed('Leads'), title: fixed('Leads'), subtitle: fixed('AI-captured leads from call conversations') },
       {
         href: '/dashboard/appointments', icon: Calendar,

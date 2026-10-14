@@ -187,6 +187,22 @@ Free-tier notes learned while testing:
   each call, gets full listing details (location, specs, status, deposit), and follows an
   accuracy rule: it only states facts from the skills, FAQs, services and listings.
 
+### Customer journey (Pipeline)
+
+- Dashboard › Pipeline: one card per buyer (matched by the last 9 phone digits or email), the
+  stage they reached (New → Engaged → Visit booked → Visited → Reserved → Paying → Handed over,
+  or Lost), where they first came from, a timeline of everything they did, notes, a next
+  follow-up date and a "Needs follow-up" flag (open buyers quiet for 2 days or due today).
+- `db/journey.sql` (re-runnable; loaded automatically for new databases) creates the tables and
+  triggers on leads, inquiries, appointments (insert + completed/cancelled), deposits and orders,
+  so whatever writes them (dashboard, website, Python voice agent) updates the card, and stages
+  only move forward by themselves. It backfills existing rows.
+- First-touch source: `src/lib/traffic.ts` keeps `?src=` / `?utm_source=` or the referring site
+  (TikTok, Telegram, Facebook…) per browser and sends it with calls and forms; the server sets
+  `frontdesk.source` for the write (`sourcedTransaction`, the voice agent's `CALL_SOURCE`). The
+  embed script passes the host page's `src` and referrer into the widget iframe.
+- Existing databases: `docker compose exec -T db psql -U frontdesk -d frontdesk < db/journey.sql`.
+
 ### Import from website
 
 - Dashboard › Import Website: the owner pastes their own site and confirms they own it. The

@@ -1,6 +1,7 @@
 import { HttpError, fail, ok, readJson } from '@/lib/api-server';
 import { startCheckout } from '@/lib/payments';
 import { publicItem } from '@/lib/public-catalog';
+import { cleanSource } from '@/lib/traffic';
 
 /**
  * Starts an item payment on the business's Chapa account (APP_SPEC A5, Flows 5 and 7):
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
     const details: Record<string, string> = {
       item_id: item.id, item_title: item.title, name, email, phone,
       notes: String(body.notes ?? '').trim().slice(0, 450),
+      traffic_source: cleanSource(body.trafficSource),
     };
     if (kind === 'deposit') {
       if (!item.deposit_amount) throw new HttpError(400, 'This item does not take deposits.');

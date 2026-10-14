@@ -6,6 +6,7 @@ import { SlotGrid } from '@/components/booking/SlotGrid';
 import { formatSlotTime, useSlots, type Slot } from '@/components/booking/useSlots';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
+import { trafficSource } from '@/lib/traffic';
 import { formatPrice } from '@/lib/utils';
 
 export type ModalItem = {
@@ -85,7 +86,7 @@ export function AskModal({ item, onClose }: { item: ModalItem; onClose: () => vo
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true); setError('');
-    try { await api('/api/public/inquiries', { method: 'POST', body: { itemId: item.id, ...contact, message } }); setSentTo(contact.email); }
+    try { await api('/api/public/inquiries', { method: 'POST', body: { itemId: item.id, ...contact, message, trafficSource: trafficSource() } }); setSentTo(contact.email); }
     catch (issue) { setError(errorMessage(issue)); }
     finally { setBusy(false); }
   }
@@ -125,7 +126,7 @@ export function ScheduleModal({ item, onClose }: { item: ModalItem; onClose: () 
     if (!slot) return;
     setBusy(true); setError('');
     try {
-      await api('/api/public/appointments', { method: 'POST', body: { businessId: item.business_id, itemId: item.id, start: slot.start, ...contact, notes } });
+      await api('/api/public/appointments', { method: 'POST', body: { businessId: item.business_id, itemId: item.id, start: slot.start, ...contact, notes, trafficSource: trafficSource() } });
       setDone(`${new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${formatSlotTime(slot.time)}`);
     } catch (issue) { setError(errorMessage(issue)); }
     finally { setBusy(false); }
@@ -180,7 +181,7 @@ export function PaymentModal({ item, kind, onClose }: { item: ModalItem; kind: '
     setBusy(true); setError('');
     try {
       const { checkoutUrl } = await api<{ checkoutUrl: string }>('/api/public/payments/start', {
-        method: 'POST', body: { itemId: item.id, kind, ...contact, shipping: kind === 'purchase' ? shipping : undefined },
+        method: 'POST', body: { itemId: item.id, kind, ...contact, shipping: kind === 'purchase' ? shipping : undefined, trafficSource: trafficSource() },
       });
       // Chapa's page takes over; it sends the customer back to /payments/chapa.
       window.location.assign(checkoutUrl);
