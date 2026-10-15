@@ -232,6 +232,15 @@ on conflict (key) do update set
 	content_label = excluded.content_label, content_example = excluded.content_example,
 	default_enabled = excluded.default_enabled, status = excluded.status, sort_order = excluded.sort_order;
 
+-- Sales persona: what each agent is for (sales agent by default), how hard
+-- it sells, and the next step it works toward. The receptionist reads these.
+alter table agents add column if not exists agent_role text not null default 'sales'
+	check (agent_role in ('sales', 'receptionist', 'support'));
+alter table agents add column if not exists sales_style text not null default 'consultative'
+	check (sales_style in ('consultative', 'assertive'));
+alter table agents add column if not exists sales_goal text not null default 'visit'
+	check (sales_goal in ('visit', 'callback', 'deposit'));
+
 -- Backfill: replay existing rows oldest first (events are unique per row, so
 -- a re-run adds nothing new).
 do $$

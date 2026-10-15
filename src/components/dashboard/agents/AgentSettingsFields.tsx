@@ -1,7 +1,7 @@
 'use client';
 
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
-import { INTERRUPTION_LABELS, INTERRUPTION_LEVELS, LANGUAGES, PERSONALITIES, VOICES, VOICE_LABELS } from '@/constants';
+import { AGENT_ROLES, INTERRUPTION_LABELS, INTERRUPTION_LEVELS, LANGUAGES, PERSONALITIES, SALES_GOALS, SALES_STYLES, VOICES, VOICE_LABELS } from '@/constants';
 import type { AgentSettings } from './types';
 
 /** Agent settings fields shared by the Edit Agent modal (step 1) and Agent Studio "Configure". */
@@ -9,9 +9,28 @@ export function AgentSettingsFields({ value, onChange }: { value: AgentSettings;
   const set = (field: keyof AgentSettings) => (event: { target: { value: string } }) => onChange({ ...value, [field]: event.target.value });
   return (
     <div className="space-y-4">
-      <Field label={<>Agent Name <span className="text-crimson-bright">*</span></>}>
-        <Input value={value.name} onChange={set('name')} required maxLength={80} placeholder="e.g. Rex – Sales Coordinator" />
+      <Field label={<>Agent Name <span className="text-crimson-bright">*</span></>} hint="The AI introduces itself by the first part, e.g. “Hana” in “Hana – Sales Agent”">
+        <Input value={value.name} onChange={set('name')} required maxLength={80} placeholder="e.g. Hana – Sales Agent" />
       </Field>
+      <Field label="Role" hint={AGENT_ROLES.find(role => role.id === value.agent_role)?.hint}>
+        <Select value={value.agent_role} onChange={set('agent_role')}>
+          {AGENT_ROLES.map(role => <option key={role.id} value={role.id}>{role.label}</option>)}
+        </Select>
+      </Field>
+      {value.agent_role === 'sales' && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Sales style" hint={SALES_STYLES.find(style => style.id === value.sales_style)?.hint}>
+            <Select value={value.sales_style} onChange={set('sales_style')}>
+              {SALES_STYLES.map(style => <option key={style.id} value={style.id}>{style.label}</option>)}
+            </Select>
+          </Field>
+          <Field label="Main goal" hint="The next step it works toward in every conversation">
+            <Select value={value.sales_goal} onChange={set('sales_goal')}>
+              {SALES_GOALS.map(goal => <option key={goal.id} value={goal.id}>{goal.label}</option>)}
+            </Select>
+          </Field>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Voice">
           <Select value={value.voice} onChange={set('voice')}>

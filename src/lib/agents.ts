@@ -1,16 +1,16 @@
 import type { PoolClient } from 'pg';
 import { HttpError } from './api-server';
-import { INTERRUPTION_LEVELS, LANGUAGES, PERSONALITIES, PLANS, VOICES, type PlanId } from '@/constants';
+import { AGENT_ROLES, INTERRUPTION_LEVELS, LANGUAGES, PERSONALITIES, PLANS, SALES_GOALS, SALES_STYLES, VOICES, type PlanId } from '@/constants';
 
 // Server-only helpers for the AI agents API.
 
 export const AGENT_COLUMNS = `id, name, voice, personality, interruption_sensitivity, language, greeting, system_prompt,
-  is_active, template_key, created_at,
+  agent_role, sales_style, sales_goal, is_active, template_key, created_at,
   coalesce((select array_agg(service_id) from agent_services where agent_id = agents.id), '{}') as service_ids`;
 
 export type AgentInput = {
   name: string; voice: string; personality: string; interruption_sensitivity: string;
-  language: string; greeting: string; system_prompt: string;
+  language: string; greeting: string; system_prompt: string; agent_role: string; sales_style: string; sales_goal: string;
 };
 
 export function parseAgent(body: Record<string, unknown>): AgentInput {
@@ -32,6 +32,10 @@ export function parseAgent(body: Record<string, unknown>): AgentInput {
     language: pick(body.language, LANGUAGES.map(language => language.code), 'language'),
     greeting,
     system_prompt: systemPrompt,
+    // Older forms do not send these: keep the defaults (a consultative sales agent aiming for a visit).
+    agent_role: body.agent_role === undefined ? 'sales' : pick(body.agent_role, AGENT_ROLES.map(role => role.id), 'role'),
+    sales_style: body.sales_style === undefined ? 'consultative' : pick(body.sales_style, SALES_STYLES.map(style => style.id), 'sales style'),
+    sales_goal: body.sales_goal === undefined ? 'visit' : pick(body.sales_goal, SALES_GOALS.map(goal => goal.id), 'sales goal'),
   };
 }
 

@@ -19,9 +19,11 @@ export async function POST(request: Request) {
     const row = await transaction(async client => {
       await assertAgentCapacity(client, business.id, business.plan);
       const { rows } = await client.query<{ id: string }>(
-        `insert into agents (business_id, name, voice, personality, interruption_sensitivity, language, greeting, system_prompt)
-         values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
-        [business.id, agent.name, agent.voice, agent.personality, agent.interruption_sensitivity, agent.language, agent.greeting, agent.system_prompt],
+        `insert into agents (business_id, name, voice, personality, interruption_sensitivity, language, greeting, system_prompt,
+           agent_role, sales_style, sales_goal)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id`,
+        [business.id, agent.name, agent.voice, agent.personality, agent.interruption_sensitivity, agent.language, agent.greeting, agent.system_prompt,
+          agent.agent_role, agent.sales_style, agent.sales_goal],
       );
       await setAgentServices(client, business.id, rows[0].id, body.serviceIds);
       return rows[0];

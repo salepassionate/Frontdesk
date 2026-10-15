@@ -24,8 +24,10 @@ export async function PUT(request: Request, { params }: Params) {
     await transaction(async client => {
       const { rows } = await client.query(
         `update agents set name = $3, voice = $4, personality = $5, interruption_sensitivity = $6, language = $7,
-           greeting = $8, system_prompt = $9 where id = $1 and business_id = $2 returning id`,
-        [id, business.id, agent.name, agent.voice, agent.personality, agent.interruption_sensitivity, agent.language, agent.greeting, agent.system_prompt],
+           greeting = $8, system_prompt = $9, agent_role = $10, sales_style = $11, sales_goal = $12
+         where id = $1 and business_id = $2 returning id`,
+        [id, business.id, agent.name, agent.voice, agent.personality, agent.interruption_sensitivity, agent.language, agent.greeting, agent.system_prompt,
+          agent.agent_role, agent.sales_style, agent.sales_goal],
       );
       if (!rows.length) throw new HttpError(404, 'Agent not found.');
       await setAgentServices(client, business.id, id, body.serviceIds);

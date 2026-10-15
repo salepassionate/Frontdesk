@@ -68,6 +68,22 @@ export const WEBSITE_BUILDER_PRICE = 800;
 
 export const VOICES = ['marin', 'cedar', 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse'] as const;
 export const PERSONALITIES = ['professional', 'friendly', 'formal', 'casual'] as const;
+
+/** What an agent is for. Sales agents qualify, recommend, handle doubts and always propose a next step. */
+export const AGENT_ROLES = [
+  { id: 'sales', label: 'Sales agent', hint: 'Qualifies buyers, recommends, answers doubts, always proposes a next step' },
+  { id: 'receptionist', label: 'Receptionist', hint: 'Answers questions and books when asked' },
+  { id: 'support', label: 'Customer support', hint: 'Helps existing customers; no selling' },
+] as const;
+export const SALES_STYLES = [
+  { id: 'consultative', label: 'Consultative (soft)', hint: 'Advisor first; suggests the next step once' },
+  { id: 'assertive', label: 'Assertive', hint: 'Confident and direct; asks for the next step clearly' },
+] as const;
+export const SALES_GOALS = [
+  { id: 'visit', label: 'Book a site visit / appointment' },
+  { id: 'callback', label: 'Get their number for a call-back' },
+  { id: 'deposit', label: 'Reserve with a deposit' },
+] as const;
 export const INTERRUPTION_LEVELS = ['low', 'medium', 'high'] as const;
 
 export const VOICE_LABELS: Record<(typeof VOICES)[number], string> = {
