@@ -6,7 +6,7 @@ import { ArrowUpRight, Boxes, Home, LayoutGrid, Search, Star, Tag, Wrench, X, XC
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn, formatServicePrice } from '@/lib/utils';
-import { INDUSTRIES } from '@/constants';
+import { INDUSTRIES, APP_NAME } from '@/constants';
 
 type Item = {
   id: string; item_type: 'service' | 'product' | 'listing'; title: string; description: string; category: string; price: number;
@@ -49,7 +49,7 @@ export function MarketplaceView() {
     <div className="min-h-screen bg-ink-900">
       <header className="sticky top-0 z-30 border-b border-ink-700 bg-ink-900/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-white"><Home className="h-4 w-4 text-crimson-bright" /> CallFlow AI</Link>
+          <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-white"><Home className="h-4 w-4 text-crimson-bright" /> {APP_NAME}</Link>
           <Link href="/dashboard" className="rounded-field bg-primary-gradient px-4 py-1.5 text-sm font-semibold text-white">Agent Login</Link>
         </div>
       </header>

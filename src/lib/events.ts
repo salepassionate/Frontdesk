@@ -1,7 +1,7 @@
 import { query } from './db';
 import { appUrl, renderEmail, sendEmail, type EmailContent } from './email';
 import { formatPrice } from './utils';
-import { termsFor, type IndustryTerms } from '@/constants';
+import { APP_NAME, termsFor, type IndustryTerms } from '@/constants';
 
 // Server-only. Side effects of appointment changes, shared by the widget,
 // the dashboard and the voice receptionist (via /api/internal/events):
@@ -105,8 +105,8 @@ export async function appointmentCompleted(appointmentId: string) {
       paragraphs: ['Thank you for meeting with us! We hope everything went well and look forward to seeing you again.'],
       details: [['Date & Time', when(a.scheduled_at, a.timezone, 'long')], ['Item / Service', what(a)]],
     }),
-    email(ownerAddress(a), `[CallFlow AI] ${term} completed — ${a.business}`, {
-      heading: `${term} Update`, business: `${a.business} — CallFlow AI`,
+    email(ownerAddress(a), `[${APP_NAME}] ${term} completed — ${a.business}`, {
+      heading: `${term} Update`, business: `${a.business} — ${APP_NAME}`,
       paragraphs: [`The ${lower(a.terms)} below was marked completed.`],
       details: [['Client', a.customer_name], ['Phone', a.customer_phone], ['Date & Time', when(a.scheduled_at, a.timezone, 'long')]],
     }),
@@ -149,8 +149,8 @@ export async function appointmentRescheduled(appointmentId: string, previousStar
       details: bookingDetails(a),
       button: { label: 'View in Client Portal →', href: appUrl('/portal') },
     }),
-    email(ownerAddress(a), `[CallFlow AI] ${term} Rescheduled — ${a.customer_name}`, {
-      heading: `${term} Update`, business: `${a.business} — CallFlow AI`,
+    email(ownerAddress(a), `[${APP_NAME}] ${term} Rescheduled — ${a.customer_name}`, {
+      heading: `${term} Update`, business: `${a.business} — ${APP_NAME}`,
       paragraphs: [`${firstName(a.customer_name)}'s ${lower(a.terms)} moved from ${from} to ${to}.`],
       details: [['Client', a.customer_name], ['Phone', a.customer_phone], ['New Date & Time', when(a.scheduled_at, a.timezone, 'long')]],
     }),

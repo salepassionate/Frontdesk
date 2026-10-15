@@ -13,6 +13,7 @@ import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
+import { APP_NAME } from '@/constants';
 
 type Widget = {
   id: string; agent_id: string | null; name: string; position: 'bottom-right' | 'bottom-left'; color: string; greeting: string;
@@ -30,7 +31,7 @@ const positionLabel = (position: string) => (position === 'bottom-left' ? 'Botto
 
 function embedCode(tab: CodeTab, origin: string, businessId: string, widget: Widget) {
   const attrs = `src="${origin}/api/widget-script" data-business-id="${businessId}" data-widget-id="${widget.id}" data-position="${widget.position}" data-color="${widget.color}"${widget.agent_id ? ` data-agent-id="${widget.agent_id}"` : ''}`;
-  const tag = `<!-- CallFlow AI Voice Widget -->\n<script ${attrs}></script>`;
+  const tag = `<!-- ${APP_NAME} Voice Widget -->\n<script ${attrs}></script>`;
   if (tab === 'script') return tag;
   if (tab === 'html') return `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>My Website</title>\n</head>\n<body>\n  <h1>Welcome to my website</h1>\n\n  ${tag.replace('\n', '\n  ')}\n</body>\n</html>`;
   return `import { useEffect } from 'react';

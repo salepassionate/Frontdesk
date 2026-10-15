@@ -8,6 +8,7 @@ import { StatusPill } from '@/components/ui/StatusPill';
 import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
+import { APP_NAME } from '@/constants';
 
 type Doc = { url: string; name: string; size: number | null };
 type Appeal = { id: string; message: string; documents: Doc[]; status: string; admin_response: string; reviewed_at: string | null; created_at: string };
@@ -75,7 +76,7 @@ export function BlockedView() {
         </div>
 
         <section className="rounded-2xl border border-crimson/30 bg-crimson/5 p-5">
-          <div className="label-caps mb-2">Message from the CallFlow AI team</div>
+          <div className="label-caps mb-2">Message from the {APP_NAME} team</div>
           <p className="whitespace-pre-wrap text-sm text-gray-200">{data ? data.message || 'Your account has been suspended.' : 'Loading…'}</p>
           <p className="mt-3 text-xs text-muted">While suspended, your business, AI agents, catalog, widgets and website are offline.</p>
         </section>

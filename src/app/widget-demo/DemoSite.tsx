@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { APP_NAME } from '@/constants';
 
 declare global {
   interface Window { CallFlow?: { open: (tab?: 'call' | 'book') => void } }
@@ -23,7 +24,7 @@ export function DemoSite({ widgetId }: { widgetId: string | null }) {
       <main className="mx-auto max-w-2xl px-6 py-16">
         <h1 className="font-serif text-4xl font-bold text-gray-900">This is someone else&apos;s website</h1>
         <p className="mt-4 text-gray-600">
-          It loads the CallFlow AI widget with one script tag. Look for the round button in the corner — open it to talk to the
+          It loads the {APP_NAME} widget with one script tag. Look for the round button in the corner — open it to talk to the
           AI receptionist or book an appointment.
         </p>
         {widgetId ? (

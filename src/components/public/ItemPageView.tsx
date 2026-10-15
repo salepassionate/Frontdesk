@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Bot, CalendarDays, Check, CreditCard, LayoutGrid, Mail, MapPin, MessageSquare, Phone, ShoppingBag, Star, Tag, X } from 'lucide-react';
 import { ItemVoiceWidget } from '@/components/voice/ItemVoiceWidget';
 import { cn, formatPrice, formatServicePrice } from '@/lib/utils';
-import { termsFor } from '@/constants';
+import { termsFor, APP_NAME } from '@/constants';
 import type { PublicItem } from '@/lib/public-catalog';
 import { AskModal, PaymentModal, ScheduleModal } from './ItemModals';
 
@@ -37,7 +37,7 @@ export function ItemPageView({ item }: { item: PublicItem }) {
       <header className="sticky top-0 z-30 border-b border-ink-700 bg-ink-900/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link href="/catalog" className="inline-flex items-center gap-1.5 text-sm font-medium text-crimson-bright hover:underline"><ArrowLeft className="h-4 w-4" /> Back to Catalog</Link>
-          <span className="flex items-center gap-2 text-sm font-semibold text-white"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-crimson"><Tag className="h-3.5 w-3.5" /></span>CallFlow AI</span>
+          <span className="flex items-center gap-2 text-sm font-semibold text-white"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-crimson"><Tag className="h-3.5 w-3.5" /></span>{APP_NAME}</span>
         </div>
       </header>
 

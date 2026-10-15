@@ -1,7 +1,8 @@
 // App-wide constants (docs/APP_SPEC.md §1.4, §8, §9). "CallFlow AI" is the
 // clone's placeholder brand until we rebrand (CLONE_SPEC §10).
 
-export const APP_NAME = 'CallFlow AI';
+/** The platform's name everywhere in the app; set NEXT_PUBLIC_APP_NAME to rebrand (needs a restart/rebuild). */
+export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'CallFlow AI';
 
 export type IndustryId =
   | 'real_estate' | 'legal' | 'medical' | 'auto_dealership' | 'salon_spa' | 'fitness'
