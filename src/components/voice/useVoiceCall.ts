@@ -184,7 +184,11 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
     await enableMic(room);
   }, [micOn]); // eslint-disable-line react-hooks/exhaustive-deps -- enableMic is stable
 
-  /** Sends a typed question (starting a text-only call first if needed). */
+  /**
+   * Sends a typed question, starting a call first if needed. That call also
+   * turns the mic on so the caller can switch to talking; if the browser
+   * blocks the mic the call carries on by text.
+   */
   const sendText = useCallback(async (raw: string) => {
     const text = raw.trim();
     if (!text) return;
@@ -195,7 +199,7 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
       return;
     }
     queuedRef.current.push(text);
-    if (!room) await start({ mic: false, keepTranscript: true });
+    if (!room) await start({ keepTranscript: true });
   }, [start, postText]);
 
   useEffect(() => () => { void roomRef.current?.disconnect(); }, []);
