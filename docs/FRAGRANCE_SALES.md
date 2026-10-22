@@ -116,6 +116,31 @@ Owner ─ Frontdesk dashboard (Orders, Catalog, Settings) ─────┘
   - The notes never guess the customer's gender, and never store payment details,
     addresses, health, religion or politics.
 
+## Shop setup and importing from a Telegram channel (`db/shop_setup.sql`)
+
+- **Shop templates** live in `src/constants/shop-templates.ts`: designer boutique, Arabic & oud
+  house, oil & decant seller, online reseller and wholesaler. Picking one fills in the AI's tone,
+  name and greeting, the fragrance skills' texts, and a delivery fee and payment-instructions
+  starting point. It **only fills empty fields** and never overwrites what the owner wrote.
+  `businesses.shop_template` remembers the choice.
+- **The setup wizard** (`/dashboard/setup`) walks through: shop type → profile → AI salesperson →
+  products → orders & payment → Telegram bot & owner link → done. New fragrance shops land
+  there after signup; until it is finished or skipped (`businesses.setup_completed_at`), the
+  Overview shows a "Finish setting up your shop" card.
+- **Import from a Telegram channel** (Catalog, and wizard step 4) is in `src/lib/channel-import/`.
+  - `read.ts` reads the latest ~80 posts of a **public** channel from its web preview
+    (`t.me/s/<channel>`). No bot, account or login is needed; private `t.me/+…` links are refused.
+  - `analyze.ts` has the AI turn posts into product drafts. A perfume posted twice is merged and
+    the newest price wins. Prices and sizes are kept as written. "Inspired by X" / "X type" becomes
+    an inspired-by product. Field values are restricted to the standard options. **Photos come only
+    from the posts the product came from**; the AI never writes image addresses.
+  - For famous perfumes the AI may suggest notes from general knowledge. Those drafts are flagged
+    *AI-suggested notes — please check*, and the owner can leave them out.
+  - The owner reviews everything (keep or skip, edit names and sizes, set stock per size).
+    `apply.ts` then creates the products with their sizes and downloaded photos.
+  - Runs are stored in `channel_imports` (reading → analyzing → ready → applied | failed), and the
+    page polls their progress.
+
 ## Product data
 
 Catalog item `details` (key/value) hold the scent facts the AI uses:

@@ -42,7 +42,8 @@ export default function SignupPage() {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       await api('/api/auth/signup', { method: 'POST', body: { ...account, industry, timezone } });
     } catch (issue) { setError(errorMessage(issue)); setBusy(false); return; }
-    if (!url) { router.replace('/dashboard'); return; }
+    // Perfume shops get the guided shop setup (/dashboard/setup) first.
+    if (!url) { router.replace(industry === 'fragrance' ? '/dashboard/setup' : '/dashboard'); return; }
     // The account exists now; an import that cannot start (e.g. a mistyped
     // address) is retried from the Import page with the address filled in.
     try {

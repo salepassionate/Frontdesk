@@ -195,7 +195,8 @@ begin
 		update sales_order_items set unit_price = line.price, line_total = line.price * line.quantity where id = line.id;
 		sub := sub + line.price * line.quantity;
 	end loop;
-	next_status := case when exists (select 1 from businesses where id = p_business and payment_instructions <> '')
+	-- Template placeholders (09XX XXX XXX) are not real instructions yet: nothing to pay upfront then.
+	next_status := case when exists (select 1 from businesses where id = p_business and payment_instructions <> '' and payment_instructions !~ 'XX')
 	                    then 'awaiting_payment' else 'pending_review' end;
 	update sales_orders set status = next_status, subtotal = sub,
 		delivery_fee = sales_delivery_fee(p_business, sub, o.delivery_method),

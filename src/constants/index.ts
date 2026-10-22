@@ -85,6 +85,7 @@ export const SALES_GOALS = [
   { id: 'visit', label: 'Book a site visit / appointment' },
   { id: 'callback', label: 'Get their number for a call-back' },
   { id: 'deposit', label: 'Reserve with a deposit' },
+  { id: 'order', label: 'Take the order in chat (Telegram)' },
 ] as const;
 export const INTERRUPTION_LEVELS = ['low', 'medium', 'high'] as const;
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, ExternalLink, FileSpreadsheet, LayoutGrid, Package, Pencil, Plus, Search, Store, Tag, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileSpreadsheet, LayoutGrid, Package, Pencil, Plus, Search, Send, Store, Tag, Trash2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { EmptyState, PageSkeleton } from '@/components/ui/Feedback';
@@ -17,6 +17,7 @@ import { useDashboard } from '@/components/dashboard/DashboardContext';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn, formatServicePrice } from '@/lib/utils';
+import { ChannelImport } from './ChannelImport';
 import { ImportModal } from './ImportModal';
 import { ITEM_STATUSES, capitalize, typeLabel, type CatalogItem } from './types';
 
@@ -33,6 +34,7 @@ export function CatalogView() {
   const [type, setType] = useState('');
   const [status, setStatus] = useState('');
   const [importing, setImporting] = useState(false);
+  const [fromChannel, setFromChannel] = useState(false);
   const [deleting, setDeleting] = useState<CatalogItem | null>(null);
 
   const load = useCallback(async () => {
@@ -75,7 +77,8 @@ export function CatalogView() {
       <Card className="pb-3">
         <CardHeader icon={Package} title="Catalog" subtitle={`${items.length} items · ${onStorefront} on storefront`}
           action={(
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button size="sm" variant="ghost" onClick={() => setFromChannel(true)}><Send className="h-4 w-4" /> From Telegram channel</Button>
               <Button size="sm" variant="ghost" onClick={() => setImporting(true)}><FileSpreadsheet className="h-4 w-4" /> Import Excel</Button>
               <Button size="sm" onClick={() => router.push('/dashboard/catalog/new')}><Plus className="h-4 w-4" /> Add Item</Button>
             </div>
@@ -152,6 +155,10 @@ export function CatalogView() {
       </Card>
 
       {importing && <ImportModal onClose={() => setImporting(false)} onImported={() => void load()} />}
+      <Modal open={fromChannel} onClose={() => setFromChannel(false)} size="xl" title="Import from your Telegram channel"
+        subtitle="Turn your channel's posts into products with sizes, prices and photos">
+        <ChannelImport onApplied={() => { void load(); router.refresh(); }} />
+      </Modal>
       <Modal open={Boolean(deleting)} onClose={() => setDeleting(null)} size="sm" title="Delete item?"
         subtitle={deleting ? `"${deleting.title}" will be removed from your catalog, storefront and AI agent.` : ''}
         footer={<><Button variant="ghost" onClick={() => setDeleting(null)}>Cancel</Button><Button variant="danger" onClick={() => deleting && void remove(deleting)}>Delete</Button></>}>

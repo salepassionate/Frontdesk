@@ -17,6 +17,7 @@ import { ApiError, api } from '@/lib/api';
 import { cn, formatServicePrice, greeting, initials } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
 import { APP_NAME } from '@/constants';
+import { ShopSetupCard } from './ShopSetupCard';
 
 // Dashboard Overview (docs/APP_SPEC.md C1): setup-required state, then the KPI dashboard.
 
@@ -63,6 +64,7 @@ export function OverviewView() {
 
   return (
     <div className="space-y-5">
+      <ShopSetupCard />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <IconTile icon={Building2} size="lg" />
@@ -222,6 +224,7 @@ function SetupRequired({ data }: { data: Overview }) {
   const done = STEPS.filter(step => data.setup[step.key]).length;
   return (
     <div className="space-y-6">
+      <ShopSetupCard />
       <div className="relative overflow-hidden rounded-card border border-ink-700 bg-ink-800 p-8">
         <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gradient-to-br from-green-500/20 to-crimson/25 blur-3xl" />
         <div className="relative">

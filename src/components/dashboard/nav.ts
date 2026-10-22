@@ -67,6 +67,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 
 // Pages that are not sidebar items but still need a top-bar title.
 const EXTRA_PAGES: { match: RegExp; item: Omit<NavItem, 'href' | 'label'> }[] = [
+  { match: /^\/dashboard\/setup$/, item: { icon: Sparkles, title: fixed('Shop Setup'), subtitle: fixed('Get your AI salesperson ready to sell') } },
   { match: /^\/dashboard\/catalog\/.+/, item: { icon: Package, title: fixed('Item Detail'), subtitle: fixed('View and manage catalog item') } },
   { match: /^\/dashboard\/agents\/.+/, item: { icon: Bot, title: fixed('Agent Studio'), subtitle: fixed('Configure and test live voice') } },
 ];
