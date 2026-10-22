@@ -57,3 +57,16 @@ export async function messageCustomer(businessId: string, customerId: string, te
     [businessId, customerId, body],
   );
 }
+
+/**
+ * Tells a buyer about their chat order (approved / rejected from the
+ * dashboard). Sent as the shop's assistant so the AI sees it in the chat history.
+ * Returns false when the business has no bot; throws when Telegram refuses.
+ */
+export async function messageOrderChat(businessId: string, chatId: string, text: string) {
+  const [row] = await query<{ token: string }>('select telegram_bot_token as token from businesses where id = $1', [businessId]);
+  if (!row?.token) return false;
+  await call(decryptSecret(row.token), 'sendMessage', { chat_id: chatId, text });
+  await query(`insert into telegram_messages (business_id, chat_id, role, text) values ($1, $2, 'assistant', $3)`, [businessId, chatId, text]);
+  return true;
+}

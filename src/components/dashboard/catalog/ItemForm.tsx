@@ -11,6 +11,9 @@ import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import { ITEM_STATUSES, PRICE_TYPE_LABELS, capitalize, presetFor, type ItemDraft, type ItemType } from './types';
+import {
+  attributeValue, isAttributeRow, profileTitle, setAttributeValue, splitMulti, useAttributes, type AttributeDefinition,
+} from './attributes';
 
 /** Uploads one file to /api/uploads; returns its URL. */
 async function upload(file: File) {
@@ -122,6 +125,39 @@ function ToggleRow({ label, hint, checked, onChange }: { label: string; hint?: s
   );
 }
 
+/** One product profile field; `value` is the stored details value ('multi' is ", "-joined). */
+function AttributeInput({ attribute, value, onChange }: { attribute: AttributeDefinition; value: string; onChange: (value: string) => void }) {
+  if (attribute.kind === 'choice') {
+    // A stored value that is not (or no longer) an option is still shown, never dropped.
+    const options = value && !attribute.options.includes(value) ? [...attribute.options, value] : attribute.options;
+    return (
+      <Select value={value} onChange={event => onChange(event.target.value)} aria-label={attribute.label}>
+        <option value="">—</option>
+        {options.map(option => <option key={option} value={option}>{option}</option>)}
+      </Select>
+    );
+  }
+  if (attribute.kind === 'multi') {
+    const selected = splitMulti(value);
+    const toggle = (option: string) => onChange((selected.includes(option) ? selected.filter(item => item !== option) : [...selected, option]).join(', '));
+    return (
+      <div className="flex flex-wrap gap-1.5">
+        {[...new Set([...attribute.options, ...selected])].map(option => (
+          <button key={option} type="button" onClick={() => toggle(option)} aria-pressed={selected.includes(option)}
+            className={cn('rounded-full border px-3 py-1 text-xs transition',
+              selected.includes(option) ? 'border-crimson bg-crimson/15 text-white' : 'border-ink-700 text-gray-400 hover:text-white')}>
+            {option}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <Input type={attribute.kind === 'number' ? 'number' : 'text'} value={value} maxLength={200} aria-label={attribute.label}
+      placeholder={attribute.help || undefined} onChange={event => onChange(event.target.value)} />
+  );
+}
+
 /**
  * Create Catalog Item / Edit fields (APP_SPEC C4–C5). Industry presets supply
  * item types, category chips, feature chips and Additional Details keys.
@@ -131,6 +167,7 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
 }) {
   const { business } = useDashboard();
   const preset = presetFor(business?.industry_id ?? 'other');
+  const attributes = useAttributes();
   const [agents, setAgents] = useState<{ id: string; name: string }[]>([]);
   const [customFeature, setCustomFeature] = useState('');
   const set = <K extends keyof ItemDraft>(key: K, next: ItemDraft[K]) => onChange({ ...value, [key]: next });
@@ -145,6 +182,9 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
     const keys = (preset.detailKeys[type] ?? []).filter(key => !filled.some(row => row.key === key));
     onChange({ ...value, item_type: type, details: [...filled, ...keys.map(key => ({ key, value: '' }))] });
   }
+
+  // Profile fields have their own inputs; every other row stays in Additional Details.
+  const otherDetails = value.details.map((row, index) => ({ row, index })).filter(({ row }) => !isAttributeRow(attributes, row));
 
   function toggleFeature(feature: string) {
     set('features', value.features.includes(feature) ? value.features.filter(item => item !== feature) : [...value.features, feature]);
@@ -238,15 +278,40 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
         </div>
       </Section>
 
+      {attributes.length > 0 && (
+        <Section title={profileTitle(business?.industry_id ?? '')}>
+          <p className="text-xs text-muted">Your AI uses these to recommend the right product and to describe it honestly.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {attributes.map(attribute => {
+              const input = <AttributeInput attribute={attribute} value={attributeValue(value.details, attribute)}
+                onChange={next => set('details', setAttributeValue(value.details, attribute, next))} />;
+              // Chips are buttons, so they sit in a plain block: a <label> would forward clicks on its text to the first chip.
+              return attribute.kind === 'multi' ? (
+                <div key={attribute.id} className="flex flex-col gap-1.5 sm:col-span-2">
+                  <span className="text-xs font-medium text-gray-300">{attribute.label}</span>
+                  {input}
+                  {attribute.help && <span className="text-xs text-muted">{attribute.help}</span>}
+                </div>
+              ) : (
+                <Field key={attribute.id} label={attribute.label} className={attribute.kind === 'notes' ? 'sm:col-span-2' : undefined}
+                  hint={attribute.kind === 'choice' ? attribute.help || undefined : undefined}>
+                  {input}
+                </Field>
+              );
+            })}
+          </div>
+        </Section>
+      )}
+
       <Section title="Additional Details">
-        {value.details.length === 0 ? (
+        {otherDetails.length === 0 ? (
           <div className="rounded-xl border border-dashed border-ink-700 px-4 py-6 text-center">
             <div className="text-sm text-gray-300">No additional details yet</div>
             <div className="text-xs text-muted">Click &quot;Add Field&quot; to add key-value pairs relevant to your business</div>
           </div>
         ) : (
           <div className="space-y-2">
-            {value.details.map((row, index) => (
+            {otherDetails.map(({ row, index }) => (
               <div key={index} className="grid grid-cols-[1fr_1.5fr_auto] gap-2">
                 <Input value={row.key} aria-label="Detail name" placeholder="Field"
                   onChange={event => set('details', value.details.map((item, at) => (at === index ? { ...item, key: event.target.value } : item)))} />

@@ -16,6 +16,9 @@ import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn, formatServicePrice } from '@/lib/utils';
 import { ItemForm, PhotoPicker } from './ItemForm';
+import { LinksCard } from './LinksCard';
+import { VariantsCard } from './VariantsCard';
+import { attributeValue, isAttributeRow, profileTitle, splitMulti, useAttributes } from './attributes';
 import { ITEM_STATUSES, PRICE_TYPE_LABELS, capitalize, typeLabel, type CatalogItem, type ItemDraft, type ItemStatus } from './types';
 
 /** Item Detail (APP_SPEC C5): gallery, description, features, details, status, AI agent, Edit modal. */
@@ -32,6 +35,7 @@ export function ItemDetailView({ id }: { id: string }) {
   const [photos, setPhotos] = useState<{ images: string[]; captions: Record<string, string> }>({ images: [], captions: {} });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  const attributes = useAttributes();
 
   const load = useCallback(async () => {
     try {
@@ -68,6 +72,8 @@ export function ItemDetailView({ id }: { id: string }) {
   const draft: ItemDraft = { ...item };
   // Items without a dedicated agent are answered by the business's first active agent.
   const agent = agents.find(entry => entry.id === item.agent_id) ?? agents.find(entry => entry.is_active);
+  const profile = attributes.map(attribute => ({ attribute, value: attributeValue(item.details, attribute).trim() })).filter(entry => entry.value);
+  const otherDetails = item.details.filter(row => row.value && !isAttributeRow(attributes, row));
   const thumbs = [...item.images.slice(1, 5), ...Array(Math.max(0, 4 - item.images.slice(1, 5).length)).fill(null)] as (string | null)[];
 
   return (
@@ -125,6 +131,8 @@ export function ItemDetailView({ id }: { id: string }) {
             </div>
           </Card>
 
+          <VariantsCard itemId={item.id} currency={currency} />
+
           <Card className="p-5">
             <h3 className="label-caps mb-2">Description</h3>
             <p className="whitespace-pre-wrap text-sm text-gray-300">{item.description || 'No description yet.'}</p>
@@ -137,16 +145,36 @@ export function ItemDetailView({ id }: { id: string }) {
             </Card>
           )}
 
-          {item.details.some(row => row.value) && (
+          {profile.length > 0 && (
+            <Card className="p-5">
+              <h3 className="label-caps mb-3">{profileTitle(industry)}</h3>
+              <dl className="grid gap-4 sm:grid-cols-2">
+                {profile.map(({ attribute, value }) => (
+                  <div key={attribute.id}>
+                    <dt className="text-[11px] uppercase tracking-wide text-gray-500">{attribute.label}</dt>
+                    <dd className="mt-0.5 text-sm text-gray-100">
+                      {attribute.kind === 'multi'
+                        ? <span className="flex flex-wrap gap-1.5">{splitMulti(value).map(part => <span key={part} className="rounded-full bg-ink-750 px-2.5 py-0.5 text-xs text-gray-200">{part}</span>)}</span>
+                        : value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+          )}
+
+          {otherDetails.length > 0 && (
             <Card className="p-5">
               <h3 className="label-caps mb-3">Details</h3>
               <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {item.details.filter(row => row.value).map(row => (
+                {otherDetails.map(row => (
                   <div key={row.key}><dt className="text-[11px] uppercase tracking-wide text-gray-500">{row.key}</dt><dd className="text-sm text-gray-100">{row.value}</dd></div>
                 ))}
               </dl>
             </Card>
           )}
+
+          <LinksCard itemId={item.id} currency={currency} />
 
           <div className={cn('flex items-start gap-3 rounded-card border p-4 text-sm',
             item.visible_to_ai && item.status === 'active' ? 'border-green-500/30 bg-green-500/5' : 'border-orange-500/30 bg-orange-500/5')}>

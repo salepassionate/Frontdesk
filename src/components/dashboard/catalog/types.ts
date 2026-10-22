@@ -10,7 +10,11 @@ export type CatalogItem = {
   storefront_enabled: boolean; images: string[]; photo_captions: Record<string, string>; features: string[]; details: { key: string; value: string }[];
   agent_id: string | null; deposit_amount: number | null; address: string; city: string; state: string; zip: string;
   created_at: string; updated_at: string;
+  /** Catalog list only: sizes (db/sales.sql) summed up. */
+  variant_count?: number; from_price?: number | null; total_stock?: number;
 };
+
+export type Variant = { id: string; label: string; sku: string; price: number; stock: number; is_active: boolean; sort_order: number };
 
 export type ItemDraft = Omit<CatalogItem, 'id' | 'created_at' | 'updated_at'>;
 

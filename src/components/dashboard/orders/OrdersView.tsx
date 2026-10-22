@@ -8,10 +8,12 @@ import { EmptyState, PageSkeleton } from '@/components/ui/Feedback';
 import { Input, Select } from '@/components/ui/Field';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { StatusPill } from '@/components/ui/StatusPill';
+import { Tabs } from '@/components/ui/Tabs';
 import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn, formatPrice } from '@/lib/utils';
+import { ChatOrders, type SalesOrder } from './ChatOrders';
 
 type TrackingEvent = { id: string; type: string; title: string; description: string; location: string; created_at: string };
 type Order = {
@@ -29,8 +31,46 @@ const EVENT_TYPES: { id: string; label: string }[] = [
 ];
 const label = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Orders (APP_SPEC C7): purchases, status, tracking timeline. */
+type View = 'chat' | 'store';
+
+/** Orders (APP_SPEC C7): chat orders from Telegram, and storefront purchases with tracking. */
 export function OrdersView() {
+  const toast = useToast();
+  const [chat, setChat] = useState<{ orders: SalesOrder[]; currency: string } | null>(null);
+  const [view, setView] = useState<View | null>(null);
+
+  const loadChat = useCallback(async () => {
+    try {
+      const loaded = await api<{ orders: SalesOrder[]; currency: string }>('/api/sales-orders');
+      setChat(loaded);
+      // Chat orders open first once the shop has any.
+      setView(current => current ?? (loaded.orders.length ? 'chat' : 'store'));
+    } catch (issue) { toast.error(errorMessage(issue)); setView(current => current ?? 'store'); }
+  }, [toast]);
+  useEffect(() => { void loadChat(); }, [loadChat]);
+
+  if (!view) return <PageSkeleton />;
+  const toReview = chat?.orders.filter(order => order.status === 'awaiting_payment' || order.status === 'pending_review').length ?? 0;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-crimson/15 text-crimson-bright"><ShoppingBag className="h-5 w-5" /></span>
+        <div><h2 className="text-lg font-semibold text-white">Orders</h2><p className="text-sm text-muted">Orders from your Telegram chats and your storefront</p></div>
+        <Tabs<View> className="ml-auto" value={view} onChange={setView} tabs={[
+          { id: 'chat', label: <>💬 Chat orders{toReview > 0 && <span className="ml-1.5 rounded-full bg-crimson px-1.5 text-[10px] font-bold text-white">{toReview}</span>}</> },
+          { id: 'store', label: '🛍 Store orders' },
+        ]} />
+      </div>
+      {view === 'chat'
+        ? chat ? <ChatOrders orders={chat.orders} currency={chat.currency} onChanged={loadChat} /> : <PageSkeleton />
+        : <StoreOrders />}
+    </div>
+  );
+}
+
+/** Storefront purchases (item_orders): status and tracking timeline. */
+function StoreOrders() {
   const toast = useToast();
   const [data, setData] = useState<{ orders: Order[]; currency: string } | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
@@ -56,12 +96,6 @@ export function OrdersView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-crimson/15 text-crimson-bright"><ShoppingBag className="h-5 w-5" /></span>
-        <div><h2 className="text-lg font-semibold text-white">Orders</h2><p className="text-sm text-muted">Customers who purchased your catalog items</p></div>
-        <Button size="sm" variant="secondary" className="ml-auto" onClick={() => void load()}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button>
-      </div>
-
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard icon={Package} tint="red" value={orders.length} label="Total Orders" />
         <KpiCard icon={CheckCircle2} tint="green" value={orders.filter(order => order.payment_status === 'paid').length} label="Paid" />
@@ -77,6 +111,7 @@ export function OrdersView() {
             {label(status)} ({status === 'all' ? orders.length : orders.filter(order => order.status === status).length})
           </button>
         ))}
+        <Button size="sm" variant="secondary" className="ml-auto" onClick={() => void load()}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button>
       </div>
 
       {visible.length === 0 ? (

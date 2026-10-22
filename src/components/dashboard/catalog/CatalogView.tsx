@@ -123,7 +123,16 @@ export function CatalogView() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-bold text-crimson-bright">{formatServicePrice(item.price_type, item.price, item.price_max, currency)}</div>
+                  <div className="text-sm font-bold text-crimson-bright">
+                    {item.variant_count && item.from_price !== null && item.from_price !== undefined
+                      ? `From ${formatServicePrice('fixed', item.from_price, null, currency)}`
+                      : formatServicePrice(item.price_type, item.price, item.price_max, currency)}
+                  </div>
+                  {Boolean(item.variant_count) && (
+                    <div className={cn('text-[11px]', item.total_stock ? 'text-gray-400' : 'text-orange-400')}>
+                      {item.variant_count} size{item.variant_count === 1 ? '' : 's'} · {item.total_stock ? `${item.total_stock} in stock` : 'Out of stock'}
+                    </div>
+                  )}
                   <StatusPill status={item.status} className="mt-1" />
                 </div>
                 <div className="flex flex-col items-center gap-1">

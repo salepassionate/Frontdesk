@@ -1,0 +1,55 @@
+import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
+import { query } from '@/lib/db';
+
+// Settings › Telegram › Chat orders: what the AI charges for delivery and what
+// buyers are told after they confirm (db/sales.sql). Also whether the owner's
+// own Telegram account is linked for order alerts.
+export async function GET() {
+  try {
+    const business = await requireBusiness(await requireUser());
+    const [settings] = await query(
+      `select delivery_fee::float as delivery_fee, free_delivery_over::float as free_delivery_over, payment_instructions,
+              chat_language, owner_language,
+              telegram_owner_chat_id is not null as owner_linked, telegram_owner_code as owner_code
+       from businesses where id = $1`,
+      [business.id],
+    );
+    return ok(settings);
+  } catch (error) { return fail(error); }
+}
+
+function amount(value: unknown, label: string, optional = false) {
+  if (optional && (value === null || value === undefined || value === '')) return null;
+  const number = Number(value);
+  if (value === '' || value === null || !Number.isFinite(number) || number < 0 || number > 100_000_000) {
+    throw new HttpError(400, `${label} must be 0 or more.`);
+  }
+  return Math.round(number * 100) / 100;
+}
+
+/** 'am' | 'en'; missing keeps the current setting. */
+function language(value: unknown) {
+  if (value === undefined || value === null || value === '') return null;
+  if (value !== 'am' && value !== 'en') throw new HttpError(400, 'Choose Amharic or English.');
+  return value;
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const business = await requireBusiness(await requireUser());
+    const body = await readJson(request);
+    const deliveryFee = amount(body.delivery_fee ?? 0, 'Delivery fee');
+    const freeOver = amount(body.free_delivery_over, 'Free delivery over', true);
+    const instructions = String(body.payment_instructions ?? '').trim();
+    if (instructions.length > 1000) throw new HttpError(400, 'Payment instructions must be 1000 characters or fewer.');
+    const chatLanguage = language(body.chat_language);
+    const ownerLanguage = language(body.owner_language);
+    await query(
+      `update businesses set delivery_fee = $2, free_delivery_over = $3, payment_instructions = $4,
+         chat_language = coalesce($5, chat_language), owner_language = coalesce($6, owner_language), updated_at = now()
+       where id = $1`,
+      [business.id, deliveryFee, freeOver, instructions, chatLanguage, ownerLanguage],
+    );
+    return ok({ delivery_fee: deliveryFee, free_delivery_over: freeOver, payment_instructions: instructions });
+  } catch (error) { return fail(error); }
+}

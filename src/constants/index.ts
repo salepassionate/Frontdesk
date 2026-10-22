@@ -6,7 +6,7 @@ export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'CallFlow AI
 
 export type IndustryId =
   | 'real_estate' | 'legal' | 'medical' | 'auto_dealership' | 'salon_spa' | 'fitness'
-  | 'education' | 'home_services' | 'insurance' | 'hospitality' | 'retail' | 'other';
+  | 'education' | 'home_services' | 'insurance' | 'hospitality' | 'retail' | 'fragrance' | 'other';
 
 /** Words that change with the business's industry. */
 export type IndustryTerms = {
@@ -34,6 +34,8 @@ export const INDUSTRIES: { id: IndustryId; label: string; emoji: string; terms: 
   { id: 'insurance', label: 'Insurance', emoji: '🛡️', terms: DEFAULT_TERMS },
   { id: 'hospitality', label: 'Hospitality & Travel', emoji: '🏨', terms: DEFAULT_TERMS },
   { id: 'retail', label: 'Retail & Shopping', emoji: '🛍️', terms: DEFAULT_TERMS },
+  { id: 'fragrance', label: 'Perfume & Fragrance', emoji: '🌸',
+    terms: { ...DEFAULT_TERMS, customers: 'Customers', customer: 'Customer' } },
   { id: 'other', label: 'Other Business', emoji: '🏢', terms: DEFAULT_TERMS },
 ];
 

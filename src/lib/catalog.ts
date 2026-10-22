@@ -93,3 +93,30 @@ export async function assertOwnAgent(businessId: string, agentId: string | null)
   const rows = await query('select id from agents where id = $1 and business_id = $2', [agentId, businessId]);
   if (!rows.length) throw new HttpError(400, 'Choose one of your AI agents.');
 }
+
+// Sizes with their own price and stock (db/sales.sql). The AI sells an item
+// with sizes only through them; the item's own price is the "from" price.
+export const VARIANT_COLUMNS = 'id, label, sku, price::float as price, stock, is_active, sort_order';
+
+export type VariantInput = { label: string; sku: string; price: number; stock: number; is_active: boolean };
+
+/** Validates a size; `current` fills fields a partial edit leaves out. */
+export function parseVariant(body: Record<string, unknown>, current?: VariantInput): VariantInput {
+  const merged = { ...current, ...body };
+  const label = text(merged.label, 60);
+  if (!label) throw new HttpError(400, 'Enter a size, e.g. 100 ml EDP.');
+  const price = money(merged.price, 'Price');
+  if (price === null) throw new HttpError(400, 'Enter a price.');
+  const stock = Number(merged.stock ?? 0);
+  if (!Number.isInteger(stock) || stock < 0 || stock > 1_000_000) throw new HttpError(400, 'Stock must be a whole number, 0 or more.');
+  return { label, sku: text(merged.sku, 60), price, stock, is_active: bool(merged.is_active, true) };
+}
+
+/** 404 unless the item is the business's own. */
+export async function assertOwnItem(businessId: string, itemId: string) {
+  const rows = await query('select id from catalog_items where id = $1 and business_id = $2', [itemId, businessId]);
+  if (!rows.length) throw new HttpError(404, 'Item not found.');
+}
+
+// The owner's own suggestions between items (db/catalog_schema.sql › catalog_item_links).
+export const LINK_KINDS = ['cheaper', 'similar', 'pairs_with'] as const;

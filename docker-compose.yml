@@ -40,6 +40,9 @@ services:
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./db/skills.sql:/docker-entrypoint-initdb.d/02-skills.sql:ro
       - ./db/journey.sql:/docker-entrypoint-initdb.d/03-journey.sql:ro
+      - ./db/sales.sql:/docker-entrypoint-initdb.d/04-sales.sql:ro
+      - ./db/fragrance.sql:/docker-entrypoint-initdb.d/05-fragrance.sql:ro
+      - ./db/catalog_schema.sql:/docker-entrypoint-initdb.d/06-catalog-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U frontdesk -d frontdesk"]
       interval: 2s

@@ -39,3 +39,6 @@ yarn-error.log*
 
 # Uploaded photos (local storage)
 /uploads/
+
+# payment screenshots from chat orders (never public, never committed)
+/private/

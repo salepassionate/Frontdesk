@@ -2,10 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Building2, Check, Clock, CreditCard, ExternalLink, Globe2, Info, MapPin, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, BellRing, Building2, Check, Clock, Copy, CreditCard, ExternalLink, Globe2, Info, MapPin, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
-import { Field, Input, Select } from '@/components/ui/Field';
+import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { PageSkeleton } from '@/components/ui/Feedback';
 import { Tabs } from '@/components/ui/Tabs';
 import { Toggle } from '@/components/ui/Toggle';
@@ -343,6 +343,126 @@ function TelegramTab({ profile, onSaved }: { profile: Profile; onSaved: (profile
           <p className="mt-3 text-xs text-muted">Follow-ups and visit reminders: AI Skills › Follow-up.</p>
         </Card>
       )}
+      <ChatOrderSettings bot={bot} />
     </div>
+  );
+}
+
+type OrderSettings = {
+  delivery_fee: number; free_delivery_over: number | null; payment_instructions: string; owner_linked: boolean; owner_code: string;
+  chat_language: 'am' | 'en'; owner_language: 'am' | 'en';
+};
+
+const CHAT_LANGUAGES = [{ id: 'am', label: 'Amharic (አማርኛ)' }, { id: 'en', label: 'English' }];
+
+/** Chat orders (db/sales.sql): delivery fee, payment instructions, and the owner's Telegram alerts. */
+function ChatOrderSettings({ bot }: { bot: string }) {
+  const toast = useToast();
+  const [settings, setSettings] = useState<OrderSettings | null>(null);
+  const [draft, setDraft] = useState({ delivery_fee: '0', free_delivery_over: '', payment_instructions: '', chat_language: 'am', owner_language: 'am' });
+  const [busy, setBusy] = useState('');
+
+  useEffect(() => {
+    api<OrderSettings>('/api/settings/orders').then(loaded => {
+      setSettings(loaded);
+      setDraft({
+        delivery_fee: String(loaded.delivery_fee), free_delivery_over: loaded.free_delivery_over === null ? '' : String(loaded.free_delivery_over),
+        payment_instructions: loaded.payment_instructions, chat_language: loaded.chat_language, owner_language: loaded.owner_language,
+      });
+    }).catch(issue => toast.error(errorMessage(issue)));
+  }, [toast]);
+
+  if (!settings) return null;
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setBusy('save');
+    try {
+      await api('/api/settings/orders', { method: 'PATCH', body: { ...draft, free_delivery_over: draft.free_delivery_over === '' ? null : draft.free_delivery_over } });
+      toast.success('Chat order settings saved');
+    } catch (issue) { toast.error(errorMessage(issue)); }
+    finally { setBusy(''); }
+  }
+
+  async function newCode() {
+    setBusy('code');
+    try {
+      const { code } = await api<{ code: string }>('/api/settings/telegram/owner', { method: 'POST' });
+      setSettings(current => current && { ...current, owner_code: code });
+    } catch (issue) { toast.error(errorMessage(issue)); }
+    finally { setBusy(''); }
+  }
+
+  async function unlink() {
+    setBusy('unlink');
+    try {
+      await api('/api/settings/telegram/owner', { method: 'DELETE' });
+      setSettings(current => current && { ...current, owner_linked: false, owner_code: '' });
+      toast.success('Owner account unlinked', 'Order alerts on Telegram are off');
+    } catch (issue) { toast.error(errorMessage(issue)); }
+    finally { setBusy(''); }
+  }
+
+  const command = `/owner ${settings.owner_code}`;
+  return (
+    <>
+      <Card className="pb-5">
+        <CardHeader icon={ShoppingBag} tint="green" title="Chat orders" subtitle="Your AI prepares orders in the chat; you approve them in Orders" />
+        <form onSubmit={save} className="grid gap-4 px-5 pt-5 md:grid-cols-2">
+          <Field label="Delivery fee" hint="Added to delivery orders. Pickup is always free.">
+            <Input type="number" min={0} step="0.01" value={draft.delivery_fee} onChange={event => setDraft({ ...draft, delivery_fee: event.target.value })} required />
+          </Field>
+          <Field label="Free delivery over (optional)" hint="Orders at or above this subtotal get free delivery.">
+            <Input type="number" min={0} step="0.01" value={draft.free_delivery_over} onChange={event => setDraft({ ...draft, free_delivery_over: event.target.value })} placeholder="No free delivery" />
+          </Field>
+          <Field label="Payment instructions" className="md:col-span-2"
+            hint={`Shown to buyers after they confirm; they then send a payment screenshot. Leave empty if buyers pay on delivery. ${draft.payment_instructions.length}/1000`}>
+            <Textarea value={draft.payment_instructions} onChange={event => setDraft({ ...draft, payment_instructions: event.target.value })} maxLength={1000}
+              placeholder={'Telebirr: 09…\nCBE account: 1000…\nSend a screenshot of the payment here.'} />
+          </Field>
+          <Field label="Buyers' language" hint="Used until the buyer writes; then the bot follows the language they write in (Amharic or English).">
+            <Select value={draft.chat_language} onChange={event => setDraft({ ...draft, chat_language: event.target.value })}>
+              {CHAT_LANGUAGES.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+            </Select>
+          </Field>
+          <Field label="Your alerts' language" hint="New orders and payment screenshots sent to your own Telegram.">
+            <Select value={draft.owner_language} onChange={event => setDraft({ ...draft, owner_language: event.target.value })}>
+              {CHAT_LANGUAGES.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+            </Select>
+          </Field>
+          <div className="md:col-span-2"><Button type="submit" loading={busy === 'save'}>{busy !== 'save' && <Check className="h-4 w-4" />} Save order settings</Button></div>
+        </form>
+      </Card>
+      <Card className="pb-5">
+        <CardHeader icon={BellRing} tint="blue" title="Owner alerts on Telegram" subtitle="Get each new order on your own Telegram with Approve / Reject buttons" />
+        <div className="space-y-4 px-5 pt-5">
+          {!bot ? <p className="text-sm text-muted">Connect your Telegram bot above first.</p> : (
+            <>
+              <div className={cn('flex items-start gap-3 rounded-xl border px-4 py-3', settings.owner_linked ? 'border-green-500/30 bg-green-500/10' : 'border-ink-700 bg-ink-850')}>
+                {settings.owner_linked ? <ShieldCheck className="mt-0.5 h-5 w-5 text-green-400" /> : <Info className="mt-0.5 h-5 w-5 text-gray-400" />}
+                <div className="text-sm">
+                  <div className={cn('font-semibold', settings.owner_linked ? 'text-green-300' : 'text-white')}>{settings.owner_linked ? 'Owner account linked' : 'No owner account linked'}</div>
+                  <div className="text-xs text-gray-400">{settings.owner_linked ? `New orders are sent to your Telegram by @${bot}.` : 'Get a code, then send it to your bot from your own Telegram account.'}</div>
+                </div>
+              </div>
+              {settings.owner_code && (
+                <div className="rounded-xl border border-ink-700 bg-ink-850 p-4 text-sm">
+                  <div className="text-gray-300">Send this to <a className="text-crimson-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">@{bot}</a>:</div>
+                  <div className="mt-2 flex items-center gap-2">
+                    <code className="rounded-lg bg-ink-800 px-3 py-1.5 font-mono text-white">{command}</code>
+                    <button type="button" onClick={() => void navigator.clipboard.writeText(command).then(() => toast.success('Command copied'))}
+                      aria-label="Copy command" className="rounded p-1.5 text-gray-400 hover:bg-ink-700 hover:text-white"><Copy className="h-4 w-4" /></button>
+                  </div>
+                </div>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="secondary" loading={busy === 'code'} onClick={() => void newCode()}>{settings.owner_code ? 'New link code' : 'Get link code'}</Button>
+                {(settings.owner_linked || settings.owner_code) && <Button type="button" variant="ghost" disabled={Boolean(busy)} onClick={() => void unlink()}>Unlink</Button>}
+              </div>
+            </>
+          )}
+        </div>
+      </Card>
+    </>
   );
 }

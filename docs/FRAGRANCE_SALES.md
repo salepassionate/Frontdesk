@@ -1,0 +1,173 @@
+# AI sales consultant on Telegram (perfume shops first)
+
+A shop connects its own Telegram bot. The AI acts as the shop's salesperson around
+the clock: it learns what the buyer likes, recommends products from the catalog,
+answers doubts honestly and prepares orders. The shop's team approves every order.
+The first shop type is perfume and fragrance; any business whose products come in
+sizes can use it (`industry_id` `fragrance` or `retail`, or any catalog with sizes).
+
+## How it works
+
+```
+Buyer ─ shop's Telegram bot ─► AIReceptionist telegram worker (one process, every shop's bot)
+                                  │  the shop comes from the bot that got the message, never from the AI
+                                  ▼
+                       AI (Gemini) + the shop's tools ──► Postgres (business_id on every row)
+                                                              ▲
+Owner ─ Telegram (Approve/Reject buttons) ───────────────────┤
+Owner ─ Frontdesk dashboard (Orders, Catalog, Settings) ─────┘
+```
+
+| Piece | Where |
+|---|---|
+| Schema: sizes and stock, orders, payment screenshots, audit, rules as SQL functions | `db/sales.sql` |
+| Fragrance knowledge (AI Skills menu for the `fragrance` industry) | `db/fragrance.sql` |
+| Catalog search, cart and orders, no Telegram code (voice can reuse it) | `AIReceptionist/receptionist/shop_tools.py` |
+| Telegram: the buyer's tools, buttons, screenshots, owner commands | `AIReceptionist/receptionist/telegram_shop.py` |
+| Telegram worker (routes shops to the code above) | `AIReceptionist/receptionist/telegram_bot.py` |
+| Demo shop "Addis Scent House" | `AIReceptionist/scripts/seed_fragrance_demo.py` |
+| Scenario tests (PRD §16) | `AIReceptionist/scripts/sales_scenarios.py` |
+
+## The rules
+
+- **The AI never sets prices or stock.** It names a product and a size. The code reads
+  the price from `catalog_variants`, and `sales_order_confirm` reads it again when the
+  buyer confirms. Each order line stores the price at the time of the order.
+- **Explicit confirmation.** The summary is built by code, not by the AI, and comes with
+  a ✅ Confirm button. Only the chat that owns the draft can confirm it.
+- **Order statuses:**
+
+  | Status | Meaning |
+  |---|---|
+  | `draft` | The summary was shown; the buyer hasn't pressed Confirm. |
+  | `awaiting_payment` | Confirmed. The shop has payment instructions, so the buyer is asked to pay. |
+  | `pending_review` | A screenshot was received, or there is nothing to pay upfront. |
+  | `approved` / `rejected` | The owner decided. |
+  | `fulfilled` | Delivered or picked up. |
+  | `cancelled` | Cancelled by the buyer or the team. |
+
+  A chat has at most one draft (`sales_orders_one_draft`).
+- **A payment screenshot is evidence, not payment.** It is saved in
+  `frontdesk/private/payment-proofs/`, which is not public and is git-ignored. Only the
+  owner sees it: on Telegram, or through the signed-in dashboard.
+- **Only the owner approves.** Approval goes through `sales_order_review` (stock is
+  taken all at once, or the approval fails with `out_of_stock`). From Telegram it is
+  accepted only from the linked owner account; from the dashboard only from the
+  business's own session. Approving twice does not take stock twice.
+- **Hand-off.** Discount requests, complaints, payment or authenticity disputes and
+  wholesale requests use `request_human`. That creates a lead, a dashboard alert and
+  a Telegram alert to the owner.
+- **Honesty.** Inspired-by products are never presented as the original. Longevity is
+  "typical", never guaranteed. Nothing is said about authenticity beyond the catalog.
+
+## Language (Amharic and English)
+
+- **Choosing the buyer's language.** It is detected from each message: Ge'ez script, or
+  Amharic typed in Latin letters ("selam, sheto efelgalehu"), means Amharic. English
+  sentences mean English. Names, numbers and "ok" don't change the language. Each chat
+  remembers its language (`telegram_chats.language`), and the buyer can also pick one
+  with the 🇪🇹 / 🇬🇧 buttons shown after `/start`. Before anything is known, the shop's
+  default is used (**Settings › Telegram › Buyers' language**, `businesses.chat_language`).
+- **How the AI writes Amharic.** It always uses Ge'ez script, even when the buyer types in
+  Latin letters. It addresses the buyer formally (እርስዎ), because the informal "you" is
+  gendered. It keeps product and brand names as written in the catalog, and writes prices
+  as `1,600 ብር`. The AI Skill *Perfume talk in Amharic* (`frag_amharic`) holds the
+  everyday perfume vocabulary; owners can add their own words there.
+- **Messages the bot writes itself** (welcome, order summary, buttons, confirmation,
+  screenshot receipt, approval) are in `AIReceptionist/receptionist/shop_texts.py`, in
+  both languages. **Native speakers should correct the Amharic there.** The dashboard's
+  approve/reject message to the buyer repeats two of them, in `src/lib/sales-orders.ts`.
+- **Owner alerts** use **Settings › Telegram › Your alerts' language**
+  (`businesses.owner_language`).
+- **Payment instructions are shown exactly as the owner typed them.** Write them in both
+  languages.
+- **Safeguards.** Small models sometimes put a letter from another alphabet inside an
+  Amharic word (we saw Georgian ს and Devanagari ब). The worker detects this and has the
+  reply rewritten by a call that runs no tools, so nothing happens twice. A busy (503) or
+  rate-limited (429) model hands over to `LLM_FALLBACK_MODELS` (default
+  `gemini-3.1-flash-lite,gemini-flash-latest`).
+
+## Product profile, alternatives and customer memory (`db/catalog_schema.sql`)
+
+- **Standard fields per industry** are in `attribute_definitions`. Fragrance has 14 of them:
+  brand, type, inspired by, family, top/heart/base notes, concentration, gender, occasions,
+  season, longevity, projection and origin. The editor shows them as dropdowns and chips
+  (Catalog › item › Edit › *Fragrance profile*). Values are stored in `catalog_items.details`
+  under the field's label, so the storefront and the AI read the same data. A business can
+  get its own fields later (`business_id` set); the editor and AI already handle that.
+- **The owner's own suggestions** are in `catalog_item_links`, set in Catalog › item ›
+  *Alternatives & pairings*. Each link is a *cheaper alternative*, a *similar scent*, or
+  *goes well with*. The AI tool `find_alternatives` offers these first, then in-stock
+  products from the same scent family, then smaller sizes. "Too expensive" therefore leads
+  to the shop's own answer, not the AI's guess.
+- **Customer memory** is in `customer_memories`, one row per Telegram chat, written by
+  `AIReceptionist/receptionist/customer_memory.py`.
+  - About 20 seconds after a chat goes quiet, one small AI call updates a structured
+    profile: for whom, occasions, budget (only if the customer named one), the customer's
+    own likes and dislikes, products of interest and products turned down (with reasons),
+    concerns and notes.
+  - It also tags the conversation's **intent**: exploring, comparing, budget, gift,
+    ready_to_buy, returning or complaint. Counts per intent are kept for later analytics.
+  - **Purchases come from the orders table**, not from the AI.
+  - The next conversation starts with this memory in the AI's instructions, so the bot
+    builds on it and doesn't re-ask.
+  - Owners see it on the customer's card (Pipeline › customer › *What the AI remembers*)
+    and can press **Forget**.
+  - The notes never guess the customer's gender, and never store payment details,
+    addresses, health, religion or politics.
+
+## Product data
+
+Catalog item `details` (key/value) hold the scent facts the AI uses:
+
+`Brand`, `Type` (Original designer / Arabic / Perfume oil / Inspired-by / Locally made),
+`Inspired by`, `Family`, `Top notes`, `Heart notes`, `Base notes`, `Concentration`,
+`Gender`, `Occasions`, `Longevity`, `Projection`.
+
+Sizes, prices and stock are in Catalog › item › **Sizes & stock**. Every stock change is
+written to `inventory_movements`.
+
+## Setting up a shop
+
+1. Sign up with the industry **Perfume & Fragrance**.
+2. Add products to the Catalog, with their details and their sizes & stock.
+3. In **AI Skills**, review the fragrance skills and fill in the details: your style,
+   delivery and pickup, and answers to common doubts.
+4. In **AI Agents**, set the agent's role to *Sales*, its goal to *Order*, and its name
+   and greeting.
+5. In **Settings › Telegram**:
+   - Connect the bot (BotFather token).
+   - Set the delivery fee, free-delivery threshold and payment instructions.
+   - Press **Get link code** and send `/owner <code>` to the bot from your own
+     Telegram. From then on, orders and screenshots arrive there with Approve / Reject
+     buttons, and `/orders` lists what is waiting.
+6. Start the worker: in `AIReceptionist`, run `.venv/Scripts/python.exe scripts/telegram_worker.py`.
+
+## Demo shop and tests
+
+```bash
+cd ../AIReceptionist
+.venv/Scripts/python.exe scripts/seed_fragrance_demo.py                      # create / refresh Addis Scent House
+.venv/Scripts/python.exe scripts/seed_fragrance_demo.py --move-bot-from "Noah Real Estate"   # use an already connected bot
+.venv/Scripts/python.exe scripts/sales_scenarios.py                          # all scenarios (uses the AI model)
+```
+
+The demo owner's local test login (email and password) is at the top of
+`seed_fragrance_demo.py`.
+
+The scenarios cover vague requests, budget limits, inspired-by honesty, out-of-stock
+sizes, price objections, the owner's own alternatives, customer memory across conversations,
+Amharic (Ge'ez, Latin letters, a whole order in Amharic), discount hand-off, and the full order flow:
+cart → summary → Confirm → screenshot → a forged buyer approval refused → owner
+approval → stock taken once → status lookup. The script removes everything it created.
+
+## Known limits / next steps
+
+- The Gemini free tier allows about 15 requests a minute. A busy shop needs a paid key.
+  The worker retries once, then apologises to the buyer.
+- `gemini-3.5-flash-lite` is fast and free. Its Amharic is understandable, but grammar
+  sometimes slips. See the model comparison before a real pilot.
+- The worker uses long polling. For production, switch to webhooks with Telegram's
+  secret-token header.
+- One owner account per shop. Staff roles are not built yet.
+- Voice calls don't use the shop tools yet. `shop_tools.py` is channel-neutral, so they can.

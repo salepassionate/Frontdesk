@@ -24,10 +24,36 @@ export function listCustomers(businessId: string) {
 export async function customerWithEvents(businessId: string, id: string) {
   const [customer] = await query<PipelineCustomer>(`select ${COLUMNS} from customers where id = $1 and business_id = $2`, [id, businessId]);
   if (!customer) throw new HttpError(404, 'Customer not found.');
-  const events = await query(
-    'select id, kind, title, detail, at from customer_events where customer_id = $1 order by at desc limit 200', [id],
+  const [events, memories] = await Promise.all([
+    query('select id, kind, title, detail, at from customer_events where customer_id = $1 order by at desc limit 200', [id]),
+    // What the AI remembers from this buyer's Telegram chat (db/catalog_schema.sql › customer_memories).
+    query<CustomerMemory>(
+      `select m.profile, m.summary, m.intent, m.intent_counts, m.messages_seen, m.updated_at
+       from customer_memories m join customers c on c.business_id = m.business_id and c.telegram_chat_id = m.chat_id
+       where c.id = $1 and c.business_id = $2`,
+      [id, businessId],
+    ),
+  ]);
+  return { customer, events, memory: memories[0] ?? null };
+}
+
+export type CustomerMemory = {
+  profile: {
+    for_whom?: string; occasions?: string[]; budget_max?: number | string | null; likes?: string[]; dislikes?: string[];
+    interested_in?: string[]; rejected?: { product?: string; reason?: string }[]; purchased?: string[]; concerns?: string[];
+    personal_notes?: string[];
+  };
+  summary: string; intent: string; intent_counts: Record<string, number>; messages_seen: number; updated_at: string;
+};
+
+/** Makes the AI forget a buyer's Telegram chat profile; it starts learning again from the next message. */
+export async function forgetMemory(businessId: string, id: string) {
+  const [customer] = await query<{ telegram_chat_id: string | null }>(
+    'select telegram_chat_id from customers where id = $1 and business_id = $2', [id, businessId],
   );
-  return { customer, events };
+  if (!customer) throw new HttpError(404, 'Customer not found.');
+  if (customer.telegram_chat_id === null) return;
+  await query('delete from customer_memories where business_id = $1 and chat_id = $2', [businessId, customer.telegram_chat_id]);
 }
 
 const text = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max);

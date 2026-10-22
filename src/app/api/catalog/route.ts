@@ -6,7 +6,15 @@ import { query } from '@/lib/db';
 export async function GET() {
   try {
     const business = await requireBusiness(await requireUser());
-    const items = await query(`select ${ITEM_COLUMNS} from catalog_items where business_id = $1 order by created_at desc`, [business.id]);
+    // Items sold in sizes also show their cheapest active size and total stock.
+    const items = await query(
+      `select ${ITEM_COLUMNS},
+              (select count(*)::int from catalog_variants v where v.item_id = catalog_items.id) as variant_count,
+              (select min(v.price)::float from catalog_variants v where v.item_id = catalog_items.id and v.is_active) as from_price,
+              (select coalesce(sum(v.stock), 0)::int from catalog_variants v where v.item_id = catalog_items.id and v.is_active) as total_stock
+       from catalog_items where business_id = $1 order by created_at desc`,
+      [business.id],
+    );
     return ok({ items, slug: business.slug });
   } catch (error) { return fail(error); }
 }

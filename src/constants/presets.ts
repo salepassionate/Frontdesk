@@ -437,6 +437,17 @@ export const SERVICE_TEMPLATES: Record<IndustryId, ServiceTemplate[]> = {
       60, 'starting_at', 120),
   ],
 
+  fragrance: [
+    svc('fragrance-consultation', 'Fragrance Services', 'Personal Fragrance Consultation',
+      'One-on-one session to discover your scent profile and try perfumes that suit you.',
+      30, 'free', 0),
+    svc('fragrance-gift-wrap', 'Fragrance Services', 'Gift Selection & Wrapping',
+      'Help choosing a perfume gift, wrapped and ready to give.',
+      15, 'free', 0),
+    svc('fragrance-pickup', 'Orders', 'In-Store Pickup',
+      'Pick up your Telegram or phone order at the shop.',
+      15, 'free', 0),
+  ],
   retail: [
     svc('retail-personal-shopping', 'Shopping Services', 'Personal Shopping Appointment',
       'One-on-one session with a stylist or product expert to find exactly what you need.',
@@ -723,6 +734,18 @@ export const FAQ_TEMPLATES: Record<IndustryId, FaqTemplate[]> = {
       'Yes, we can arrange a private airport transfer. Please share your flight details when booking.'),
   ],
 
+  fragrance: [
+    faq('fragrance-faq-original', 'Products', 'Are your perfumes original?',
+      'Each product is labelled as original designer, Arabic, perfume oil, inspired-by or locally made. Inspired-by perfumes are our own blends, not the original.'),
+    faq('fragrance-faq-longevity', 'Products', 'How long will the perfume last?',
+      'It depends on the perfume, your skin and the weather. Oils and Extrait usually last longest; we share the typical longevity for each product.'),
+    faq('fragrance-faq-sizes', 'Products', 'What sizes do you have?',
+      'Most perfumes come in more than one size. Ask about a perfume and we will tell you the sizes, prices and what is in stock.'),
+    faq('fragrance-faq-delivery', 'Orders', 'Do you deliver?',
+      'Yes. Order in our Telegram chat and choose delivery or pickup; the delivery fee is shown in the order summary before you confirm.'),
+    faq('fragrance-faq-payment', 'Orders', 'How do I pay?',
+      'After you confirm your order we send the payment details. Send a screenshot of the payment and our team confirms your order.'),
+  ],
   retail: [
     faq('retail-faq-hours', 'Store Info', 'What are your store hours?',
       'Our hours are listed on our website and may change on holidays. Our assistant can help you any time.'),

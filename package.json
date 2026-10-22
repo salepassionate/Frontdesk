@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "local": "next build && next start -H 127.0.0.1 -p 5196",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
     "test": "node --test tests/core.test.mjs",

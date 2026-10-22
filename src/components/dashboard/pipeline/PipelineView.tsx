@@ -9,12 +9,14 @@ import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
+import { useDashboard } from '@/components/dashboard/DashboardContext';
 import { api } from '@/lib/api';
 import { formatInZone } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { FOLLOW_UP_DAYS, MANUAL_SOURCES, STAGES, sourceLabel, stageLabel } from '@/lib/journey';
 import { cn } from '@/lib/utils';
-import type { PipelineCustomer } from '@/lib/pipeline';
+import type { CustomerMemory as Memory, PipelineCustomer } from '@/lib/pipeline';
+import { CustomerMemory } from './CustomerMemory';
 
 // Pipeline (customer journey, phase 1): every buyer as a card on the stage
 // they reached, where they came from, who needs a follow-up, and each buyer's
@@ -23,7 +25,7 @@ import type { PipelineCustomer } from '@/lib/pipeline';
 // follow-up dates and can set any stage.
 
 type TimelineEvent = { id: string; kind: string; title: string; detail: string; at: string };
-type CardData = { customer: PipelineCustomer; events: TimelineEvent[]; timezone: string };
+type CardData = { customer: PipelineCustomer; events: TimelineEvent[]; memory: Memory | null; timezone: string };
 const OPEN_STAGES = STAGES.filter(stage => stage.id !== 'lost');
 const rank = (id: string) => OPEN_STAGES.findIndex(stage => stage.id === id);
 
@@ -131,6 +133,7 @@ export function PipelineView() {
 
 function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => Promise<void> }) {
   const toast = useToast();
+  const { business } = useDashboard();
   const [data, setData] = useState<CardData | null>(null);
   const [draft, setDraft] = useState<PipelineCustomer | null>(null);
   const [note, setNote] = useState('');
@@ -183,6 +186,14 @@ function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => 
     finally { setSending(false); }
   }
 
+  async function forgetMemory() {
+    try {
+      const result = await api<CardData>(`/api/pipeline/${id}/memory`, { method: 'DELETE' });
+      setData(result);
+      toast.success('The AI forgot this buyer');
+    } catch (issue) { toast.error(errorMessage(issue)); }
+  }
+
   const when = (value: string) => formatInZone(value, data?.timezone ?? 'UTC', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const set = <K extends keyof PipelineCustomer>(key: K, value: PipelineCustomer[K]) => draft && setDraft({ ...draft, [key]: value });
 
@@ -230,6 +241,7 @@ function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => 
                 </div>
               </form>
             )}
+            <CustomerMemory memory={data.memory} telegramLinked={data.customer.telegram_linked} currency={business?.currency ?? 'USD'} onForget={forgetMemory} />
             <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-white"><Target className="h-4 w-4 text-crimson-bright" /> Journey</div>
             <form onSubmit={addNote} className="mb-3 flex gap-2">
               <Input value={note} onChange={event => setNote(event.target.value)} placeholder="Add a note — e.g. called, will visit Saturday" aria-label="New note" />
