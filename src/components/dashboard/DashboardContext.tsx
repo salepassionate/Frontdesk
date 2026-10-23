@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from 'react';
 import { termsFor, type IndustryTerms, type PlanId, type Role } from '@/constants';
+import type { MenuEntry } from './nav';
 
 export type DashboardBusiness = {
   id: string; name: string; slug: string; plan: PlanId; industry_id: string; currency: string;
@@ -17,6 +18,8 @@ export type DashboardContextValue = {
   unreadNotifications: number;
   /** Telegram chats with customer messages nobody has opened yet. */
   unreadInbox: number;
+  /** The business's menu choices (db/menu.sql), applied by the sidebar. */
+  menu: MenuEntry[];
 };
 
 const Context = createContext<DashboardContextValue | null>(null);

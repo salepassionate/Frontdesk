@@ -108,8 +108,51 @@ export function canOpen(pathname: string, role: Role) {
 
 /** The nav without the items a role cannot use. */
 export function navFor(role: Role) {
+  return resolveNav(role, []);
+}
+
+// ---------------------------------------------------------------------------
+// The menu as building blocks: pages live here in code, but which ones show, in which section and in
+// what order is data (db/menu.sql: nav_defaults per industry, business_nav per business).
+// ---------------------------------------------------------------------------
+
+export type SectionKey = 'daily' | 'grow' | 'ai' | 'setup';
+export const SECTIONS: { key: SectionKey; label: string }[] = [
+  { key: 'daily', label: 'DAILY' }, { key: 'grow', label: 'GROW' }, { key: 'ai', label: 'AI & TOOLS' }, { key: 'setup', label: 'ACCOUNT' },
+];
+/** One effective menu choice, as business_menu() returns it. */
+export type MenuEntry = { page_key: string; visible: boolean; section: SectionKey | null; sort_order: number | null };
+
+/** The stable key of a page: its path after /dashboard/. */
+export const pageKey = (href: string) => href.replace(/^\/dashboard\/?/, '') || 'overview';
+/** Pages that always show, so an owner cannot hide the way back to the settings. */
+export const LOCKED_PAGES = ['overview', 'settings'];
+/** Where a page sits when nobody has chosen. */
+const DEFAULT_SECTION: Record<string, SectionKey> = {
+  overview: 'daily', orders: 'daily', inbox: 'daily', catalog: 'daily', customers: 'daily', pipeline: 'daily',
+  appointments: 'daily', conversations: 'daily',
+  results: 'grow', analytics: 'grow', promotions: 'grow', campaigns: 'grow', leads: 'grow', storefront: 'grow',
+  agents: 'ai', skills: 'ai', faqs: 'ai', services: 'ai', widget: 'ai', website: 'ai', import: 'ai',
+  team: 'setup', subscription: 'setup', notifications: 'setup', support: 'setup', settings: 'setup',
+};
+/** Every page that can be placed in the menu, in the code's own order. */
+export const MENU_PAGES = NAV_GROUPS.flatMap(group => group.items).map((item, index) => {
+  const key = pageKey(item.href);
+  return { key, item, index, section: DEFAULT_SECTION[key] ?? 'ai' as SectionKey };
+});
+
+/** The sidebar: the role's pages, arranged by the business's menu choices. */
+export function resolveNav(role: Role, menu: MenuEntry[]) {
   const allowed = (item: NavItem) => (item.roles ?? ['owner', 'manager']).includes(role);
-  return NAV_GROUPS
-    .map(group => ({ ...group, items: group.items.filter(allowed).map(item => ({ ...item, children: item.children?.filter(allowed) })) }))
-    .filter(group => group.items.length);
+  const chosen = new Map(menu.map(entry => [entry.page_key, entry]));
+  const placed = MENU_PAGES.filter(page => allowed(page.item)).map(page => {
+    const entry = chosen.get(page.key);
+    const visible = LOCKED_PAGES.includes(page.key) || (entry?.visible ?? true);
+    return { ...page, visible, section: entry?.section ?? page.section, order: entry?.sort_order ?? 1000 + page.index };
+  }).filter(page => page.visible);
+  return SECTIONS.map(section => ({
+    label: section.label,
+    items: placed.filter(page => page.section === section.key).sort((a, b) => a.order - b.order || a.index - b.index)
+      .map(page => ({ ...page.item, children: page.item.children?.filter(allowed) })),
+  })).filter(group => group.items.length);
 }

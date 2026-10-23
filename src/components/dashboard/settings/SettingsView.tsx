@@ -19,6 +19,7 @@ import { BotMessagesTab } from './BotMessagesTab';
 import { ModulesTab } from './ModulesTab';
 import { ProductFieldsTab } from './ProductFieldsTab';
 import { ShopBehaviourCard } from './ShopBehaviourCard';
+import { MenuTab } from './MenuTab';
 import { StagesTab } from './StagesTab';
 
 // Business Settings (docs/APP_SPEC.md C22).
@@ -30,7 +31,7 @@ type Profile = {
 };
 type DayHours = { day: number; is_open: boolean; open: string; close: string };
 type Settings = { profile: Profile; hours: DayHours[]; clientPortalActive: boolean };
-type Tab = 'profile' | 'hours' | 'chapa' | 'telegram' | 'modules' | 'messages' | 'stages' | 'fields';
+type Tab = 'profile' | 'hours' | 'chapa' | 'telegram' | 'modules' | 'messages' | 'stages' | 'fields' | 'menu';
 
 function timezones(current: string) {
   const supported = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
@@ -74,7 +75,7 @@ export function SettingsView() {
         { id: 'hours', label: '🕒 Business Hours' },
         ...(owner ? [{ id: 'chapa' as const, label: '💳 Chapa Payments' }] : []),
         { id: 'telegram', label: '📨 Telegram' },
-        ...(role === 'owner' || role === 'manager' ? [{ id: 'modules' as const, label: '🧩 Modules' }, { id: 'messages' as const, label: '💬 Bot messages' }, { id: 'stages' as const, label: '🧭 Customer stages' }, { id: 'fields' as const, label: '🏷️ Product fields' }] : []),
+        ...(role === 'owner' || role === 'manager' ? [{ id: 'modules' as const, label: '🧩 Modules' }, { id: 'messages' as const, label: '💬 Bot messages' }, { id: 'stages' as const, label: '🧭 Customer stages' }, { id: 'fields' as const, label: '🏷️ Product fields' }, { id: 'menu' as const, label: '🗂️ Menu' }] : []),
       ]} />
       {tab === 'profile' && <ProfileTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
       {tab === 'hours' && <HoursTab hours={settings.hours} onSaved={hours => setSettings({ ...settings, hours })} />}
@@ -83,6 +84,7 @@ export function SettingsView() {
       {tab === 'messages' && <BotMessagesTab />}
       {tab === 'modules' && <ModulesTab currency={settings.profile.currency} />}
       {tab === 'stages' && <StagesTab />}
+      {tab === 'menu' && <MenuTab />}
       {tab === 'chapa' && owner && <ChapaTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
     </div>
   );

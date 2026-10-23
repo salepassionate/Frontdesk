@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
 import { findBusiness } from '@/lib/api-server';
 import { query } from '@/lib/db';
+import { loadMenu } from '@/lib/menu';
 import { DashboardProvider } from '@/components/dashboard/DashboardContext';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { Topbar } from '@/components/dashboard/Topbar';
@@ -23,6 +24,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     )
     : [{ notifications: '0', inbox: '0' }];
 
+  const menu = business ? await loadMenu(business.id) : [];
+
   return (
     <DashboardProvider value={{
       user: { email: user.email, full_name: user.full_name },
@@ -32,6 +35,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       },
       unreadNotifications: Number(counts.notifications),
       unreadInbox: Number(counts.inbox),
+      menu,
     }}>
       <div className="flex min-h-screen bg-ink-900">
         <Sidebar />

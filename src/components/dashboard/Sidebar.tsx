@@ -6,7 +6,7 @@ import { Activity, Building2, ChevronRight, LogOut } from 'lucide-react';
 import { api } from '@/lib/api';
 import { cn, initials } from '@/lib/utils';
 import { APP_NAME, ROLE_LABELS } from '@/constants';
-import { NAV_GROUPS, isActive, navFor, type NavItem } from './nav';
+import { isActive, resolveNav, type NavItem } from './nav';
 import { useDashboard } from './DashboardContext';
 
 export function BrandMark({ caption = 'AI PLATFORM' }: { caption?: string }) {
@@ -48,7 +48,7 @@ function NavLink({ item, nested = false }: { item: NavItem; nested?: boolean }) 
 
 export function Sidebar() {
   const router = useRouter();
-  const { business } = useDashboard();
+  const { business, menu } = useDashboard();
 
   async function signOut() {
     await api('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
@@ -78,7 +78,7 @@ export function Sidebar() {
         </div>
       )}
       <nav className="flex-1 space-y-5 overflow-y-auto px-4 pb-4">
-        {(business ? navFor(business.role) : NAV_GROUPS).map(group => (
+        {resolveNav(business?.role ?? 'owner', menu).map(group => (
           <div key={group.label}>
             <div className="label-caps mb-2 px-3 text-[10px]">{group.label}</div>
             <div className="space-y-0.5">
