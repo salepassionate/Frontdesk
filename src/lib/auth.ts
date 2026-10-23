@@ -35,8 +35,10 @@ export async function startSession(userId: string) {
   const expires = new Date(Date.now() + SESSION_DAYS * 86400000);
   await query('insert into sessions (token_hash, user_id, expires_at) values ($1, $2, $3)', [hashToken(token), userId, expires]);
   await query('update users set last_sign_in_at = now() where id = $1', [userId]);
+  // Secure only when the site is really served over HTTPS: a production build run locally on
+  // http://127.0.0.1 would otherwise get a cookie some browsers refuse, leaving the old session in place.
   (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', expires,
+    httpOnly: true, sameSite: 'lax', secure: (process.env.APP_URL ?? '').startsWith('https://'), path: '/', expires,
   });
 }
 
