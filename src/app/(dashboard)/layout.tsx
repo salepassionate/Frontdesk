@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/auth';
 import { findBusiness } from '@/lib/api-server';
 import { query } from '@/lib/db';
 import { loadMenu } from '@/lib/menu';
+import { ThemeSync } from '@/components/dashboard/ThemeSync';
 import { DashboardProvider } from '@/components/dashboard/DashboardContext';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { Topbar } from '@/components/dashboard/Topbar';
@@ -43,6 +44,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       brand,
     }}>
       <NavDrawerProvider>
+      <ThemeSync theme={brand.theme} vars={brandStyle(brand)} />
       {/* data-theme + the validated --accent* variables restyle everything inside (globals.css). */}
       <div data-theme={brand.theme} style={brandStyle(brand)} className="flex min-h-screen bg-ink-900 text-gray-100">
         <Sidebar />

@@ -92,7 +92,7 @@ export function ScheduleView() {
                 className={cn('relative flex h-10 flex-col items-center justify-center rounded-lg text-sm transition',
                   key === day ? 'bg-crimson font-semibold text-white' : key === today ? 'font-semibold text-crimson-bright hover:bg-ink-700' : 'text-gray-300 hover:bg-ink-700')}>
                 {Number(key.slice(8))}
-                {byDay.has(key) && <span className={cn('absolute bottom-1 h-1 w-1 rounded-full', key === day ? 'bg-white' : 'bg-crimson-bright')} />}
+                {byDay.has(key) && <span className={cn('absolute bottom-1 h-1 w-1 rounded-full', key === day ? 'bg-[#fff]' : 'bg-crimson-bright')} />}
               </button>
             ))}
           </div>

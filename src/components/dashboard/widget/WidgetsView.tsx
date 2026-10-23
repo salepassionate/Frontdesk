@@ -64,7 +64,7 @@ function MockSite({ color, position, theme, greeting, open = false }: { color: s
       <div className="mt-6 text-center text-xs">Your website here</div>
       <div className={cn('absolute bottom-3 flex flex-col gap-2', position === 'bottom-left' ? 'left-3 items-start' : 'right-3 items-end')}>
         {open && (
-          <div className={cn('w-44 rounded-lg p-2.5 text-[10px] shadow-lg', theme === 'light' ? 'bg-white text-gray-700' : 'bg-[#111216] text-gray-200')}>
+          <div className={cn('w-44 rounded-lg p-2.5 text-[10px] shadow-lg', theme === 'light' ? 'bg-[#fff] text-gray-700' : 'bg-[#111216] text-gray-200')}>
             <div className="mb-1 flex items-center gap-1 font-semibold" style={{ color }}><Mic className="h-3 w-3" /> AI Receptionist</div>
             <p className="italic">{greeting || 'Hi! How can I help you today?'}</p>
           </div>

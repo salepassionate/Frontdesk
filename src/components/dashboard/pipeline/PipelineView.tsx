@@ -124,8 +124,7 @@ export function PipelineView() {
         })}
       </div>
       <p className="text-xs text-muted">
-        Buyers move forward by themselves as they ask questions, leave their number, book, visit and pay. You can rename the steps in Settings › Customer stages.
-        &quot;Needs follow-up&quot; = still before the ordering steps with no activity for {FOLLOW_UP_DAYS} days, or their follow-up date has come.
+        Buyers move forward by themselves as they ask questions, leave their number and order. The events that move them are set in Settings › Customer stages.         &quot;Needs follow-up&quot; = still before the ordering steps with no activity for {FOLLOW_UP_DAYS} days, or their follow-up date has come.
         Tip: add <code className="text-gray-300">?src=tiktok</code> (or telegram, facebook…) to the links you post, so buyers show where they came from.
       </p>
 

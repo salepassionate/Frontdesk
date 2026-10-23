@@ -63,7 +63,7 @@ export async function GET() {
           name: row.name || row.phone || 'Customer',
           email: row.email, phone: row.phone, interest: row.interest, budgets: [] as string[], portalSince: null,
           appointments: 0, completed: paid.length, pending: mine.filter(order => order.status === 'pending_review').length,
-          paid: paid.reduce((sum, order) => sum + order.total, 0), lastVisit: null as Date | null,
+          paid: paid.reduce((sum, order) => sum + order.total, 0), lastVisit: (mine[0]?.created_at ?? null) as Date | null, // newest order
           stage: stageLabels.get(row.stage) ?? row.stage, orders: mine.length,
           history: mine.map(order => ({
             id: order.id, scheduled_at: order.created_at, service_name: `Order #${order.order_number}`, duration_minutes: 0,

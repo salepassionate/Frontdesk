@@ -41,7 +41,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: '/dashboard/insights', icon: BarChart3, label: fixed('Insights'), title: fixed('Insights'), subtitle: fixed('Results and analytics in one place') },
       { href: '/dashboard/marketing', icon: Megaphone, label: fixed('Marketing'), title: fixed('Marketing'), subtitle: fixed('Promotions and campaigns') },
       { href: '/dashboard/assistant', icon: Bot, label: fixed('AI Assistant'), title: fixed('AI Assistant'), subtitle: fixed('Agents, skills and knowledge for your AI') },
-      { href: '/dashboard/leads', roles: EVERYONE, icon: UserPlus, label: fixed('Leads'), title: fixed('Leads'), subtitle: fixed('AI-captured leads from call conversations') },
+      { href: '/dashboard/leads', roles: EVERYONE, icon: UserPlus, label: fixed('Leads'), title: fixed('Leads'), subtitle: fixed('People the AI captured: callback requests and buyers who need a person') },
       {
         href: '/dashboard/appointments', roles: EVERYONE, icon: Calendar,
         label: terms => terms.appointments, title: terms => terms.appointments,

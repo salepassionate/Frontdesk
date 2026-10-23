@@ -63,7 +63,7 @@ export function CustomersView() {
 
       <Card className="pb-3">
         <CardHeader icon={Users} title={`${terms.customer} Profiles`}
-          subtitle={`${customers.length} unique ${terms.customers.toLowerCase()} · click to expand ${terms.appointment.toLowerCase()} history`} />
+          subtitle={`${customers.length} unique ${terms.customers.toLowerCase()} · click to expand their history`} />
         <div className="px-5 pt-4">
           <label className="relative block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
@@ -95,7 +95,7 @@ export function CustomersView() {
                     </div>
                     <div className="grid grid-cols-4 gap-5 text-center">
                       {[[customer.orders ? 'Orders' : terms.appointments, customer.orders || customer.appointments], ['Completed', customer.completed],
-                        ['Paid', formatPrice(customer.paid, currency)], ['Last Visit', customer.lastVisit ? day(customer.lastVisit) : '—']].map(([label, value]) => (
+                        ['Paid', formatPrice(customer.paid, currency)], [customer.orders ? 'Last order' : 'Last Visit', customer.lastVisit ? day(customer.lastVisit) : '—']].map(([label, value]) => (
                         <div key={String(label)}>
                           <div className="text-sm font-semibold text-white">{value}</div>
                           <div className="text-[10px] uppercase tracking-wide text-gray-500">{label}</div>

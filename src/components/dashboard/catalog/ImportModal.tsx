@@ -147,7 +147,7 @@ function ExampleModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label="Example Excel Format" className="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-white p-6 text-gray-800 shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label="Example Excel Format" className="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-[#fff] p-6 text-gray-800 shadow-2xl">
         <div className="mb-4 flex items-start justify-between">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900"><FileSpreadsheet className="h-5 w-5 text-green-600" /> Example Excel Format</h2>
