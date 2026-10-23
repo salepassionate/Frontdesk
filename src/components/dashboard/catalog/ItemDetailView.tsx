@@ -26,6 +26,7 @@ export function ItemDetailView({ id }: { id: string }) {
   const toast = useToast();
   const router = useRouter();
   const { business } = useDashboard();
+  const canEdit = business?.role !== 'sales';
   const industry = business?.industry_id ?? 'other';
   const currency = business?.currency ?? 'USD';
   const [item, setItem] = useState<CatalogItem | null>(null);
@@ -41,7 +42,8 @@ export function ItemDetailView({ id }: { id: string }) {
     try {
       const [{ item: loaded }, { agents: list }] = await Promise.all([
         api<{ item: CatalogItem }>(`/api/catalog/${id}`),
-        api<{ agents: { id: string; name: string; is_active: boolean }[] }>('/api/agents'),
+        // Salespeople can't read agents; the item still opens without them.
+        api<{ agents: { id: string; name: string; is_active: boolean }[] }>('/api/agents').catch(() => ({ agents: [] })),
       ]);
       setItem(loaded);
       setAgents(list);
@@ -83,13 +85,13 @@ export function ItemDetailView({ id }: { id: string }) {
           <Link href="/dashboard/catalog" className="inline-flex items-center gap-1 text-crimson-bright hover:underline"><ArrowLeft className="h-4 w-4" /> Catalog</Link>
           <span className="text-gray-600">/</span><span className="truncate text-gray-300">{item.title}</span>
         </div>
-        <div className="flex gap-2">
+        {canEdit && <div className="flex gap-2">
           <Button size="sm" variant="secondary" onClick={() => setEditing(draft)}><Pencil className="h-4 w-4" /> Edit</Button>
           <Button size="sm" variant="secondary" onClick={() => void patch({ visible_to_ai: !item.visible_to_ai }, item.visible_to_ai ? 'Item deactivated' : 'Item activated')}>
             {item.visible_to_ai ? <><Eye className="h-4 w-4" /> Active</> : <><EyeOff className="h-4 w-4" /> Inactive</>}
           </Button>
           <Button size="sm" className="bg-none bg-crimson" onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4" /> Delete</Button>
-        </div>
+        </div>}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -118,7 +120,7 @@ export function ItemDetailView({ id }: { id: string }) {
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
               <span>🖼 {item.images.length} photos · First photo is the cover</span>
-              <Button size="sm" variant="ghost" onClick={() => { setPhotos({ images: item.images, captions: item.photo_captions ?? {} }); setAddingPhotos(true); }}><ImagePlus className="h-4 w-4" /> Photos & Captions</Button>
+              {canEdit && <Button size="sm" variant="ghost" onClick={() => { setPhotos({ images: item.images, captions: item.photo_captions ?? {} }); setAddingPhotos(true); }}><ImagePlus className="h-4 w-4" /> Photos & Captions</Button>}
             </div>
           </Card>
 

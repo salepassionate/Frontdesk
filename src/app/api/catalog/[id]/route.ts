@@ -1,4 +1,4 @@
-import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
+import { HttpError, fail, ok, readJson, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { ITEM_COLUMNS, ITEM_FIELDS, ITEM_STATUSES, assertOwnAgent, itemValues, parseItem } from '@/lib/catalog';
 import { query } from '@/lib/db';
 
@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function GET(_request: Request, { params }: Params) {
   try {
     const { id } = await params;
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     const [item] = await query(`select ${ITEM_COLUMNS} from catalog_items where id = $1 and business_id = $2`, [id, business.id]);
     if (!item) throw new HttpError(404, 'Item not found.');
     return ok({ item });

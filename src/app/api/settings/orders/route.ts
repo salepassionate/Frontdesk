@@ -9,12 +9,13 @@ export async function GET() {
     const business = await requireBusiness(await requireUser());
     const [settings] = await query(
       `select delivery_fee::float as delivery_fee, free_delivery_over::float as free_delivery_over, payment_instructions,
-              chat_language, owner_language,
+              chat_language, owner_language, takeover_hours,
               telegram_owner_chat_id is not null as owner_linked, telegram_owner_code as owner_code
        from businesses where id = $1`,
       [business.id],
     );
-    return ok(settings);
+    // The link code would let whoever sends it receive the owner's order alerts.
+    return ok(business.role === 'owner' ? settings : { ...settings, owner_code: '' });
   } catch (error) { return fail(error); }
 }
 
@@ -44,11 +45,17 @@ export async function PATCH(request: Request) {
     if (instructions.length > 1000) throw new HttpError(400, 'Payment instructions must be 1000 characters or fewer.');
     const chatLanguage = language(body.chat_language);
     const ownerLanguage = language(body.owner_language);
+    // How long the AI stays quiet after a team member answers a chat (db/staff.sql).
+    const takeoverHours = body.takeover_hours === undefined || body.takeover_hours === '' ? null : Number(body.takeover_hours);
+    if (takeoverHours !== null && (!Number.isInteger(takeoverHours) || takeoverHours < 1 || takeoverHours > 72)) {
+      throw new HttpError(400, 'Human takeover must be 1 to 72 hours.');
+    }
     await query(
       `update businesses set delivery_fee = $2, free_delivery_over = $3, payment_instructions = $4,
-         chat_language = coalesce($5, chat_language), owner_language = coalesce($6, owner_language), updated_at = now()
+         chat_language = coalesce($5, chat_language), owner_language = coalesce($6, owner_language),
+         takeover_hours = coalesce($7, takeover_hours), updated_at = now()
        where id = $1`,
-      [business.id, deliveryFee, freeOver, instructions, chatLanguage, ownerLanguage],
+      [business.id, deliveryFee, freeOver, instructions, chatLanguage, ownerLanguage, takeoverHours],
     );
     return ok({ delivery_fee: deliveryFee, free_delivery_over: freeOver, payment_instructions: instructions });
   } catch (error) { return fail(error); }

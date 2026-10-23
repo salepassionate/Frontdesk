@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { currentUser, isAdmin, type User } from './auth';
 import { query } from './db';
 import { errorMessage } from './errors';
+import type { Role } from '@/constants';
 
 // Server-only helpers shared by API routes. Tenant isolation lives here:
 // every business record is reached through the signed-in owner's business.
@@ -45,8 +46,17 @@ export async function requireAdmin(): Promise<User> {
 export type BusinessRow = {
   id: string; name: string; slug: string; industry_id: string; plan: 'free' | 'pro' | 'business';
   timezone: string; currency: string; is_active: boolean;
+  /** The signed-in person's role here; member_id is their business_members row (null for the owner). */
+  role: Role; member_id: string | null;
 };
 
+const BUSINESS_COLUMNS = 'b.id, b.name, b.slug, b.industry_id, b.plan, b.timezone, b.currency, b.is_active';
+
+/**
+ * The business the user works in: the one they own, otherwise the one they are an
+ * active staff member of (db/staff.sql). Staff lose access while the business is
+ * switched off or their own account is suspended.
+ */
 export async function findBusiness(userId: string): Promise<BusinessRow | null> {
   // A paid plan whose period has ended falls back to Free before anything reads it.
   await query(
@@ -55,15 +65,33 @@ export async function findBusiness(userId: string): Promise<BusinessRow | null> 
        select 1 from subscriptions s where s.business_id = b.id and s.kind = 'plan' and s.plan = b.plan and s.period_end > now())`,
     [userId],
   );
-  const rows = await query<BusinessRow>(
-    'select id, name, slug, industry_id, plan, timezone, currency, is_active from businesses where owner_id = $1',
+  const [owned] = await query<BusinessRow>(
+    `select ${BUSINESS_COLUMNS}, 'owner' as role, null::uuid as member_id from businesses b where b.owner_id = $1`,
     [userId],
   );
-  return rows[0] ?? null;
+  if (owned) return owned;
+  const [member] = await query<BusinessRow>(
+    `select ${BUSINESS_COLUMNS}, m.role, m.id as member_id
+     from business_members m join businesses b on b.id = m.business_id join users u on u.id = m.user_id
+     where m.user_id = $1 and m.is_active and b.is_active and u.status = 'active'`,
+    [userId],
+  );
+  return member ?? null;
 }
 
-export async function requireBusiness(user: User): Promise<BusinessRow> {
+/**
+ * The signed-in user's business, refused unless their role is allowed. Secure by
+ * default: without `roles` only the owner and managers get through; routes a
+ * salesperson needs opt in, and owner-only operations pass ['owner'].
+ */
+export async function requireBusiness(user: User, opts: { roles?: Role[] } = {}): Promise<BusinessRow> {
   const business = await findBusiness(user.id);
   if (!business) throw new HttpError(404, 'Set up your business first.');
+  if (!(opts.roles ?? ['owner', 'manager']).includes(business.role)) {
+    throw new HttpError(403, "Your role can't do this. Ask the shop owner.");
+  }
   return business;
 }
+
+export const SALES_ROLES: Role[] = ['owner', 'manager', 'sales'];
+export const OWNER_ONLY: Role[] = ['owner'];

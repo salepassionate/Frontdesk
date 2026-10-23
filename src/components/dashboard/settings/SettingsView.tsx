@@ -14,6 +14,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
 import { CURRENCIES, DAYS_OF_WEEK, INDUSTRIES } from '@/constants';
+import { useDashboard } from '../DashboardContext';
 
 // Business Settings (docs/APP_SPEC.md C22).
 
@@ -35,6 +36,8 @@ export function SettingsView() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [tab, setTab] = useState<Tab>('profile');
   const [error, setError] = useState('');
+  // Chapa keys, the bot token and the owner's alerts are the owner's (the API refuses others too).
+  const owner = useDashboard().business?.role === 'owner';
 
   useEffect(() => {
     api<Settings>('/api/settings').then(setSettings).catch(issue => setError(errorMessage(issue)));
@@ -63,13 +66,13 @@ export function SettingsView() {
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[
         { id: 'profile', label: '🏢 Business Profile' },
         { id: 'hours', label: '🕒 Business Hours' },
-        { id: 'chapa', label: '💳 Chapa Payments' },
+        ...(owner ? [{ id: 'chapa' as const, label: '💳 Chapa Payments' }] : []),
         { id: 'telegram', label: '📨 Telegram' },
       ]} />
       {tab === 'profile' && <ProfileTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
       {tab === 'hours' && <HoursTab hours={settings.hours} onSaved={hours => setSettings({ ...settings, hours })} />}
-      {tab === 'telegram' && <TelegramTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
-      {tab === 'chapa' && <ChapaTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
+      {tab === 'telegram' && <TelegramTab owner={owner} profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
+      {tab === 'chapa' && owner && <ChapaTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
     </div>
   );
 }
@@ -278,7 +281,7 @@ function ChapaTab({ profile, onSaved }: { profile: Profile; onSaved: (profile: P
   );
 }
 
-function TelegramTab({ profile, onSaved }: { profile: Profile; onSaved: (profile: Profile) => void }) {
+function TelegramTab({ owner, profile, onSaved }: { owner: boolean; profile: Profile; onSaved: (profile: Profile) => void }) {
   const toast = useToast();
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
@@ -320,7 +323,7 @@ function TelegramTab({ profile, onSaved }: { profile: Profile; onSaved: (profile
                 : 'Create a bot with @BotFather in Telegram (/newbot), then paste its token here.'}</div>
             </div>
           </div>
-          <form onSubmit={connect} className="space-y-3">
+          {owner && <form onSubmit={connect} className="space-y-3">
             <Field label={bot ? 'Replace with another bot token' : 'Bot token from @BotFather'} hint="Stored encrypted. Only used on our server to talk to Telegram.">
               <Input type="password" value={token} onChange={event => setToken(event.target.value)} placeholder="123456789:AA…" className="font-mono" autoComplete="off" required />
             </Field>
@@ -328,7 +331,7 @@ function TelegramTab({ profile, onSaved }: { profile: Profile; onSaved: (profile
               <Button type="submit" loading={busy}>{bot ? 'Replace bot' : 'Connect bot'}</Button>
               {bot && <Button type="button" variant="ghost" onClick={() => void disconnect()} disabled={busy}>Disconnect</Button>}
             </div>
-          </form>
+          </form>}
         </div>
       </Card>
       {bot && (
@@ -343,23 +346,25 @@ function TelegramTab({ profile, onSaved }: { profile: Profile; onSaved: (profile
           <p className="mt-3 text-xs text-muted">Follow-ups and visit reminders: AI Skills › Follow-up.</p>
         </Card>
       )}
-      <ChatOrderSettings bot={bot} />
+      <ChatOrderSettings bot={bot} owner={owner} />
     </div>
   );
 }
 
 type OrderSettings = {
   delivery_fee: number; free_delivery_over: number | null; payment_instructions: string; owner_linked: boolean; owner_code: string;
-  chat_language: 'am' | 'en'; owner_language: 'am' | 'en';
+  chat_language: 'am' | 'en'; owner_language: 'am' | 'en'; takeover_hours: number;
 };
 
 const CHAT_LANGUAGES = [{ id: 'am', label: 'Amharic (አማርኛ)' }, { id: 'en', label: 'English' }];
 
 /** Chat orders (db/sales.sql): delivery fee, payment instructions, and the owner's Telegram alerts. */
-function ChatOrderSettings({ bot }: { bot: string }) {
+function ChatOrderSettings({ bot, owner }: { bot: string; owner: boolean }) {
   const toast = useToast();
   const [settings, setSettings] = useState<OrderSettings | null>(null);
-  const [draft, setDraft] = useState({ delivery_fee: '0', free_delivery_over: '', payment_instructions: '', chat_language: 'am', owner_language: 'am' });
+  const [draft, setDraft] = useState({
+    delivery_fee: '0', free_delivery_over: '', payment_instructions: '', chat_language: 'am', owner_language: 'am', takeover_hours: '4',
+  });
   const [busy, setBusy] = useState('');
 
   useEffect(() => {
@@ -368,6 +373,7 @@ function ChatOrderSettings({ bot }: { bot: string }) {
       setDraft({
         delivery_fee: String(loaded.delivery_fee), free_delivery_over: loaded.free_delivery_over === null ? '' : String(loaded.free_delivery_over),
         payment_instructions: loaded.payment_instructions, chat_language: loaded.chat_language, owner_language: loaded.owner_language,
+        takeover_hours: String(loaded.takeover_hours),
       });
     }).catch(issue => toast.error(errorMessage(issue)));
   }, [toast]);
@@ -430,10 +436,13 @@ function ChatOrderSettings({ bot }: { bot: string }) {
               {CHAT_LANGUAGES.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
             </Select>
           </Field>
+          <Field label="Human takeover (hours)" hint="When someone on your team answers a chat, the AI stays quiet this long after their last message, unless they hand it back.">
+            <Input type="number" min={1} max={72} step={1} value={draft.takeover_hours} onChange={event => setDraft({ ...draft, takeover_hours: event.target.value })} required />
+          </Field>
           <div className="md:col-span-2"><Button type="submit" loading={busy === 'save'}>{busy !== 'save' && <Check className="h-4 w-4" />} Save order settings</Button></div>
         </form>
       </Card>
-      <Card className="pb-5">
+      {owner && <Card className="pb-5">
         <CardHeader icon={BellRing} tint="blue" title="Owner alerts on Telegram" subtitle="Get each new order on your own Telegram with Approve / Reject buttons" />
         <div className="space-y-4 px-5 pt-5">
           {!bot ? <p className="text-sm text-muted">Connect your Telegram bot above first.</p> : (
@@ -462,7 +471,7 @@ function ChatOrderSettings({ bot }: { bot: string }) {
             </>
           )}
         </div>
-      </Card>
+      </Card>}
     </>
   );
 }

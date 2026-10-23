@@ -5,6 +5,7 @@ import { query } from '@/lib/db';
 import { DashboardProvider } from '@/components/dashboard/DashboardContext';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { Topbar } from '@/components/dashboard/Topbar';
+import { RoleGate } from '@/components/dashboard/RoleGate';
 import { APP_NAME } from '@/constants';
 
 export const dynamic = 'force-dynamic';
@@ -14,15 +15,23 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!user) redirect('/login');
   if (user.status === 'suspended') redirect('/blocked');
   const business = await findBusiness(user.id);
-  const unread = business
-    ? (await query<{ count: string }>('select count(*) from notifications where business_id = $1 and not is_read', [business.id]))[0].count
-    : '0';
+  const [counts] = business
+    ? await query<{ notifications: string; inbox: string }>(
+      `select (select count(*) from notifications where business_id = $1 and not is_read) as notifications,
+              (select count(*) from telegram_chats where business_id = $1 and unread > 0) as inbox`,
+      [business.id],
+    )
+    : [{ notifications: '0', inbox: '0' }];
 
   return (
     <DashboardProvider value={{
       user: { email: user.email, full_name: user.full_name },
-      business: business && { id: business.id, name: business.name, slug: business.slug, plan: business.plan, industry_id: business.industry_id, currency: business.currency },
-      unreadNotifications: Number(unread),
+      business: business && {
+        id: business.id, name: business.name, slug: business.slug, plan: business.plan, industry_id: business.industry_id,
+        currency: business.currency, role: business.role,
+      },
+      unreadNotifications: Number(counts.notifications),
+      unreadInbox: Number(counts.inbox),
     }}>
       <div className="flex min-h-screen bg-ink-900">
         <Sidebar />
@@ -33,7 +42,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               Your business has been deactivated by the {APP_NAME} team — your storefront, widgets, website and AI agent are offline. Contact support to restore it.
             </div>
           )}
-          <main className="flex-1 p-6">{children}</main>
+          <main className="flex-1 p-6"><RoleGate>{children}</RoleGate></main>
         </div>
       </div>
     </DashboardProvider>

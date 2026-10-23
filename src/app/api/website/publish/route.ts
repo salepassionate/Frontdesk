@@ -1,4 +1,4 @@
-import { HttpError, fail, ok, requireBusiness, requireUser } from '@/lib/api-server';
+import { HttpError, fail, ok, requireBusiness, requireUser, OWNER_ONLY } from '@/lib/api-server';
 import { devFreeCheckout, platformChapaKey } from '@/lib/chapa';
 import { query, transaction } from '@/lib/db';
 import { startCheckout } from '@/lib/payments';
@@ -14,7 +14,7 @@ import { PLATFORM_CURRENCY, WEBSITE_BUILDER_PRICE } from '@/constants';
 export async function POST() {
   try {
     const user = await requireUser();
-    const business = await requireBusiness(user);
+    const business = await requireBusiness(user, { roles: OWNER_ONLY });
     const [site] = await query<{ subscription_status: string; active: boolean }>(
       `select subscription_status, (subscription_status = 'active' and subscription_period_end > now()) as active
        from agency_websites where business_id = $1`,

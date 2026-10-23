@@ -1,4 +1,4 @@
-import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
+import { HttpError, fail, ok, readJson, requireBusiness, requireUser, OWNER_ONLY } from '@/lib/api-server';
 import { devFreeCheckout, platformChapaKey } from '@/lib/chapa';
 import { transaction } from '@/lib/db';
 import { startCheckout } from '@/lib/payments';
@@ -13,7 +13,7 @@ import { PLANS, PLATFORM_CURRENCY } from '@/constants';
 export async function POST(request: Request) {
   try {
     const user = await requireUser();
-    const business = await requireBusiness(user);
+    const business = await requireBusiness(user, { roles: OWNER_ONLY });
     const requested = (await readJson(request)).plan;
     if (requested !== 'pro' && requested !== 'business') throw new HttpError(400, 'Choose Pro or Business.');
     const plan: 'pro' | 'business' = requested;

@@ -5,8 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Activity, Building2, ChevronRight, LogOut } from 'lucide-react';
 import { api } from '@/lib/api';
 import { cn, initials } from '@/lib/utils';
-import { APP_NAME } from '@/constants';
-import { NAV_GROUPS, isActive, type NavItem } from './nav';
+import { APP_NAME, ROLE_LABELS } from '@/constants';
+import { NAV_GROUPS, isActive, navFor, type NavItem } from './nav';
 import { useDashboard } from './DashboardContext';
 
 export function BrandMark({ caption = 'AI PLATFORM' }: { caption?: string }) {
@@ -26,7 +26,8 @@ export function BrandMark({ caption = 'AI PLATFORM' }: { caption?: string }) {
 
 function NavLink({ item, nested = false }: { item: NavItem; nested?: boolean }) {
   const pathname = usePathname();
-  const { terms, unreadNotifications } = useDashboard();
+  const { terms, unreadNotifications, unreadInbox } = useDashboard();
+  const badge = item.badge === 'notifications' ? unreadNotifications : item.badge === 'inbox' ? unreadInbox : 0;
   const active = isActive(pathname, item.href);
   const Icon = item.icon;
   return (
@@ -40,9 +41,7 @@ function NavLink({ item, nested = false }: { item: NavItem; nested?: boolean }) 
       <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-crimson-bright' : 'text-gray-500 group-hover:text-gray-300')} />
       <span className="flex-1 truncate">{item.label(terms)}</span>
       {item.children && <ChevronRight className="h-3.5 w-3.5 text-gray-500" />}
-      {item.badge === 'notifications' && unreadNotifications > 0 && (
-        <span className="rounded-full bg-crimson px-1.5 text-[10px] font-bold text-white">{unreadNotifications}</span>
-      )}
+      {badge > 0 && <span className="rounded-full bg-crimson px-1.5 text-[10px] font-bold text-white">{badge}</span>}
     </Link>
   );
 }
@@ -71,6 +70,7 @@ export function Sidebar() {
                 business.plan === 'free' ? 'border-gray-500 text-gray-400' : 'border-crimson text-crimson-bright')}>
                 {business.plan.toUpperCase()}
               </span>
+              {business.role !== 'owner' && <span className="text-[10px] text-muted">{ROLE_LABELS[business.role]}</span>}
               <span className="h-1.5 w-1.5 rounded-full bg-crimson-bright" />
             </div>
           </div>
@@ -78,7 +78,7 @@ export function Sidebar() {
         </div>
       )}
       <nav className="flex-1 space-y-5 overflow-y-auto px-4 pb-4">
-        {NAV_GROUPS.map(group => (
+        {(business ? navFor(business.role) : NAV_GROUPS).map(group => (
           <div key={group.label}>
             <div className="label-caps mb-2 px-3 text-[10px]">{group.label}</div>
             <div className="space-y-0.5">

@@ -1,11 +1,11 @@
-import { fail, ok, requireBusiness, requireUser } from '@/lib/api-server';
+import { fail, ok, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { query } from '@/lib/db';
 
 // All of the business's appointments for the {Appointments} table and the
 // Schedule calendar (APP_SPEC C10–C11). Filtering happens in the browser.
 export async function GET() {
   try {
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     const appointments = await query(
       `select a.id, a.customer_name, a.customer_email::text as customer_email, a.customer_phone, a.service_name,
               a.interest, a.budget, a.notes, a.scheduled_at, a.duration_minutes, a.status, a.payment_status,

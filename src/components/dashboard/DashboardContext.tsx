@@ -1,9 +1,13 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import { termsFor, type IndustryTerms, type PlanId } from '@/constants';
+import { termsFor, type IndustryTerms, type PlanId, type Role } from '@/constants';
 
-export type DashboardBusiness = { id: string; name: string; slug: string; plan: PlanId; industry_id: string; currency: string };
+export type DashboardBusiness = {
+  id: string; name: string; slug: string; plan: PlanId; industry_id: string; currency: string;
+  /** The signed-in person's role in this business. */
+  role: Role;
+};
 export type DashboardUser = { email: string; full_name: string };
 
 export type DashboardContextValue = {
@@ -11,6 +15,8 @@ export type DashboardContextValue = {
   business: DashboardBusiness | null;
   terms: IndustryTerms;
   unreadNotifications: number;
+  /** Telegram chats with customer messages nobody has opened yet. */
+  unreadInbox: number;
 };
 
 const Context = createContext<DashboardContextValue | null>(null);

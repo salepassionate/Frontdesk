@@ -16,6 +16,7 @@ import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn, formatPrice } from '@/lib/utils';
+import { useDashboard } from '../DashboardContext';
 
 // Orders the AI prepared in a Telegram chat (db/sales.sql). The owner checks
 // the payment screenshot, then approves (stock is taken) or rejects.
@@ -48,6 +49,8 @@ export function ChatOrders({ orders, currency, onChanged }: { orders: SalesOrder
   const [note, setNote] = useState('');
   const [cancelling, setCancelling] = useState<SalesOrder | null>(null);
   const [busy, setBusy] = useState(false);
+  // Approving, fulfilling and cancelling are for the owner and managers.
+  const canManage = useDashboard().business?.role !== 'sales';
 
   const visible = filter === 'all' ? orders : orders.filter(order => order.status === filter);
   const toReview = orders.filter(order => reviewable(order.status)).length;
@@ -103,7 +106,7 @@ export function ChatOrders({ orders, currency, onChanged }: { orders: SalesOrder
         <Card><EmptyState icon={MessageCircle} title={orders.length ? 'No orders with this status' : 'No chat orders yet'}
           description={orders.length ? 'Pick another filter above.' : 'When a buyer confirms an order with your AI on Telegram, it appears here for you to check and approve.'} /></Card>
       ) : visible.map(order => (
-        <SalesOrderCard key={order.id} order={order} busy={busy}
+        <SalesOrderCard key={order.id} order={order} busy={busy} canManage={canManage}
           onReview={approve => { setNote(''); setReview({ order, approve }); }}
           onFulfil={() => void move(order, 'fulfilled')} onCancel={() => setCancelling(order)} />
       ))}
@@ -137,8 +140,8 @@ export function ChatOrders({ orders, currency, onChanged }: { orders: SalesOrder
   );
 }
 
-function SalesOrderCard({ order, busy, onReview, onFulfil, onCancel }: {
-  order: SalesOrder; busy: boolean; onReview: (approve: boolean) => void; onFulfil: () => void; onCancel: () => void;
+function SalesOrderCard({ order, busy, canManage, onReview, onFulfil, onCancel }: {
+  order: SalesOrder; busy: boolean; canManage: boolean; onReview: (approve: boolean) => void; onFulfil: () => void; onCancel: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<Proof | null>(null);
@@ -252,7 +255,7 @@ function SalesOrderCard({ order, busy, onReview, onFulfil, onCancel }: {
         )}
       </div>
 
-      {(reviewable(order.status) || order.status === 'approved') && (
+      {canManage && (reviewable(order.status) || order.status === 'approved') && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink-700 pt-3">
           {reviewable(order.status) && <>
             <Button size="sm" disabled={busy} onClick={() => onReview(true)}><Check className="h-3.5 w-3.5" /> Approve</Button>

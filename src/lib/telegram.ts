@@ -39,23 +39,50 @@ export async function disconnectBot(businessId: string) {
 }
 
 /** The sales team writes to a buyer who is linked to the business's bot. */
-export async function messageCustomer(businessId: string, customerId: string, text: string) {
-  const body = text.trim().slice(0, 4000);
-  if (!body) throw new HttpError(400, 'Write a message.');
-  const [row] = await query<{ token: string; chat_id: string | null }>(
-    `select b.telegram_bot_token as token, c.telegram_chat_id::text as chat_id
-     from customers c join businesses b on b.id = c.business_id where c.id = $1 and c.business_id = $2`,
-    [customerId, businessId],
+export async function messageCustomer(businessId: string, customerId: string, text: string, sentBy: string | null = null) {
+  const [row] = await query<{ chat_id: string | null }>(
+    'select telegram_chat_id::text as chat_id from customers where id = $1 and business_id = $2', [customerId, businessId],
   );
   if (!row) throw new HttpError(404, 'Customer not found.');
-  if (!row.token) throw new HttpError(400, 'Connect your Telegram bot in Settings first.');
   if (!row.chat_id) throw new HttpError(400, 'This buyer has not chatted with your Telegram bot yet.');
-  await call(decryptSecret(row.token), 'sendMessage', { chat_id: row.chat_id, text: body });
-  await query(`insert into telegram_messages (business_id, chat_id, role, text) values ($1, $2, 'team', $3)`, [businessId, row.chat_id, body]);
-  await query(
-    `insert into customer_events (business_id, customer_id, kind, title, detail) values ($1, $2, 'telegram', 'Message sent on Telegram', $3)`,
-    [businessId, customerId, body],
+  await messageChat(businessId, row.chat_id, text, sentBy, customerId);
+}
+
+/**
+ * A team member writes in a Telegram chat (Inbox, or a buyer's Pipeline card).
+ * Answering takes the chat over: the AI stays quiet for the business's
+ * takeover_hours after the last team message (db/staff.sql), unless handed back.
+ */
+export async function messageChat(businessId: string, chatId: string, text: string, sentBy: string | null, customer: string | null = null) {
+  const body = text.trim().slice(0, 4000);
+  if (!body) throw new HttpError(400, 'Write a message.');
+  const [row] = await query<{ token: string; customer_id: string | null }>(
+    `select b.telegram_bot_token as token, c.customer_id
+     from businesses b left join telegram_chats c on c.business_id = b.id and c.chat_id = $2 where b.id = $1`,
+    [businessId, chatId],
   );
+  if (!row?.token) throw new HttpError(400, 'Connect your Telegram bot in Settings first.');
+  await call(decryptSecret(row.token), 'sendMessage', { chat_id: chatId, text: body });
+  await query(`insert into telegram_messages (business_id, chat_id, role, text, sent_by) values ($1, $2, 'team', $3, $4)`, [businessId, chatId, body, sentBy]);
+  if (sentBy) {
+    // Someone already handling the chat keeps it; otherwise the sender takes it over.
+    await query(
+      `update telegram_chats c set
+         handled_by = case when c.handled_by is not null and c.ai_paused_until > now() then c.handled_by else $3::uuid end,
+         ai_paused_until = now() + make_interval(hours => b.takeover_hours), last_message_at = now()
+       from businesses b where b.id = c.business_id and c.business_id = $1 and c.chat_id = $2`,
+      [businessId, chatId, sentBy],
+    );
+  }
+  const customerId = customer ?? row.customer_id ?? (await query<{ id: string }>(
+    'select id from customers where business_id = $1 and telegram_chat_id = $2', [businessId, chatId],
+  ))[0]?.id;
+  if (customerId) {
+    await query(
+      `insert into customer_events (business_id, customer_id, kind, title, detail) values ($1, $2, 'telegram', 'Message sent on Telegram', $3)`,
+      [businessId, customerId, body],
+    );
+  }
 }
 
 /**

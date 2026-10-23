@@ -26,6 +26,8 @@ export function CatalogView() {
   const toast = useToast();
   const router = useRouter();
   const { business } = useDashboard();
+  // Salespeople see the catalog read-only (the API refuses changes too).
+  const canEdit = business?.role !== 'sales';
   const industry = business?.industry_id ?? 'other';
   const currency = business?.currency ?? 'USD';
   const [items, setItems] = useState<CatalogItem[] | null>(null);
@@ -76,7 +78,7 @@ export function CatalogView() {
 
       <Card className="pb-3">
         <CardHeader icon={Package} title="Catalog" subtitle={`${items.length} items · ${onStorefront} on storefront`}
-          action={(
+          action={canEdit && (
             <div className="flex flex-wrap justify-end gap-2">
               <Button size="sm" variant="ghost" onClick={() => setFromChannel(true)}><Send className="h-4 w-4" /> From Telegram channel</Button>
               <Button size="sm" variant="ghost" onClick={() => setImporting(true)}><FileSpreadsheet className="h-4 w-4" /> Import Excel</Button>
@@ -138,15 +140,15 @@ export function CatalogView() {
                   )}
                   <StatusPill status={item.status} className="mt-1" />
                 </div>
-                <div className="flex flex-col items-center gap-1">
+                {canEdit && <div className="flex flex-col items-center gap-1">
                   <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Storefront</span>
                   <Toggle checked={item.storefront_enabled} onChange={value => void toggleStorefront(item, value)} label={`Show ${item.title} on storefront`} />
-                </div>
+                </div>}
                 <div className="flex items-center gap-1">
                   <a href={`/catalog/${item.id}`} target="_blank" rel="noreferrer" aria-label="Open public page" title="Open public page"
                     className="rounded-lg p-2 text-gray-500 hover:bg-ink-700 hover:text-white"><ExternalLink className="h-4 w-4" /></a>
-                  <Link href={`/dashboard/catalog/${item.id}`} aria-label={`Edit ${item.title}`} className="rounded-lg p-2 text-gray-500 hover:bg-ink-700 hover:text-white"><Pencil className="h-4 w-4" /></Link>
-                  <button onClick={() => setDeleting(item)} aria-label={`Delete ${item.title}`} className={cn('rounded-lg p-2 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright')}><Trash2 className="h-4 w-4" /></button>
+                  {canEdit && <Link href={`/dashboard/catalog/${item.id}`} aria-label={`Edit ${item.title}`} className="rounded-lg p-2 text-gray-500 hover:bg-ink-700 hover:text-white"><Pencil className="h-4 w-4" /></Link>}
+                  {canEdit && <button onClick={() => setDeleting(item)} aria-label={`Delete ${item.title}`} className={cn('rounded-lg p-2 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright')}><Trash2 className="h-4 w-4" /></button>}
                 </div>
               </li>
             ))}

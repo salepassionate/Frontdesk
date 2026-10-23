@@ -1,4 +1,4 @@
-import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
+import { HttpError, fail, ok, readJson, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { query, transaction } from '@/lib/db';
 import { appointmentCancelled, appointmentCompleted, appointmentRescheduled, cashPaymentRecorded } from '@/lib/events';
 
@@ -16,7 +16,7 @@ type Row = { id: string; status: Status; scheduled_at: Date; payment_status: str
  */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     const { id } = await params;
     const body = await readJson(request);
     const [current] = await query<Row>(

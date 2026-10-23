@@ -1,11 +1,11 @@
-import { fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
+import { fail, ok, readJson, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { ITEM_COLUMNS, ITEM_FIELDS, assertOwnAgent, itemValues, parseItem } from '@/lib/catalog';
 import { query } from '@/lib/db';
 
 // Dashboard catalog (APP_SPEC C3–C4). Filtering happens in the browser.
 export async function GET() {
   try {
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     // Items sold in sizes also show their cheapest active size and total stock.
     const items = await query(
       `select ${ITEM_COLUMNS},

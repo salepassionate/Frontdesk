@@ -49,6 +49,11 @@ export function termsFor(industryId: string): IndustryTerms {
 
 export type PlanId = 'free' | 'pro' | 'business';
 
+/** Who someone is in a business (db/staff.sql): its owner or a staff member. */
+export type Role = 'owner' | 'manager' | 'sales';
+export const STAFF_ROLES = ['manager', 'sales'] as const;
+export const ROLE_LABELS: Record<Role, string> = { owner: 'Owner', manager: 'Manager', sales: 'Salesperson' };
+
 export const PLANS: Record<PlanId, { name: string; price: number; agents: number; bookings: number; features: string[] }> = {
   free: { name: 'Free', price: 0, agents: 1, bookings: 5,
     features: ['1 AI agent', '5 bookings total', 'Basic voice widget', 'Email support'] },

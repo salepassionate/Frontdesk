@@ -1,4 +1,4 @@
-import { fail, ok, requireBusiness, requireUser } from '@/lib/api-server';
+import { fail, ok, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { query } from '@/lib/db';
 
 type HistoryRow = {
@@ -12,7 +12,7 @@ type HistoryRow = {
 // Account" = a client account registered with that email.
 export async function GET() {
   try {
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     const rows = await query<HistoryRow>(
       `select id, lower(coalesce(nullif(customer_email::text, ''), nullif(customer_phone, ''), customer_name)) as key,
               customer_name, customer_email::text as customer_email, customer_phone, service_name, interest, budget,

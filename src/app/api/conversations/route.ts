@@ -1,10 +1,10 @@
-import { fail, ok, requireBusiness, requireUser } from '@/lib/api-server';
+import { fail, ok, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { query } from '@/lib/db';
 
 // Call Log rows (APP_SPEC C8): voice calls plus form/portal bookings.
 export async function GET() {
   try {
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     const conversations = await query(
       `select c.id, c.caller_name, c.caller_phone, c.caller_email::text as caller_email, c.source, c.status, c.sentiment,
               c.booked, c.duration_seconds, c.started_at, a.name as agent_name

@@ -1,4 +1,4 @@
-import { fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
+import { fail, ok, readJson, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { VARIANT_COLUMNS, assertOwnItem, parseVariant } from '@/lib/catalog';
 import { query, transaction } from '@/lib/db';
 
@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function GET(_request: Request, { params }: Params) {
   try {
     const { id } = await params;
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     await assertOwnItem(business.id, id);
     const variants = await query(
       `select ${VARIANT_COLUMNS} from catalog_variants where item_id = $1 and business_id = $2 order by sort_order, created_at`,

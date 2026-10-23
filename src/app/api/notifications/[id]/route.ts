@@ -1,4 +1,4 @@
-import { HttpError, fail, ok, requireBusiness, requireUser } from '@/lib/api-server';
+import { HttpError, fail, ok, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { query } from '@/lib/db';
 
 type Params = { params: Promise<{ id: string }> };
@@ -7,7 +7,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function PATCH(_request: Request, { params }: Params) {
   try {
     const { id } = await params;
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     const rows = await query('update notifications set is_read = true where id = $1 and business_id = $2 returning id', [id, business.id]);
     if (!rows.length) throw new HttpError(404, 'Notification not found.');
     return ok({ updated: true });

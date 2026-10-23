@@ -1,10 +1,10 @@
-import { fail, ok, requireBusiness, requireUser } from '@/lib/api-server';
+import { fail, ok, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { query } from '@/lib/db';
 
 // Orders page (APP_SPEC C7): purchase orders with their tracking timelines.
 export async function GET() {
   try {
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     const orders = await query<{ id: string }>(
       `select o.id, o.order_number, o.buyer_name, o.buyer_email::text as buyer_email, o.buyer_phone,
               o.purchase_price::float as purchase_price, o.payment_ref, o.payment_status, o.status,

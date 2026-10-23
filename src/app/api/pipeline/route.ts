@@ -1,10 +1,10 @@
-import { fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
+import { fail, ok, readJson, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { addCustomer, listCustomers } from '@/lib/pipeline';
 
 // Pipeline page: every buyer with stage, source and follow-up flag.
 export async function GET() {
   try {
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     return ok({ customers: await listCustomers(business.id) });
   } catch (error) { return fail(error); }
 }

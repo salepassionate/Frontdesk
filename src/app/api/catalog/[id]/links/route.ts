@@ -1,4 +1,4 @@
-import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
+import { HttpError, fail, ok, readJson, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
 import { LINK_KINDS, assertOwnItem } from '@/lib/catalog';
 import { query } from '@/lib/db';
 
@@ -9,7 +9,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function GET(_request: Request, { params }: Params) {
   try {
     const { id } = await params;
-    const business = await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser(), { roles: SALES_ROLES });
     await assertOwnItem(business.id, id);
     const links = await query(
       `select l.id, l.kind, l.note, l.related_id, i.title, i.status, i.images[1] as image,

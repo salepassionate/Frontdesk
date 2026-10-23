@@ -141,6 +141,38 @@ Owner ─ Frontdesk dashboard (Orders, Catalog, Settings) ─────┘
   - Runs are stored in `channel_imports` (reading → analyzing → ready → applied | failed), and the
     page polls their progress.
 
+## Staff, roles and human takeover (`db/staff.sql`)
+
+- **Roles.** The owner is `businesses.owner_id`. Staff are in `business_members`, one
+  business each.
+
+  | Role | Access |
+  |---|---|
+  | Owner | Everything |
+  | Manager | Everything except billing, the Telegram bot token and staff management |
+  | Sales | Inbox, customers, pipeline, leads and appointments; sees the catalog and orders, but not payment screenshots; cannot approve orders or change settings |
+
+  `requireBusiness(user)` allows only owner and manager **by default**. A route has to opt in
+  to `sales` explicitly, so new routes are safe.
+- **Inviting staff.** In Dashboard › Team the owner invites by email. A link `/invite/<token>`
+  (only its sha256 is stored, and it expires after 7 days) lets the person set a password and
+  join. Each staff member can link their Telegram by sending `/staff <code>` to the shop's bot.
+- **Who gets which Telegram alert** (`AIReceptionist/receptionist/telegram_team.py`):
+  - New orders and payment screenshots go to the owner and managers. **Only they can press
+    Approve / Reject.**
+  - A customer who needs a person goes to the whole team, with **🙋 Take over / 🤖 Let AI continue**.
+- **Human takeover.** `telegram_chats.handled_by` and `ai_paused_until` control it.
+  - While a chat is taken over, the AI stays silent. The customer is told a team member
+    joined, and their messages (text, photos and voice notes) are forwarded to the person
+    handling the chat.
+  - That person **answers with Telegram's "reply"** on the forwarded message;
+    `telegram_relays` maps it back to the customer. Replying `/ai` hands the chat back.
+  - Each answer pushes the pause forward by `businesses.takeover_hours` (default 4). After
+    that the AI takes the chat back by itself.
+  - Payment screenshots are still handled automatically during a takeover.
+  - The dashboard **Inbox** shows every Telegram chat (AI, customer and team messages) with
+    the same Take over / Hand back, and replying there takes the chat over too.
+
 ## Product data
 
 Catalog item `details` (key/value) hold the scent facts the AI uses:
@@ -181,7 +213,7 @@ The demo owner's local test login (email and password) is at the top of
 `seed_fragrance_demo.py`.
 
 The scenarios cover vague requests, budget limits, inspired-by honesty, out-of-stock
-sizes, price objections, the owner's own alternatives, customer memory across conversations,
+sizes, price objections, the owner's own alternatives, customer memory across conversations, human takeover by Telegram reply,
 Amharic (Ge'ez, Latin letters, a whole order in Amharic), discount hand-off, and the full order flow:
 cart → summary → Confirm → screenshot → a forged buyer approval refused → owner
 approval → stock taken once → status lookup. The script removes everything it created.
@@ -194,5 +226,4 @@ approval → stock taken once → status lookup. The script removes everything i
   sometimes slips. See the model comparison before a real pilot.
 - The worker uses long polling. For production, switch to webhooks with Telegram's
   secret-token header.
-- One owner account per shop. Staff roles are not built yet.
 - Voice calls don't use the shop tools yet. `shop_tools.py` is channel-neutral, so they can.
