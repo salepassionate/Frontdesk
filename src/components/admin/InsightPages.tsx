@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { AdminHeader, Loading, Pills, SearchBox, day, matches, useAdmin } from './AdminKit';
+import { SystemAiSettings } from './SystemAiSettings';
 
 type Analytics = {
   signups: { label: string; value: number }[]; callVolume: { label: string; value: number }[];
@@ -169,6 +170,7 @@ export function AdminSystem() {
           </li>
         ))}</ul>
       </Card>
+      <SystemAiSettings />
       <Card className="p-5"><div className="mb-1 font-semibold text-white">Admin Email Management</div>
         <p className="text-sm text-muted">To add or remove admins, update the <code className="text-gray-300">ADMIN_EMAILS</code> variable in your <code className="text-gray-300">.env.development.local</code> file (comma-separated).</p>
         <ul className="mt-3 space-y-2">{data.admins.map(email => (

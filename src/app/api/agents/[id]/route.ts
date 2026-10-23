@@ -1,5 +1,5 @@
 import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
-import { AGENT_COLUMNS, parseAgent, setAgentServices } from '@/lib/agents';
+import { AGENT_COLUMNS, parseAgent, parseLlm, setAgentServices } from '@/lib/agents';
 import { query, transaction } from '@/lib/db';
 
 type Params = { params: Promise<{ id: string }> };
@@ -36,13 +36,20 @@ export async function PUT(request: Request, { params }: Params) {
   } catch (error) { return fail(error); }
 }
 
-// Active / inactive toggle.
+// Active / inactive toggle, and the AI model settings (db/configurable.sql): only the fields sent change.
 export async function PATCH(request: Request, { params }: Params) {
   try {
     const { id } = await params;
     const business = await requireBusiness(await requireUser());
-    const { is_active } = await readJson(request);
-    const rows = await query('update agents set is_active = $3 where id = $1 and business_id = $2 returning id', [id, business.id, Boolean(is_active)]);
+    const body = await readJson(request);
+    const llm = parseLlm(body);
+    const rows = await query(
+      `update agents set is_active = coalesce($3, is_active), llm_model = coalesce($4, llm_model),
+         llm_fallbacks = coalesce($5, llm_fallbacks), temperature = case when $6::boolean then $7 else temperature end
+       where id = $1 and business_id = $2 returning id`,
+      [id, business.id, body.is_active === undefined ? null : Boolean(body.is_active), llm.llm_model ?? null, llm.llm_fallbacks ?? null,
+        llm.temperature !== undefined, llm.temperature ?? null],
+    );
     if (!rows.length) throw new HttpError(404, 'Agent not found.');
     return ok({ ok: true });
   } catch (error) { return fail(error); }

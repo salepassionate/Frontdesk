@@ -20,9 +20,8 @@ import { cn } from '@/lib/utils';
 
 type Size = { label: string; price: number };
 type DraftProduct = {
-  title: string; brand: string; type: string; inspired_by: string; family: string[];
-  top_notes: string; heart_notes: string; base_notes: string; concentration: string; gender: string;
-  occasions: string[]; description: string; sizes: Size[]; photos: string[]; post_ids: number[]; ai_notes: boolean;
+  title: string; fields?: Record<string, string>; description: string; sizes: Size[]; photos: string[]; post_ids: number[];
+  ai_notes: boolean; ai_fields?: string[];
 };
 type Job = {
   id: string; channel: string; status: 'reading' | 'analyzing' | 'ready' | 'applied' | 'failed';
@@ -204,8 +203,8 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
       <ul className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
         {products.map((product, index) => {
           const edit = edits[index] ?? { title: product.title, sizes: [] };
-          const notes = [['Top', product.top_notes], ['Heart', product.heart_notes], ['Base', product.base_notes]].filter(([, value]) => value);
-          const facts = [product.brand, product.type, product.concentration, product.gender, product.inspired_by && `Inspired by ${product.inspired_by}`].filter(Boolean);
+          // The first few filled product fields, whatever the business's fields are.
+          const facts = Object.values(product.fields ?? {}).filter(value => value.trim()).slice(0, 4);
           return (
             <li key={index} className={cn('rounded-xl border p-3 transition', selected[index] ? 'border-ink-600 bg-ink-850' : 'border-ink-700 bg-ink-850/40 opacity-60')}>
               <div className="flex gap-3">
@@ -221,12 +220,9 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <Input value={edit.title} onChange={event => setEdit(index, { title: event.target.value })} maxLength={120} aria-label="Product name" className="h-9 min-w-[180px] flex-1 text-sm" />
-                    {product.ai_notes && <StatusPill tone="orange" className="normal-case"><Sparkles className="mr-1 inline h-3 w-3" />AI-suggested notes — please check</StatusPill>}
+                    {product.ai_notes && <StatusPill tone="orange" className="normal-case"><Sparkles className="mr-1 inline h-3 w-3" />AI-suggested details — please check</StatusPill>}
                   </div>
-                  {(facts.length > 0 || product.family?.length > 0) && (
-                    <div className="text-xs text-gray-400">{[...facts, product.family?.length ? product.family.join(', ') : ''].filter(Boolean).join(' · ')}</div>
-                  )}
-                  {notes.length > 0 && <div className="text-xs text-muted">{notes.map(([label, value]) => `${label}: ${value}`).join(' · ')}</div>}
+                  {facts.length > 0 && <div className="text-xs text-gray-400">{facts.join(' · ')}</div>}
                   <div className="space-y-1.5">
                     {edit.sizes.map((size, sizeIndex) => (
                       <div key={sizeIndex} className="flex items-center gap-2">
@@ -249,10 +245,10 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
       </ul>
       <div className="grid gap-4 rounded-xl border border-ink-700 bg-ink-850 p-4 sm:grid-cols-2">
         <div className="flex items-start gap-3">
-          <Toggle checked={useAiNotes} onChange={setUseAiNotes} label="Use AI-suggested notes" />
+          <Toggle checked={useAiNotes} onChange={setUseAiNotes} label="Use AI-suggested details" />
           <div className="text-sm">
-            <div className="font-medium text-white">Use AI-suggested notes</div>
-            <div className="text-xs text-muted">When a post has no notes, the AI suggests them from what it knows. Check them later in Catalog.</div>
+            <div className="font-medium text-white">Use AI-suggested details</div>
+            <div className="text-xs text-muted">When a post leaves details out, the AI suggests them from what it knows. Check them later in Catalog.</div>
           </div>
         </div>
         <Field label="Stock per size" hint="You can correct stock per product later">

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { EmptyState, PageSkeleton } from '@/components/ui/Feedback';
 import { Field, Input, Textarea } from '@/components/ui/Field';
+import { AiAssist } from '@/components/ui/AiAssist';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { useDashboard } from '@/components/dashboard/DashboardContext';
@@ -107,6 +108,13 @@ function FaqModal({ faq, onClose, onSave }: { faq: Faq | 'new'; onClose: () => v
         <Field label={<>Answer <span className="text-crimson-bright">*</span></>}>
           <Textarea rows={4} value={draft.answer} onChange={event => setDraft({ ...draft, answer: event.target.value })} required maxLength={2000} />
         </Field>
+        <div className="-mt-2 flex flex-wrap gap-2">
+          <AiAssist task="improve_text" label="Improve answer" acceptLabel="Use this answer"
+            getInputs={() => (!draft.answer.trim() ? 'Write the answer first, then the AI can improve it.' : {
+              field: 'FAQ answer', text: draft.answer, instruction: `Answer this customer question clearly and politely: ${draft.question.slice(0, 200)}`,
+            })}
+            onAccept={result => setDraft({ ...draft, answer: result.text ?? draft.answer })} />
+        </div>
         <Field label="Category (optional)">
           <Input value={draft.category} onChange={event => setDraft({ ...draft, category: event.target.value })} maxLength={80} />
         </Field>

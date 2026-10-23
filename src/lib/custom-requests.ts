@@ -1,4 +1,5 @@
 import { HttpError } from './api-server';
+import { botMessage } from './bot-messages';
 import { query } from './db';
 import { messageOrderChat } from './telegram';
 import { formatPrice } from './utils';
@@ -18,10 +19,18 @@ export async function listCustomRequests(businessId: string) {
   );
 }
 
-function quoteText(lang: string, name: string, price: string, note: string) {
-  const detail = note ? ` — ${note}${/[.!?።]$/.test(note) ? '' : lang === 'am' ? '።' : '.'}` : lang === 'am' ? '።' : '.';
-  if (lang === 'am') return `ሰላም${name ? ` ${name}` : ''}! የእርስዎ ልዩ ቅልቅል ሽቶ ዋጋ: ${price}${detail} ለማረጋገጥ ወይም ለመጠየቅ እዚህ ይመልሱልኝ።`;
-  return `Hi${name ? ` ${name}` : ''}! Your custom blend: ${price}${detail} Reply here to confirm or ask anything.`;
+// Key `custom_quote` (db/configurable.sql bot_messages): until the platform default rows exist, these inline texts are used.
+const QUOTE_FALLBACK: Record<string, string> = {
+  en: 'Hi {name}! Your custom blend: {price}{detail} Reply here to confirm or ask anything.',
+  am: 'ሰላም {name}! የእርስዎ ልዩ ቅልቅል ሽቶ ዋጋ: {price}{detail} ለማረጋገጥ ወይም ለመጠየቅ እዚህ ይመልሱልኝ።',
+};
+
+async function quoteText(businessId: string, lang: string, name: string, price: string, note: string) {
+  const stop = lang === 'am' ? '።' : '.';
+  const detail = note ? ` — ${note}${/[.!?።]$/.test(note) ? '' : stop}` : stop;
+  const text = await botMessage(businessId, 'custom_quote', lang, { name, price, detail }, QUOTE_FALLBACK[lang] ?? QUOTE_FALLBACK.en);
+  // No name on the request: "Hi !" reads "Hi!".
+  return name ? text : text.replace(/ +!/, '!');
 }
 
 /**
@@ -53,14 +62,14 @@ export async function updateCustomRequest(businessId: string, id: string, body: 
      from businesses b
      where r.id = $1 and r.business_id = $2 and b.id = r.business_id
      returning r.id, r.chat_id::text as chat_id, r.customer_name, b.currency,
-       coalesce((select c.language from telegram_chats c where c.business_id = r.business_id and c.chat_id = r.chat_id), b.chat_language) as lang`,
+       coalesce((select c.language from telegram_chats c where c.business_id = r.business_id and c.chat_id = r.chat_id), b.chat_language, b.languages[1]) as lang`,
     [id, businessId, status, price, note],
   );
   if (!request) throw new HttpError(404, 'Request not found.');
   const [saved] = await query(`select ${CUSTOM_REQUEST_COLUMNS} from custom_requests where id = $1`, [id]);
   if (!quoting || !request.chat_id) return { request: saved, notified: false, warning: '' };
 
-  const text = quoteText(request.lang, request.customer_name.trim(), formatPrice(price ?? 0, request.currency), note ?? '');
+  const text = await quoteText(businessId, request.lang, request.customer_name.trim(), formatPrice(price ?? 0, request.currency), note ?? '');
   try {
     const sent = await messageOrderChat(businessId, request.chat_id, text);
     return { request: saved, notified: sent, warning: sent ? '' : 'Your Telegram bot is not connected, so the buyer was not told.' };

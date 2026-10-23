@@ -17,6 +17,27 @@ export type ApplyRequest = {
 };
 
 const MAX_PRODUCTS = 200;
+
+type LegacyDraft = DraftProduct & Record<string, unknown>;
+
+/** The draft's field values; drafts made before fields existed carry fixed keys instead. */
+function draftFields(draft: DraftProduct): Record<string, string> {
+  if (draft.fields) return draft.fields;
+  const old = draft as LegacyDraft;
+  const join = (value: unknown) => (Array.isArray(value) ? value.join(', ') : String(value ?? ''));
+  return Object.fromEntries(['brand', 'type', 'inspired_by', 'family', 'top_notes', 'heart_notes', 'base_notes', 'concentration', 'gender', 'occasions']
+    .map(key => [key, join(old[key])]));
+}
+
+/** Which field keys came from general knowledge (old drafts: the notes and family). */
+function aiFieldKeys(draft: DraftProduct): string[] {
+  return draft.ai_fields ?? ['family', 'top_notes', 'heart_notes', 'base_notes'];
+}
+
+/** The item's category: the first value of its first filled "family" (else "type") field. */
+function categoryOf(values: Record<string, string>) {
+  return (values.family ?? '').split(',')[0].trim() || values.type || '';
+}
 const text = (value: unknown, max: number) => Array.from(String(value ?? '').trim()).slice(0, max).join('');
 
 async function downloadPhoto(src: string) {
@@ -50,9 +71,9 @@ export async function applyChannelImport(businessId: string, importId: string, r
     .slice(0, MAX_PRODUCTS);
   if (!chosen.length) throw new HttpError(400, 'Choose at least one product to add.');
 
-  // Field labels the catalog editor and the AI use (attribute_definitions).
+  // The business's fields: details are stored under each field's label (what the catalog editor and the AI read).
   const labels = Object.fromEntries((await query<{ key: string; label: string }>(
-    'select key, label from attribute_definitions where industry_id = $1 and business_id is null', [run.industry_id],
+    'select key, label from business_attributes($1, true)', [businessId],
   )).map(row => [row.key, row.label]));
 
   const items: { title: string; sizes: { label: string; price: number }[]; details: { key: string; value: string }[];
@@ -63,18 +84,14 @@ export async function applyChannelImport(businessId: string, importId: string, r
     const title = text(edit.title ?? draft.title, 120);
     const sizes = cleanSizes(edit.sizes ?? draft.sizes);
     if (!title || !sizes.length) throw new HttpError(400, `Give "${title || 'a product'}" a name and at least one size with a price.`);
-    const notes: Record<string, string> = draft.ai_notes && !request.use_ai_notes ? {} : {
-      family: draft.family.join(', '), top_notes: draft.top_notes, heart_notes: draft.heart_notes, base_notes: draft.base_notes,
-    };
-    const values: Record<string, string> = {
-      brand: draft.brand, type: draft.type, inspired_by: draft.inspired_by, ...notes,
-      concentration: draft.concentration, gender: draft.gender, occasions: draft.occasions.join(', '),
-    };
+    const values = draftFields(draft);
+    // Values the AI filled from general knowledge are left out unless the owner chose to use them.
+    const unchecked = new Set(draft.ai_notes && !request.use_ai_notes ? aiFieldKeys(draft) : []);
     const details = Object.entries(values)
-      .filter(([key, value]) => labels[key] && text(value, 200))
+      .filter(([key, value]) => labels[key] && !unchecked.has(key) && text(value, 200))
       .map(([key, value]) => ({ key: labels[key], value: text(value, 200) }));
     const images = (await Promise.all(draft.photos.slice(0, 4).map(downloadPhoto))).filter((url): url is string => Boolean(url));
-    items.push({ title, sizes, details, images, description: text(draft.description, 2000), category: draft.family[0] ?? draft.type ?? '' });
+    items.push({ title, sizes, details, images, description: text(draft.description, 2000), category: categoryOf(values) });
   }
 
   const created = await transaction(async client => {

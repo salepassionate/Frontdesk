@@ -204,27 +204,7 @@ begin
 	return case when p_approve then 'approved' else 'rejected' end;
 end $$;
 
--- Confirmed and approved orders show on the buyer's Pipeline card.
-create or replace function journey_from_sales_order() returns trigger language plpgsql as $$
-declare
-	cid uuid;
-begin
-	if new.status = old.status or new.status not in ('awaiting_payment', 'pending_review', 'approved') then return new; end if;
-	cid := journey_touch(new.business_id, new.customer_name, new.customer_phone, '',
-		case when new.status = 'approved' then 'handed_over' else 'paying' end,
-		case when new.status = 'approved' then 'order_approved' else 'order' end,
-		case when new.status = 'approved' then 'Order ' || new.order_number || ' approved'
-		     else 'Placed order ' || new.order_number || ' on Telegram' end,
-		to_char(new.total, 'FM999,999,999,990.00') || ' ' || new.currency, 'sales_orders', new.id, now());
-	if cid is not null and new.customer_id is null then
-		update sales_orders set customer_id = cid where id = new.id;
-		if new.telegram_chat_id is not null then
-			update customers set telegram_chat_id = coalesce(telegram_chat_id, new.telegram_chat_id) where id = cid;
-		end if;
-	end if;
-	return new;
-end $$;
-drop trigger if exists journey_sales_order on sales_orders;
-create trigger journey_sales_order after update of status on sales_orders for each row execute function journey_from_sales_order();
+-- journey_from_sales_order (confirmed / approved / delivered orders on the buyer's Pipeline card) lives in
+-- db/configurable.sql; the trigger is created there.
 
 commit;

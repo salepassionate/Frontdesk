@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
 import { INDUSTRIES } from '@/constants';
+import { DEFAULT_CURRENCY, DEFAULT_CURRENCY_NAMES, DEFAULT_LANGUAGES, DEFAULT_TIMEZONE } from './defaults';
 import { slugify } from './utils';
 
 // Server-only: creating a tenant business with its defaults.
@@ -29,10 +30,11 @@ function validTimezone(zone: string) {
 export async function createBusiness(client: PoolClient, ownerId: string, name: string, industryId = 'other', email = '', timezone = '') {
   const industry = INDUSTRIES.some(entry => entry.id === industryId) ? industryId : 'other';
   const slug = await uniqueSlug(client, name);
-  const zone = validTimezone(timezone) ? timezone : 'America/New_York';
+  const zone = validTimezone(timezone) ? timezone : DEFAULT_TIMEZONE;
   const { rows } = await client.query<{ id: string }>(
-    `insert into businesses (owner_id, name, slug, industry_id, email, timezone) values ($1, $2, $3, $4, $5, $6) returning id`,
-    [ownerId, name.trim(), slug, industry, email, zone],
+    `insert into businesses (owner_id, name, slug, industry_id, email, timezone, currency, languages, chat_language, owner_language, currency_names)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10) returning id`,
+    [ownerId, name.trim(), slug, industry, email, zone, DEFAULT_CURRENCY, DEFAULT_LANGUAGES, DEFAULT_LANGUAGES[0], JSON.stringify(DEFAULT_CURRENCY_NAMES[DEFAULT_CURRENCY] ?? {})],
   );
   const businessId = rows[0].id;
   await client.query(

@@ -6,6 +6,7 @@ import { AGENT_ROLES, INTERRUPTION_LEVELS, LANGUAGES, PERSONALITIES, PLANS, SALE
 
 export const AGENT_COLUMNS = `id, name, voice, personality, interruption_sensitivity, language, greeting, system_prompt,
   agent_role, sales_style, sales_goal, is_active, template_key, created_at,
+  llm_model, llm_fallbacks, temperature::float as temperature,
   coalesce((select array_agg(service_id) from agent_services where agent_id = agents.id), '{}') as service_ids`;
 
 export type AgentInput = {
@@ -55,4 +56,34 @@ export async function setAgentServices(client: PoolClient, businessId: string, a
      select $1, s.id from services s where s.business_id = $2 and s.id = any($3::uuid[])`,
     [agentId, businessId, serviceIds.filter(id => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id))],
   );
+}
+
+const MODEL_NAME = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,79}$/;
+
+/** AI model name; '' = the platform default. */
+export function parseModel(value: unknown, label = 'model') {
+  const model = String(value ?? '').trim();
+  if (model && !MODEL_NAME.test(model)) throw new HttpError(400, `That ${label} name does not look right, e.g. gemini-3.5-flash.`);
+  return model;
+}
+
+/** The model, fallback and creativity settings of an agent edit; fields left out stay as they are (undefined). */
+export function parseLlm(body: Record<string, unknown>) {
+  const result: { llm_model?: string; llm_fallbacks?: string[]; temperature?: number | null } = {};
+  if (body.llm_model !== undefined) result.llm_model = parseModel(body.llm_model);
+  if (body.llm_fallbacks !== undefined) {
+    if (!Array.isArray(body.llm_fallbacks)) throw new HttpError(400, 'Fallback models must be a list.');
+    const fallbacks = [...new Set(body.llm_fallbacks.map(entry => parseModel(entry, 'fallback model')).filter(Boolean))];
+    if (fallbacks.length > 5) throw new HttpError(400, 'Choose at most 5 fallback models.');
+    result.llm_fallbacks = fallbacks;
+  }
+  if (body.temperature !== undefined) {
+    if (body.temperature === null || body.temperature === '') result.temperature = null;
+    else {
+      const value = Number(body.temperature);
+      if (!Number.isFinite(value) || value < 0 || value > 1) throw new HttpError(400, 'Creativity must be between 0 and 1.');
+      result.temperature = Math.round(value * 100) / 100;
+    }
+  }
+  return result;
 }

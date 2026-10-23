@@ -1,6 +1,7 @@
 import { HttpError } from './api-server';
 import { query, sourcedTransaction, transaction } from './db';
-import { FOLLOW_UP_DAYS, isStage, stageLabel } from './journey';
+import { FOLLOW_UP_DAYS } from './journey';
+import { effectiveStages } from './stages';
 import { cleanSource } from './traffic';
 
 // Server-only. The Pipeline page: buyers (customers) of one business with
@@ -18,8 +19,14 @@ const COLUMNS = `id, name, phone, email::text as email, source, stage, interest,
   to_char(next_follow_up, 'YYYY-MM-DD') as next_follow_up, last_activity_at, created_at, telegram_chat_id is not null as telegram_linked,
   (select case when t.blocked_at is not null then 'blocked' else t.marketing_consent end from telegram_chats t
    where t.business_id = customers.business_id and t.chat_id = customers.telegram_chat_id) as consent,
-  (stage in ('new', 'engaged', 'visited') and coalesce(next_follow_up <= current_date,
+  (stage in (select s.key from business_stages(customers.business_id) s where s.kind = 'open' and s.sort_order <
+      coalesce((select min(x.sort_order) from business_stages(customers.business_id) x
+                where x.on_events && array['deposit_paid', 'order_placed', 'order_confirmed']), 1000000))
+   and coalesce(next_follow_up <= current_date,
     last_activity_at < now() - make_interval(days => ${FOLLOW_UP_DAYS}))) as needs_follow_up`;
+
+/** The business's effective stages, for the Pipeline columns and the stage select. */
+export const listStages = effectiveStages;
 
 export function listCustomers(businessId: string) {
   return query<PipelineCustomer>(`select ${COLUMNS} from customers where business_id = $1 order by last_activity_at desc limit 1000`, [businessId]);
@@ -90,6 +97,10 @@ export async function addCustomer(businessId: string, body: Record<string, unkno
 /** Owner edits: details, stage (logged on the timeline) and the next follow-up date. */
 export async function updateCustomer(businessId: string, id: string, body: Record<string, unknown>) {
   return transaction(async client => {
+    const stages = (await client.query<{ key: string; label: string }>(
+      'select key, label from business_stages($1) order by sort_order', [businessId],
+    )).rows;
+    const labelOf = (key: string) => stages.find(stage => stage.key === key)?.label ?? key;
     const current = (await client.query<{ stage: string }>(
       'select stage from customers where id = $1 and business_id = $2 for update', [id, businessId],
     )).rows[0];
@@ -119,12 +130,13 @@ export async function updateCustomer(businessId: string, id: string, body: Recor
       set('next_follow_up', date || null, param => `${param}::date`);
     }
     if (body.stage !== undefined) {
-      if (!isStage(body.stage)) throw new HttpError(400, 'Unknown stage.');
-      if (body.stage !== current.stage) {
-        set('stage', body.stage);
+      const stage = String(body.stage);
+      if (stage !== current.stage && !stages.some(item => item.key === stage)) throw new HttpError(400, 'Unknown stage.');
+      if (stage !== current.stage) {
+        set('stage', stage);
         await client.query(
           `insert into customer_events (business_id, customer_id, kind, title) values ($1, $2, 'stage', $3)`,
-          [businessId, id, `Moved from ${stageLabel(current.stage)} to ${stageLabel(body.stage)}`],
+          [businessId, id, `Moved from ${labelOf(current.stage)} to ${labelOf(stage)}`],
         );
       }
     }

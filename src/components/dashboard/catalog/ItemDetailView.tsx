@@ -19,7 +19,7 @@ import { ItemForm, PhotoPicker } from './ItemForm';
 import { LinksCard } from './LinksCard';
 import { PromotionsCard } from './PromotionsCard';
 import { VariantsCard } from './VariantsCard';
-import { attributeValue, isAttributeRow, profileTitle, splitMulti, useAttributes } from './attributes';
+import { attributeValue, isAttributeRow, profileTitle, splitMulti, useAttributeSets } from './attributes';
 import { HIGHLIGHTS, ITEM_STATUSES, PRICE_TYPE_LABELS, capitalize, typeLabel, type CatalogItem, type ItemDraft, type ItemStatus } from './types';
 
 /** Item Detail (APP_SPEC C5): gallery, description, features, details, status, AI agent, Edit modal. */
@@ -37,7 +37,7 @@ export function ItemDetailView({ id }: { id: string }) {
   const [photos, setPhotos] = useState<{ images: string[]; captions: Record<string, string> }>({ images: [], captions: {} });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
-  const attributes = useAttributes();
+  const { all: allAttributes, shown: attributes } = useAttributeSets();
 
   const load = useCallback(async () => {
     try {
@@ -76,7 +76,7 @@ export function ItemDetailView({ id }: { id: string }) {
   // Items without a dedicated agent are answered by the business's first active agent.
   const agent = agents.find(entry => entry.id === item.agent_id) ?? agents.find(entry => entry.is_active);
   const profile = attributes.map(attribute => ({ attribute, value: attributeValue(item.details, attribute).trim() })).filter(entry => entry.value);
-  const otherDetails = item.details.filter(row => row.value && !isAttributeRow(attributes, row));
+  const otherDetails = item.details.filter(row => row.value && !isAttributeRow(allAttributes, row));
   const thumbs = [...item.images.slice(1, 5), ...Array(Math.max(0, 4 - item.images.slice(1, 5).length)).fill(null)] as (string | null)[];
 
   return (

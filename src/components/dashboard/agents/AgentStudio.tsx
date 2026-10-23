@@ -12,7 +12,9 @@ import { useDashboard } from '@/components/dashboard/DashboardContext';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
+import { AdvancedCard } from './AdvancedCard';
 import { AgentSettingsFields } from './AgentSettingsFields';
+import { ModelKeyCard } from './ModelKeyCard';
 import { StudioBooking } from './StudioBooking';
 import { StudioVoiceCall } from './StudioVoiceCall';
 import type { Agent, AgentSettings } from './types';
@@ -72,11 +74,15 @@ export function AgentStudio({ agentId }: { agentId: string }) {
       </div>
 
       {tab === 'configure' ? (
-        <Card className="pb-5">
-          <CardHeader icon={Settings2} title="Agent Configuration" subtitle="Update how this agent behaves on client calls" />
-          <div className="px-5 pt-5"><AgentSettingsFields value={draft} onChange={setDraft} /></div>
-          <div className="px-5 pt-5"><Button onClick={() => void save()} loading={saving}>{!saving && <Check className="h-4 w-4" />} Save Changes</Button></div>
-        </Card>
+        <div className="space-y-5">
+          <Card className="pb-5">
+            <CardHeader icon={Settings2} title="Agent Configuration" subtitle="Update how this agent behaves on client calls" />
+            <div className="px-5 pt-5"><AgentSettingsFields value={draft} onChange={setDraft} /></div>
+            <div className="px-5 pt-5"><Button onClick={() => void save()} loading={saving}>{!saving && <Check className="h-4 w-4" />} Save Changes</Button></div>
+          </Card>
+          <ModelKeyCard key={agent.id} agent={agent} onSaved={() => void load()} />
+          <AdvancedCard />
+        </div>
       ) : (
         <>
           <Tabs value={testTab} onChange={setTestTab} tabs={[

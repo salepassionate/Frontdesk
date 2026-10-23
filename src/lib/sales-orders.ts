@@ -1,4 +1,5 @@
 import { HttpError } from './api-server';
+import { botMessage } from './bot-messages';
 import { query, transaction } from './db';
 import { messageOrderChat } from './telegram';
 
@@ -74,19 +75,6 @@ function reviewError(error: unknown) {
   return error;
 }
 
-/** Same words as the Telegram worker (AIReceptionist receptionist/shop_texts.py). */
-function buyerReviewText(lang: string, approve: boolean, pickup: boolean, number: string) {
-  if (lang === 'am') {
-    if (!approve) return `ይቅርታ፣ ትዕዛዝ ${number} ሊጸድቅ አልቻለም። ጉዳዩን ለመፍታት ከቡድናችን አንድ ሰው ያገኝዎታል።`;
-    return `🎉 መልካም ዜና! ትዕዛዝ ${number} ጸድቋል። `
-      + (pickup ? 'ለመውሰድ ሲዘጋጅ ቡድናችን ያሳውቅዎታል።' : 'ስለ ማድረሻው ቡድናችን ያገኝዎታል።') + ' ስለገዙን እናመሰግናለን!';
-  }
-  if (!approve) return `Sorry, your order ${number} could not be approved. A team member will contact you to sort it out.`;
-  return `🎉 Good news! Your order ${number} has been approved. `
-    + (pickup ? 'The team will tell you when it is ready for pickup.' : 'The team will contact you about delivery.')
-    + ' Thank you for shopping with us!';
-}
-
 /**
  * Approves or rejects a confirmed order, then tells the buyer on Telegram.
  * A failed Telegram message never undoes the review: `notified` reports it.
@@ -102,14 +90,19 @@ export async function reviewSalesOrder(businessId: string, orderId: string, appr
   // The buyer's chat language (detected by the Telegram worker), else the shop's default.
   const [order] = await query<{ order_number: string; chat_id: string | null; delivery_method: string; lang: string }>(
     `select o.order_number, o.telegram_chat_id::text as chat_id, o.delivery_method,
-            coalesce(c.language, b.chat_language) as lang
+            coalesce(c.language, b.chat_language, b.languages[1]) as lang
      from sales_orders o join businesses b on b.id = o.business_id
      left join telegram_chats c on c.business_id = o.business_id and c.chat_id = o.telegram_chat_id
      where o.id = $1 and o.business_id = $2`,
     [orderId, businessId],
   );
   if (!order?.chat_id) return { status, notified: false, warning: '' };
-  const text = buyerReviewText(order.lang, approve, order.delivery_method === 'pickup', order.order_number);
+  // The shop's own wording (Settings › Bot messages), else the platform's.
+  const text = await botMessage(
+    businessId, !approve ? 'rejected' : order.delivery_method === 'pickup' ? 'approved_pickup' : 'approved_delivery', order.lang,
+    { number: order.order_number },
+    approve ? `Your order ${order.order_number} has been approved. Thank you for shopping with us!` : `Sorry, your order ${order.order_number} could not be approved.`,
+  );
   try {
     const sent = await messageOrderChat(businessId, order.chat_id, text);
     return { status, notified: sent, warning: sent ? '' : 'Your Telegram bot is not connected, so the buyer was not told.' };
@@ -142,18 +135,6 @@ export async function cancelSalesOrder(businessId: string, orderId: string) {
 export const ADVANCE_STATUSES = ['out_for_delivery', 'ready_for_pickup', 'fulfilled'] as const;
 export type AdvanceStatus = (typeof ADVANCE_STATUSES)[number];
 
-/** Same words as the Telegram worker (AIReceptionist receptionist/shop_texts.py). */
-function buyerProgressText(lang: string, status: AdvanceStatus, number: string) {
-  if (lang === 'am') {
-    if (status === 'out_for_delivery') return `🚚 ትዕዛዝ ${number} በመንገድ ላይ ነው!`;
-    if (status === 'ready_for_pickup') return `📦 ትዕዛዝ ${number} ተዘጋጅቷል፤ ከሱቃችን መውሰድ ይችላሉ።`;
-    return `✅ ትዕዛዝ ${number} ደርሷል። ስለገዙን እናመሰግናለን!`;
-  }
-  if (status === 'out_for_delivery') return `🚚 Your order ${number} is on its way!`;
-  if (status === 'ready_for_pickup') return `📦 Your order ${number} is ready for pickup at our shop.`;
-  return `✅ Order ${number} delivered. Thank you for shopping with us!`;
-}
-
 /**
  * Delivery progress (out for delivery / ready for pickup / delivered) through
  * sales_order_advance(), then the buyer is told on Telegram. A failed Telegram
@@ -176,7 +157,7 @@ export async function advanceSalesOrder(businessId: string, orderId: string, nex
   }
 
   const [order] = await query<{ order_number: string; chat_id: string | null; lang: string }>(
-    `select o.order_number, o.telegram_chat_id::text as chat_id, coalesce(c.language, b.chat_language) as lang
+    `select o.order_number, o.telegram_chat_id::text as chat_id, coalesce(c.language, b.chat_language, b.languages[1]) as lang
      from sales_orders o join businesses b on b.id = o.business_id
      left join telegram_chats c on c.business_id = o.business_id and c.chat_id = o.telegram_chat_id
      where o.id = $1 and o.business_id = $2`,
@@ -184,7 +165,8 @@ export async function advanceSalesOrder(businessId: string, orderId: string, nex
   );
   if (!order?.chat_id) return { status, notified: false, warning: '' };
   try {
-    const sent = await messageOrderChat(businessId, order.chat_id, buyerProgressText(order.lang, status, order.order_number));
+    const text = await botMessage(businessId, `status_${status}`, order.lang, { number: order.order_number }, `Order ${order.order_number}: ${status.replaceAll('_', ' ')}.`);
+    const sent = await messageOrderChat(businessId, order.chat_id, text);
     return { status, notified: sent, warning: sent ? '' : 'Your Telegram bot is not connected, so the buyer was not told.' };
   } catch (error) {
     console.error(error);

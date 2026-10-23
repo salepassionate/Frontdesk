@@ -1,5 +1,6 @@
 import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
 import { query } from '@/lib/db';
+import { parseLanguageSettings } from '@/lib/languages';
 
 // Settings › Telegram › Chat orders: what the AI charges for delivery and what
 // buyers are told after they confirm (db/sales.sql). Also whether the owner's
@@ -9,10 +10,10 @@ export async function GET() {
     const business = await requireBusiness(await requireUser());
     const [settings] = await query(
       `select delivery_fee::float as delivery_fee, free_delivery_over::float as free_delivery_over, payment_instructions,
-              chat_language, owner_language, takeover_hours,
+              chat_language, owner_language, languages, currency_names, takeover_hours,
               discount_mode, max_discount_pct::float as max_discount_pct, review_after_days,
               marketing_gap_days, refill_after_days,
-              telegram_owner_chat_id is not null as owner_linked, telegram_owner_code as owner_code
+              chat_mode, payment_flow, telegram_owner_chat_id is not null as owner_linked, telegram_owner_code as owner_code
        from businesses where id = $1`,
       [business.id],
     );
@@ -32,10 +33,10 @@ function amount(value: unknown, label: string, optional = false) {
 
 const DISCOUNT_MODES = ['never', 'ask_team', 'up_to'];
 
-/** 'am' | 'en'; missing keeps the current setting. */
+/** A language code (checked against the shop's languages later); missing keeps the current setting. */
 function language(value: unknown) {
   if (value === undefined || value === null || value === '') return null;
-  if (value !== 'am' && value !== 'en') throw new HttpError(400, 'Choose Amharic or English.');
+  if (typeof value !== 'string' || !/^[a-z]{2,8}$/.test(value)) throw new HttpError(400, 'Choose a language from the list.');
   return value;
 }
 
@@ -49,6 +50,7 @@ export async function PATCH(request: Request) {
     if (instructions.length > 1000) throw new HttpError(400, 'Payment instructions must be 1000 characters or fewer.');
     const chatLanguage = language(body.chat_language);
     const ownerLanguage = language(body.owner_language);
+    const languageSettings = await parseLanguageSettings(business.id, body, chatLanguage, ownerLanguage);
     // How long the AI stays quiet after a team member answers a chat (db/staff.sql).
     const takeoverHours = body.takeover_hours === undefined || body.takeover_hours === '' ? null : Number(body.takeover_hours);
     if (takeoverHours !== null && (!Number.isInteger(takeoverHours) || takeoverHours < 1 || takeoverHours > 72)) {
@@ -85,6 +87,7 @@ export async function PATCH(request: Request) {
        where id = $1`,
       [business.id, deliveryFee, freeOver, instructions, chatLanguage, ownerLanguage, takeoverHours, discountMode, maxDiscount, reviewDays, gapDays, refillDays],
     );
+    await languageSettings.save();
     return ok({ delivery_fee: deliveryFee, free_delivery_over: freeOver, payment_instructions: instructions });
   } catch (error) { return fail(error); }
 }

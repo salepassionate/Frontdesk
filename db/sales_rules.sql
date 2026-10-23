@@ -163,7 +163,8 @@ begin
 	from businesses b where b.id = s.business_id and s.id = p_order;
 	perform sales_order_totals(p_order);
 	-- Template placeholders (09XX XXX XXX) are not real instructions yet: nothing to pay upfront then.
-	next_status := case when exists (select 1 from businesses where id = p_business and payment_instructions <> '' and payment_instructions !~ 'XX')
+	next_status := case when exists (select 1 from businesses where id = p_business and payment_flow = 'screenshot'
+	                                  and payment_instructions <> '' and payment_instructions !~ 'XX')
 	                    then 'awaiting_payment' else 'pending_review' end;
 	update sales_orders set status = next_status, confirmed_at = now(), updated_at = now() where id = p_order;
 	insert into sales_order_events (order_id, kind, title, actor) values (p_order, 'confirmed', 'Buyer confirmed the order', 'buyer');

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { AlarmClock, CalendarCheck, Handshake, MessageSquare, Phone, Plus, Search, Send, Target, Users } from 'lucide-react';
+import { AlarmClock, Handshake, MessageSquare, Phone, Plus, Search, Send, Target, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PageSkeleton } from '@/components/ui/Feedback';
@@ -14,7 +14,7 @@ import { useDashboard } from '@/components/dashboard/DashboardContext';
 import { api } from '@/lib/api';
 import { formatInZone } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
-import { FOLLOW_UP_DAYS, MANUAL_SOURCES, STAGES, sourceLabel, stageLabel } from '@/lib/journey';
+import { FOLLOW_UP_DAYS, MANUAL_SOURCES, sourceLabel, stageKeyOf, stageLabel, stageTone, type Stage } from '@/lib/journey';
 import { cn } from '@/lib/utils';
 import type { CustomerMemory as Memory, PipelineCustomer } from '@/lib/pipeline';
 import { CustomerMemory } from './CustomerMemory';
@@ -27,8 +27,7 @@ import { CustomerMemory } from './CustomerMemory';
 
 type TimelineEvent = { id: string; kind: string; title: string; detail: string; at: string };
 type CardData = { customer: PipelineCustomer; events: TimelineEvent[]; memory: Memory | null; timezone: string };
-const OPEN_STAGES = STAGES.filter(stage => stage.id !== 'lost');
-const rank = (id: string) => OPEN_STAGES.findIndex(stage => stage.id === id);
+type PipelineData = { customers: PipelineCustomer[]; stages: Stage[] };
 
 function ago(value: string) {
   const days = Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000);
@@ -38,7 +37,7 @@ function ago(value: string) {
 
 export function PipelineView() {
   const toast = useToast();
-  const [customers, setCustomers] = useState<PipelineCustomer[] | null>(null);
+  const [data, setData] = useState<PipelineData | null>(null);
   const [search, setSearch] = useState('');
   const [source, setSource] = useState('');
   const [followUpOnly, setFollowUpOnly] = useState(false);
@@ -46,20 +45,23 @@ export function PipelineView() {
   const [adding, setAdding] = useState(false);
 
   const load = useCallback(async () => {
-    try { setCustomers((await api<{ customers: PipelineCustomer[] }>('/api/pipeline')).customers); }
+    try { setData(await api<PipelineData>('/api/pipeline')); }
     catch (issue) { toast.error(errorMessage(issue)); }
   }, [toast]);
   useEffect(() => { void load(); }, [load]);
 
+  const customers = data?.customers;
   const sources = useMemo(() => [...new Set((customers ?? []).map(customer => customer.source))].sort(), [customers]);
-  if (!customers) return <PageSkeleton />;
+  if (!data || !customers) return <PageSkeleton />;
+  const { stages } = data;
 
   const q = search.trim().toLowerCase();
   const visible = customers.filter(customer => (!q || `${customer.name} ${customer.phone} ${customer.email} ${customer.interest}`.toLowerCase().includes(q))
     && (!source || customer.source === source) && (!followUpOnly || customer.needs_follow_up));
-  const open = customers.filter(customer => customer.stage !== 'lost');
-  const reached = (stage: string) => open.filter(customer => rank(customer.stage) >= rank(stage)).length;
-  const percent = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : '—');
+  const kindOf = (customer: PipelineCustomer) => stages.find(stage => stage.key === stageKeyOf(stages, customer.stage))?.kind ?? 'open';
+  const inProgress = customers.filter(customer => kindOf(customer) === 'open').length;
+  const won = customers.filter(customer => kindOf(customer) === 'won').length;
+  const hasWon = stages.some(stage => stage.kind === 'won');
   const followUps = customers.filter(customer => customer.needs_follow_up).length;
 
   return (
@@ -67,8 +69,8 @@ export function PipelineView() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard icon={Users} tint="red" value={customers.length} label="Buyers" />
         <KpiCard icon={AlarmClock} tint="orange" value={followUps} label="Need a follow-up" />
-        <KpiCard icon={CalendarCheck} tint="indigo" value={percent(reached('visit_booked'), reached('engaged'))} label="Engaged → visit booked" />
-        <KpiCard icon={Handshake} tint="green" value={percent(reached('reserved'), reached('visited'))} label="Visited → reserved" />
+        <KpiCard icon={Target} tint="indigo" value={inProgress} label="In progress" />
+        <KpiCard icon={Handshake} tint="green" value={hasWon && customers.length ? `${Math.round((won / customers.length) * 100)}%` : '—'} label={`Won (${won})`} />
       </div>
 
       <Card className="flex flex-wrap items-center gap-2 p-3">
@@ -88,12 +90,12 @@ export function PipelineView() {
       </Card>
 
       <div className="flex gap-3 overflow-x-auto pb-2">
-        {STAGES.map(stage => {
-          const cards = visible.filter(customer => customer.stage === stage.id);
+        {stages.map(stage => {
+          const cards = visible.filter(customer => stageKeyOf(stages, customer.stage) === stage.key);
           return (
-            <div key={stage.id} className="w-64 shrink-0">
-              <div className="mb-2 flex items-baseline justify-between px-1" title={stage.hint}>
-                <span className={cn('text-xs font-semibold uppercase tracking-wide', stage.id === 'lost' ? 'text-gray-500' : 'text-gray-300')}>{stage.label}</span>
+            <div key={stage.key} className="w-64 shrink-0">
+              <div className="mb-2 flex items-baseline justify-between px-1" title={stage.label_am || undefined}>
+                <span className={cn('text-xs font-semibold uppercase tracking-wide', stageTone(stages, stage.key))}>{stage.label}</span>
                 <span className="text-xs text-muted">{cards.length}</span>
               </div>
               <div className="space-y-2">
@@ -122,18 +124,18 @@ export function PipelineView() {
         })}
       </div>
       <p className="text-xs text-muted">
-        Buyers move forward by themselves as they ask questions, leave their number, book and attend visits and pay deposits.
-        &quot;Needs follow-up&quot; = still New, Engaged or Visited with no activity for {FOLLOW_UP_DAYS} days, or their follow-up date has come.
+        Buyers move forward by themselves as they ask questions, leave their number, book, visit and pay. You can rename the steps in Settings › Customer stages.
+        &quot;Needs follow-up&quot; = still before the ordering steps with no activity for {FOLLOW_UP_DAYS} days, or their follow-up date has come.
         Tip: add <code className="text-gray-300">?src=tiktok</code> (or telegram, facebook…) to the links you post, so buyers show where they came from.
       </p>
 
-      {openId && <CustomerModal id={openId} onClose={() => setOpenId(null)} onChanged={load} />}
+      {openId && <CustomerModal id={openId} stages={stages} onClose={() => setOpenId(null)} onChanged={load} />}
       {adding && <AddCustomerModal onClose={() => setAdding(false)} onAdded={async id => { setAdding(false); await load(); setOpenId(id); }} />}
     </div>
   );
 }
 
-function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => Promise<void> }) {
+function CustomerModal({ id, stages, onClose, onChanged }: { id: string; stages: Stage[]; onClose: () => void; onChanged: () => Promise<void> }) {
   const toast = useToast();
   const { business } = useDashboard();
   const [data, setData] = useState<CardData | null>(null);
@@ -201,14 +203,14 @@ function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => 
 
   return (
     <Modal open onClose={onClose} size="xl" title={data?.customer.name || 'Buyer'}
-      subtitle={data ? `${stageLabel(data.customer.stage)} · from ${sourceLabel(data.customer.source)}` : 'Loading…'}>
+      subtitle={data ? `${stageLabel(stages, data.customer.stage)} · from ${sourceLabel(data.customer.source)}` : 'Loading…'}>
       {!data || !draft ? <PageSkeleton /> : (
         <div className="grid gap-6 md:grid-cols-[1fr_1.1fr]">
           <form onSubmit={save} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <Field label="Stage">
-                <Select value={draft.stage} onChange={event => set('stage', event.target.value)}>
-                  {STAGES.map(stage => <option key={stage.id} value={stage.id}>{stage.label}</option>)}
+                <Select value={stageKeyOf(stages, draft.stage)} onChange={event => set('stage', event.target.value)}>
+                  {stages.map(stage => <option key={stage.key} value={stage.key}>{stage.label}</option>)}
                 </Select>
               </Field>
               <Field label="Next follow-up">

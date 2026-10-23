@@ -2,6 +2,7 @@ export type Agent = {
   id: string; name: string; voice: string; personality: string; interruption_sensitivity: string; language: string;
   greeting: string; system_prompt: string; agent_role: string; sales_style: string; sales_goal: string;
   is_active: boolean; template_key: string; service_ids: string[];
+  llm_model: string; llm_fallbacks: string[]; temperature: number | null;
 };
 
 export type AgentSettings = Pick<Agent, 'name' | 'voice' | 'personality' | 'interruption_sensitivity' | 'language' | 'greeting' | 'system_prompt'

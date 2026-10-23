@@ -271,6 +271,31 @@ gets a module's rules and tools while it is on.
 | **Wholesale** | `catalog_variant_tiers` ("10+ at 1,000 each"), applied by `sales_variant_price` before promotions. |
 | **Custom blends** | The AI collects what the buyer wants, then `request_custom_blend` saves it to `custom_requests` and alerts the team. The team quotes in Orders, and the quote is sent to the buyer on Telegram. The AI never prices a blend. |
 
+## What the owner can configure (`db/configurable.sql`)
+
+Nothing about a shop's products, stages, wording or AI is fixed in code any more, except the safety rules below.
+
+| What | Where (dashboard) | Stored in |
+|---|---|---|
+| Product fields (add, rename, turn off, how the AI uses each: filter / match / describe / hidden, headline) | Settings → Product fields | `attribute_definitions` (merged per shop by `business_attributes()`) |
+| Customer stages and which events move a customer (lead, order placed, delivered, …) | Settings → Customer stages | `journey_stages` (shop → industry → default) |
+| Chat mode (shop / listings) and payment flow (screenshot / on delivery) | Settings → Orders → Shop behaviour | `businesses.chat_mode`, `payment_flow` |
+| Every message the bot sends, per language, AI translate | Settings → Bot messages | `bot_messages` (defaults synced from `shop_texts.py` when the worker starts) |
+| Languages offered, currency name per language | Settings → Bot messages | `businesses.languages`, `currency_names` |
+| The shop's own AI: model, fallbacks, temperature, own Google AI key (encrypted), tuning (history, results, album, memory delay, assistant limit) | Agent Studio → Configure | `agents.llm_*`, `businesses.ai_api_key`, `bot_settings` |
+| Platform defaults for all of the above | Admin → System | `system_settings` |
+| Which tools the AI may use | Agent Studio skills | `skills.enables_tools` |
+
+AI assistant: the ✨ buttons next to fields (write a description or fill fields from a product photo, improve or translate a text) call `POST /api/ai/assist`. Suggestions are never saved automatically, never contain prices, phone numbers, payment details, stock or authenticity claims, and count against `assist_per_day`.
+
+**Deliberately not configurable:** prices, stock, order status changes and discount limits (computed by database functions, never by the AI), the order status list, the "never invent facts" rules, and the owner-approval step for payments.
+
+**Still fixed / known gaps:** Telegram is the only chat channel, Chapa is the only payment provider, phone number is the customer key, Amharic script checks are Amharic-specific, plan limits are in code, and the real-estate chat path is separate from the shop path.
+
+### Deploying (environment)
+
+`DATABASE_URL`, `SECRETS_KEY` (must be identical in Frontdesk and the worker; losing it makes stored bot tokens and shop AI keys unreadable), `INTERNAL_API_SECRET` (= `FRONTDESK_INTERNAL_SECRET` in the worker), `GOOGLE_API_KEY` (platform default AI key), `CHAPA_SECRET_KEY`, `APP_URL`, `SMTP_URL`, `ADMIN_EMAILS`. `.env.local` is not in git. Demo shop: `DEMO_OWNER_PASSWORD` (else random) when running `scripts/seed_fragrance_demo.py`. Back up the Postgres volume; models get retired, so check Admin → System → models now and then.
+
 ## Product data
 
 Catalog item `details` (key/value) hold the scent facts the AI uses:

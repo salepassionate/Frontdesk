@@ -11,24 +11,34 @@ export type AttributeKind = 'text' | 'choice' | 'multi' | 'notes' | 'number';
 
 export type AttributeDefinition = {
   id: string; key: string; label: string; label_am: string; kind: AttributeKind;
-  options: string[]; help: string; ai_use: string; sort_order: number;
+  options: string[]; help: string; ai_use: AiUse; sort_order: number;
+  headline: boolean; ai_template: string; open_values: string[]; enabled: boolean;
+  /** standard = the industry's field; own = added by the business; override = a standard field the business changed. */
+  source: 'standard' | 'own' | 'override';
 };
+export type AiUse = 'filter' | 'match' | 'describe' | 'hidden';
 
 type Detail = { key: string; value: string };
 
 let cache: Promise<AttributeDefinition[]> | null = null;
 
-/** The business's profile fields; [] for industries without any (or while loading). */
-export function useAttributes() {
-  const [attributes, setAttributes] = useState<AttributeDefinition[]>([]);
+/** Forget the loaded fields (after Settings › Product fields changed them). */
+export const resetAttributes = () => { cache = null; };
+
+/**
+ * The business's product fields in sort order: `shown` are the ones switched on (the form and detail page render
+ * these); `all` also holds switched-off ones, whose stored values must stay out of "Additional details" and survive saving.
+ */
+export function useAttributeSets() {
+  const [all, setAll] = useState<AttributeDefinition[]>([]);
   useEffect(() => {
     let live = true;
-    cache ??= api<{ attributes: AttributeDefinition[] }>('/api/catalog/attributes').then(data => data.attributes)
+    cache ??= api<{ attributes: AttributeDefinition[] }>('/api/catalog/attributes?all=1').then(data => data.attributes)
       .catch(() => { cache = null; return []; });
-    void cache.then(list => { if (live) setAttributes(list); });
+    void cache.then(list => { if (live) setAll(list); });
     return () => { live = false; };
   }, []);
-  return attributes;
+  return { all, shown: all.filter(attribute => attribute.enabled) };
 }
 
 /** Title for the profile section, e.g. "Fragrance profile". */

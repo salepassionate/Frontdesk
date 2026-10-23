@@ -1,5 +1,6 @@
 'use client';
 
+import { AiAssist } from '@/components/ui/AiAssist';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { AGENT_ROLES, INTERRUPTION_LABELS, INTERRUPTION_LEVELS, LANGUAGES, PERSONALITIES, SALES_GOALS, SALES_STYLES, VOICES, VOICE_LABELS } from '@/constants';
 import type { AgentSettings } from './types';
@@ -56,6 +57,11 @@ export function AgentSettingsFields({ value, onChange }: { value: AgentSettings;
       <Field label="Greeting Message" hint="First thing the AI says when the call connects">
         <Textarea rows={3} value={value.greeting} onChange={set('greeting')} maxLength={1000} />
       </Field>
+      <AiAssist task="improve_text" label="Improve greeting" acceptLabel="Use this greeting" className="-mt-2"
+        getInputs={() => (!value.greeting.trim() ? 'Write a greeting first, then the AI can improve it.' : {
+          field: 'Agent greeting (first words on a call)', text: value.greeting, instruction: `Keep it short and welcoming, spoken aloud by a ${value.personality} assistant.`,
+        })}
+        onAccept={result => onChange({ ...value, greeting: result.text ?? value.greeting })} />
       <Field label="System Prompt" hint="Instructions for how the AI should behave on client calls">
         <Textarea rows={7} value={value.system_prompt} onChange={set('system_prompt')} maxLength={8000} className="font-mono text-xs" />
       </Field>

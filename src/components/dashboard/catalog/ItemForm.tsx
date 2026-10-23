@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, Sparkles, X } from 'lucid
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Toggle } from '@/components/ui/Toggle';
+import { AiAssist, type AssistResult } from '@/components/ui/AiAssist';
 import { useToast } from '@/components/ui/Toast';
 import { useDashboard } from '@/components/dashboard/DashboardContext';
 import { api } from '@/lib/api';
@@ -12,7 +13,7 @@ import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import { HIGHLIGHTS, ITEM_STATUSES, PRICE_TYPE_LABELS, capitalize, presetFor, type ItemDraft, type ItemType } from './types';
 import {
-  attributeValue, isAttributeRow, profileTitle, setAttributeValue, splitMulti, useAttributes, type AttributeDefinition,
+  attributeValue, isAttributeRow, profileTitle, setAttributeValue, splitMulti, useAttributeSets, type AttributeDefinition,
 } from './attributes';
 
 /** Uploads one file to /api/uploads; returns its URL. */
@@ -167,9 +168,11 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
 }) {
   const { business } = useDashboard();
   const preset = presetFor(business?.industry_id ?? 'other');
-  const attributes = useAttributes();
+  const { all: allAttributes, shown: attributes } = useAttributeSets();
   const [agents, setAgents] = useState<{ id: string; name: string }[]>([]);
   const [customFeature, setCustomFeature] = useState('');
+  // Product fields the AI filled from the photo, until the owner changes them (keys of the field definitions).
+  const [aiSuggested, setAiSuggested] = useState<string[]>([]);
   const set = <K extends keyof ItemDraft>(key: K, next: ItemDraft[K]) => onChange({ ...value, [key]: next });
 
   useEffect(() => {
@@ -183,8 +186,30 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
     onChange({ ...value, item_type: type, details: [...filled, ...keys.map(key => ({ key, value: '' }))] });
   }
 
-  // Profile fields have their own inputs; every other row stays in Additional Details.
-  const otherDetails = value.details.map((row, index) => ({ row, index })).filter(({ row }) => !isAttributeRow(attributes, row));
+  // Profile fields (switched-off ones too, so their stored values stay put) have their own inputs; every other row stays in Additional Details.
+  const otherDetails = value.details.map((row, index) => ({ row, index })).filter(({ row }) => !isAttributeRow(allAttributes, row));
+
+  const photos = () => value.images.filter(url => url.startsWith('/uploads/')).slice(0, 3).map(url => ({ url }));
+  const knownDetails = () => value.details.filter(row => row.key.trim() && row.value.trim()).map(row => ({ label: row.key, value: row.value }));
+
+  function acceptDescription(result: AssistResult) {
+    const features = [...new Set([...value.features, ...(result.features ?? [])])];
+    onChange({ ...value, description: result.description ?? value.description, features });
+  }
+
+  // Only empty fields are filled; a value the owner already entered is never replaced.
+  function acceptFields(result: AssistResult) {
+    let details = value.details;
+    const filled: string[] = [];
+    for (const suggestion of result.fields ?? []) {
+      const attribute = allAttributes.find(item => item.key === suggestion.key && item.enabled);
+      if (!attribute || attributeValue(details, attribute).trim()) continue;
+      details = setAttributeValue(details, attribute, suggestion.value);
+      filled.push(attribute.key);
+    }
+    onChange({ ...value, details });
+    setAiSuggested(current => [...new Set([...current, ...filled])]);
+  }
 
   function toggleFeature(feature: string) {
     set('features', value.features.includes(feature) ? value.features.filter(item => item !== feature) : [...value.features, feature]);
@@ -219,6 +244,13 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
       <Field label="Category">
         <Input value={value.category} onChange={event => set('category', event.target.value)} placeholder={`e.g. ${preset.categories.slice(0, 2).join(', ')}`} />
       </Field>
+      <AiAssist task="product_description" label="Write description" className="-mt-3"
+        getInputs={() => (!value.title.trim() && !photos().length ? 'Add a title or a photo first, so the AI has something to describe.' : {
+          title: value.title, category: value.category, details: knownDetails(), images: photos(),
+        })}
+        onAccept={acceptDescription}>
+        {value.description.trim() && <p className="text-xs text-amber-300">Using this replaces the description you have now.</p>}
+      </AiAssist>
       <div className="-mt-3 flex flex-wrap gap-1.5">
         {preset.categories.map(category => (
           <button key={category} type="button" onClick={() => set('category', category)}
@@ -287,19 +319,27 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
       {attributes.length > 0 && (
         <Section title={profileTitle(business?.industry_id ?? '')}>
           <p className="text-xs text-muted">Your AI uses these to recommend the right product and to describe it honestly.</p>
+          <AiAssist task="product_fields" label="Fill details from photo" acceptLabel="Fill empty fields"
+            getInputs={() => (!photos().length ? 'Add a photo first. The AI fills the details from the photo.' : {
+              title: value.title, category: value.category, details: knownDetails(), images: photos(),
+            })}
+            onAccept={acceptFields}>
+            <p className="text-xs text-muted">Only empty fields are filled. Brand, size, price and similar facts are never guessed.</p>
+          </AiAssist>
           <div className="grid gap-4 sm:grid-cols-2">
             {attributes.map(attribute => {
               const input = <AttributeInput attribute={attribute} value={attributeValue(value.details, attribute)}
-                onChange={next => set('details', setAttributeValue(value.details, attribute, next))} />;
+                onChange={next => { set('details', setAttributeValue(value.details, attribute, next)); setAiSuggested(current => current.filter(key => key !== attribute.key)); }} />;
+              const flag = aiSuggested.includes(attribute.key) ? <span className="ml-2 rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold text-blue-400">AI suggested, please check</span> : null;
               // Chips are buttons, so they sit in a plain block: a <label> would forward clicks on its text to the first chip.
               return attribute.kind === 'multi' ? (
                 <div key={attribute.id} className="flex flex-col gap-1.5 sm:col-span-2">
-                  <span className="text-xs font-medium text-gray-300">{attribute.label}</span>
+                  <span className="text-xs font-medium text-gray-300">{attribute.label}{flag}</span>
                   {input}
                   {attribute.help && <span className="text-xs text-muted">{attribute.help}</span>}
                 </div>
               ) : (
-                <Field key={attribute.id} label={attribute.label} className={attribute.kind === 'notes' ? 'sm:col-span-2' : undefined}
+                <Field key={attribute.id} label={<>{attribute.label}{flag}</>} className={attribute.kind === 'notes' ? 'sm:col-span-2' : undefined}
                   hint={attribute.kind === 'choice' ? attribute.help || undefined : undefined}>
                   {input}
                 </Field>
