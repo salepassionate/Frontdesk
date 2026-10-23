@@ -23,10 +23,11 @@ type HistoryItem = {
 type Customer = {
   key: string; name: string; email: string; phone: string; interest: string; budgets: string[]; portalSince: string | null;
   appointments: number; completed: number; pending: number; paid: number; lastVisit: string | null; history: HistoryItem[];
+  stage: string; orders: number;
 };
 type Data = {
   customers: Customer[]; currency: string; timezone: string;
-  stats: { totalClients: number; portalAccounts: number; totalAppointments: number; totalRevenue: number };
+  stats: { totalClients: number; portalAccounts: number; totalAppointments: number; totalOrders: number; totalRevenue: number };
 };
 
 /** {Customers} (APP_SPEC C12): profiles built from bookings, expandable history. */
@@ -55,7 +56,8 @@ export function CustomersView() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard icon={Users} tint="red" value={stats.totalClients} label={`Total ${terms.customers}`} />
         <KpiCard icon={UserCheck} tint="indigo" value={stats.portalAccounts} label="Portal Accounts" />
-        <KpiCard icon={CalendarDays} tint="orange" value={stats.totalAppointments} label={`Total ${terms.appointments}`} />
+        <KpiCard icon={CalendarDays} tint="orange" value={stats.totalAppointments + stats.totalOrders}
+          label={stats.totalOrders ? `${terms.appointments} & orders` : `Total ${terms.appointments}`} />
         <KpiCard icon={DollarSign} tint="red" value={formatPrice(stats.totalRevenue, currency)} label="Total Revenue" />
       </div>
 
@@ -70,7 +72,7 @@ export function CustomersView() {
         </div>
         {visible.length === 0 ? (
           <EmptyState icon={Users} title={customers.length ? `No ${terms.customers.toLowerCase()} match your search` : `No ${terms.customers.toLowerCase()} yet`}
-            description={customers.length ? 'Try a different search.' : `${terms.customers} appear here after their first ${terms.appointment.toLowerCase()}.`} />
+            description={customers.length ? 'Try a different search.' : `${terms.customers} appear here after their first ${terms.appointment.toLowerCase()} or order.`} />
         ) : (
           <ul className="mt-4 space-y-2 px-5">
             {visible.map(customer => {
@@ -86,12 +88,13 @@ export function CustomersView() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold text-white">{customer.name}</span>
                         {customer.portalSince && <StatusPill tone="indigo">Portal Account</StatusPill>}
+                        {customer.stage && <StatusPill tone="indigo">{customer.stage}</StatusPill>}
                         {customer.pending > 0 && <StatusPill tone="amber">{customer.pending} pending</StatusPill>}
                       </div>
                       <div className="mt-0.5 text-xs text-muted">{[customer.email, customer.phone].filter(Boolean).join(' · ')}</div>
                     </div>
                     <div className="grid grid-cols-4 gap-5 text-center">
-                      {[[terms.appointments, customer.appointments], ['Completed', customer.completed],
+                      {[[customer.orders ? 'Orders' : terms.appointments, customer.orders || customer.appointments], ['Completed', customer.completed],
                         ['Paid', formatPrice(customer.paid, currency)], ['Last Visit', customer.lastVisit ? day(customer.lastVisit) : '—']].map(([label, value]) => (
                         <div key={String(label)}>
                           <div className="text-sm font-semibold text-white">{value}</div>
@@ -115,7 +118,7 @@ export function CustomersView() {
                           </div>
                         </div>
                       </div>
-                      <h4 className="label-caps mb-2 mt-4">{terms.appointment} History ({customer.history.length})</h4>
+                      <h4 className="label-caps mb-2 mt-4">{customer.orders ? 'Order' : terms.appointment} History ({customer.history.length})</h4>
                       <Table>
                         <thead><tr><Th>Date &amp; Time</Th><Th>Service</Th><Th>Duration</Th><Th>Status</Th><Th>Payment</Th><Th /></tr></thead>
                         <tbody>
@@ -123,7 +126,7 @@ export function CustomersView() {
                             <Tr key={item.id}>
                               <Td className="whitespace-nowrap">{formatInZone(item.scheduled_at, timezone, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</Td>
                               <Td>{item.service_name || 'General'}</Td>
-                              <Td>{item.duration_minutes} min</Td>
+                              <Td>{item.duration_minutes ? `${item.duration_minutes} min` : '—'}</Td>
                               <Td><StatusPill status={item.status} dot /></Td>
                               <Td>
                                 {item.payment_status === 'unpaid' ? <span className="text-xs text-orange-400">Unpaid</span> : (
@@ -133,7 +136,7 @@ export function CustomersView() {
                                   </span>
                                 )}
                               </Td>
-                              <Td><Link href="/dashboard/appointments" className="text-xs text-crimson-bright hover:underline">View</Link></Td>
+                              <Td><Link href={customer.orders ? '/dashboard/orders' : '/dashboard/appointments'} className="text-xs text-crimson-bright hover:underline">View</Link></Td>
                             </Tr>
                           ))}
                         </tbody>
