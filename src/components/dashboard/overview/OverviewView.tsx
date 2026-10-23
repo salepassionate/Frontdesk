@@ -224,9 +224,19 @@ const BENEFITS = [
   { icon: TrendingUp, title: 'Live Analytics', text: 'Tracks calls, leads & conversions' },
 ];
 
+/** Shops sell through a Telegram salesperson: no voice agent or website widget to set up. */
+const SHOP_INDUSTRIES = ['fragrance', 'retail'];
+const SHOP_STEPS = STEPS.filter(step => step.key !== 'widget').map(step => step.key === 'agent'
+  ? { ...step, title: 'Set Up Your AI Salesperson', link: 'Open AI Assistant', href: '/dashboard/assistant',
+      text: 'Choose its name, greeting and AI model. It answers buyers on Telegram, shows your products and takes orders for you to approve.' }
+  : step);
+
 function SetupRequired({ data }: { data: Overview }) {
+  const { business } = useDashboard();
+  const shop = SHOP_INDUSTRIES.includes(business?.industry_id ?? '');
+  const steps = shop ? SHOP_STEPS : STEPS;
   const missing = data.setup.missing.join(', ');
-  const done = STEPS.filter(step => data.setup[step.key]).length;
+  const done = steps.filter(step => data.setup[step.key]).length;
   return (
     <div className="space-y-6">
       <ShopSetupCard />
@@ -239,7 +249,9 @@ function SetupRequired({ data }: { data: Overview }) {
           </span>
           <h2 className="mt-3 text-2xl font-bold text-white">Welcome to {APP_NAME}</h2>
           <p className="mt-2 max-w-2xl text-sm text-gray-400">
-            Your business details are missing. Start by adding your {missing} in Settings — then you&apos;re a few steps away from an AI receptionist that answers calls 24/7 and books appointments automatically.
+            Your business details are missing. Start by adding your {missing} in Settings — {shop
+              ? 'then you’re a few steps away from an AI salesperson that answers your buyers on Telegram 24/7 and takes their orders.'
+              : 'then you’re a few steps away from an AI receptionist that answers calls 24/7 and books appointments automatically.'}
           </p>
           <Link href="/dashboard/settings" className="mt-5 inline-flex items-center gap-2 rounded-field bg-primary-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-glow-sm">
             <ArrowRight className="h-4 w-4" /> Complete Business Details
@@ -249,10 +261,10 @@ function SetupRequired({ data }: { data: Overview }) {
       <div>
         <div className="flex items-center justify-between">
           <h3 className="text-base font-semibold text-white">Complete these steps to go live</h3>
-          <span className="text-xs text-muted">{done} / {STEPS.length} complete</span>
+          <span className="text-xs text-muted">{done} / {steps.length} complete</span>
         </div>
         <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {STEPS.map((step, index) => (
+          {steps.map((step, index) => (
             <Card key={step.key} className={cn('relative p-5', data.setup[step.key] && 'border-green-500/40')}>
               <span className="absolute right-4 top-2 font-display text-5xl text-white/[0.05]">{String(index + 1).padStart(2, '0')}</span>
               <IconTile icon={step.icon} tint={step.tint} />

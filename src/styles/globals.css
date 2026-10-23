@@ -230,10 +230,6 @@
     [data-theme='system'] input, [data-theme='system'] textarea, [data-theme='system'] select { color-scheme: light; }
   }
   * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
-  /* Coloured surfaces keep white text/icons in every theme (the white token turns dark in light mode). */
-  :is([class~='bg-crimson'], [class~='bg-primary-gradient'], [class*='bg-gradient-to'], [class~='bg-green-500'], [class~='bg-green-600'],
-    [class~='bg-blue-500'], [class~='bg-blue-600'], [class~='bg-red-500'], [class~='bg-red-600'], [class~='bg-purple-600'], [class~='bg-orange-500'],
-    [class~='bg-amber-500'], [class~='bg-indigo-500'], [class~='bg-teal-500'], [class~='bg-black'], [class~='bg-ink-950'], .keep-white) { --white: 255 255 255; }
 }
 
 @layer components {
@@ -249,3 +245,9 @@
     .field { min-height: 2.5rem; font-size: 16px; }
   }
 }
+
+/* Coloured surfaces keep white text/icons in every theme (the white token turns dark in light mode).
+   Outside @layer on purpose: Tailwind drops layered rules whose classes it cannot find in the source. */
+:is([class~='bg-crimson'], [class~='bg-primary-gradient'], [class*='bg-gradient-to'], [class~='bg-green-500'], [class~='bg-green-600'],
+  [class~='bg-blue-500'], [class~='bg-blue-600'], [class~='bg-red-500'], [class~='bg-red-600'], [class~='bg-purple-600'], [class~='bg-orange-500'],
+  [class~='bg-amber-500'], [class~='bg-indigo-500'], [class~='bg-teal-500'], [class~='bg-black'], [class~='bg-ink-950'], .keep-white) { --white: 255 255 255; }
