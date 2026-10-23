@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/components/ComingSoon';
+import { AnalyticsView } from '@/components/dashboard/analytics/AnalyticsView';
 
-export default function Page() {
-  return <ComingSoon phase={4} what="Analytics: KPIs, 30-day trend, outcomes donut, weekly chart" />;
+export default function AnalyticsPage() {
+  return <AnalyticsView />;
 }
