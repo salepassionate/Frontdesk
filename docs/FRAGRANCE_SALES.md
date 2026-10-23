@@ -234,6 +234,43 @@ Owner ─ Frontdesk dashboard (Orders, Catalog, Settings) ─────┘
 - **Results** (Dashboard › Campaigns): subscribers, opt-outs, messages sent, replies within 3
   days, and orders within 7 days of a message.
 
+## Results and AI usage (`db/usage.sql`, `src/lib/results.ts`)
+
+- **Dashboard › Results** (owner and manager), over 7, 30 or 90 days. All numbers are computed in SQL:
+  - Sales through the AI.
+  - Conversations.
+  - Median reply time and % answered within a minute.
+  - Messages **answered while the shop was closed** (from business hours and timezone).
+  - Funnel: conversations → interested → ordered → approved.
+  - How often a person stepped in.
+  - Average rating and campaign results.
+  - Top products and what buyers want (intents).
+  - A daily chart and AI usage.
+- The Overview shows the four headline numbers for perfume shops.
+- **Usage** (`ai_usage_daily`, written by `AIReceptionist/receptionist/usage.py`) counts, per shop
+  per day: AI replies, model calls, input/output tokens, memory updates and marketing messages.
+  - Token counts come from the model's usage metadata and are close but not exact (one reply may
+    make several model requests).
+  - The page shows an estimated cost when `AI_COST_INPUT_PER_M` / `AI_COST_OUTPUT_PER_M` (USD per
+    million tokens) are set.
+  - The platform admin's business list shows 30-day usage per shop, the basis for pricing plans.
+  - The scenario tests don't count usage.
+
+## Shop modules (`db/modules.sql`)
+
+Switched on per shop in **Settings › Modules** (`businesses.modules`); templates switch on the
+ones that fit (e.g. Arabic & oud house → oils by measure, samples, gift wrapping). The AI only
+gets a module's rules and tools while it is on.
+
+| Module | What it does |
+|---|---|
+| **Oils by measure** | A size can be sold per ml, tola or gram (`catalog_variants.unit`, min/max per order, stock in units). "30 ml of Musk Tahara" → 30 × price per ml. Budgets are compared with the price of the smallest allowed amount. |
+| **Samples & decants** | Sizes marked as samples; the AI offers them to buyers who are unsure about a scent or a full bottle's price. |
+| **Gift wrapping** | `prepare_order(gift_wrap, gift_note)`; the fee (`businesses.gift_wrap_fee`) is added by `sales_order_totals`. |
+| **Branches** | `branches` (name, address, phone, hours). For pickup the AI asks which branch; the order keeps `pickup_branch_id`. Stock is shared across branches for now. |
+| **Wholesale** | `catalog_variant_tiers` ("10+ at 1,000 each"), applied by `sales_variant_price` before promotions. |
+| **Custom blends** | The AI collects what the buyer wants, then `request_custom_blend` saves it to `custom_requests` and alerts the team. The team quotes in Orders, and the quote is sent to the buyer on Telegram. The AI never prices a blend. |
+
 ## Product data
 
 Catalog item `details` (key/value) hold the scent facts the AI uses:
@@ -274,7 +311,7 @@ The demo owner's local test login (email and password) is at the top of
 `seed_fragrance_demo.py`.
 
 The scenarios cover vague requests, budget limits, inspired-by honesty, out-of-stock
-sizes, price objections, the owner's own alternatives, customer memory across conversations, human takeover by Telegram reply,
+sizes, price objections, the owner's own alternatives, customer memory across conversations, human takeover by Telegram reply, promotions and capped discounts, delivery and ratings, campaigns with consent, oils by measure, samples, gift wrap and branches, wholesale, custom blends,
 Amharic (Ge'ez, Latin letters, a whole order in Amharic), discount hand-off, and the full order flow:
 cart → summary → Confirm → screenshot → a forged buyer approval refused → owner
 approval → stock taken once → status lookup. The script removes everything it created.
@@ -288,3 +325,4 @@ approval → stock taken once → status lookup. The script removes everything i
 - The worker uses long polling. For production, switch to webhooks with Telegram's
   secret-token header.
 - Voice calls don't use the shop tools yet. `shop_tools.py` is channel-neutral, so they can.
+- Branches share one stock; per-branch stock is not built yet.

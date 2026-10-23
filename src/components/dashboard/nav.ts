@@ -1,6 +1,6 @@
 import {
   BadgePercent, BarChart3, Bell, Bot, Calendar, CalendarDays, ClipboardList, Code2, Download, Globe, Headset, Inbox, Lightbulb,
-  KanbanSquare, Megaphone, LayoutGrid, MessageSquare, Package, Settings, ShoppingBag, Sparkles, Store, UserCog, UserPlus, Users, Wand2, type LucideIcon,
+  KanbanSquare, Megaphone, LayoutGrid, MessageSquare, Package, Settings, ShoppingBag, Sparkles, Store, TrendingUp, UserCog, UserPlus, Users, Wand2, type LucideIcon,
 } from 'lucide-react';
 import type { IndustryTerms, Role } from '@/constants';
 
@@ -28,6 +28,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: 'OPERATIONS',
     items: [
       { href: '/dashboard', roles: EVERYONE, icon: LayoutGrid, label: fixed('Overview'), title: fixed('Overview'), subtitle: fixed('Business performance at a glance') },
+      { href: '/dashboard/results', icon: TrendingUp, label: fixed('Results'), title: fixed('Results'), subtitle: fixed('What your AI salesperson achieved') },
       { href: '/dashboard/analytics', icon: BarChart3, label: fixed('Analytics'), title: fixed('Analytics'), subtitle: fixed('Performance insights & trends') },
       { href: '/dashboard/catalog', roles: EVERYONE, icon: Package, label: fixed('Catalog'), title: fixed('Catalog'), subtitle: fixed('Manage your catalog items') },
       { href: '/dashboard/promotions', icon: BadgePercent, label: fixed('Promotions'), title: fixed('Promotions'), subtitle: fixed('Discounts your AI offers on Telegram') },

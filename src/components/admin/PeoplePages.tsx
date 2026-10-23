@@ -213,7 +213,9 @@ export function AdminUserDetail({ id }: { id: string }) {
   );
 }
 
-type BusinessRow = { id: string; name: string; slug: string; email: string; phone: string; city: string; state: string; plan: string; is_active: boolean; created_at: string; owner_email: string };
+type BusinessRow = { id: string; name: string; slug: string; email: string; phone: string; city: string; state: string; plan: string; is_active: boolean; created_at: string; owner_email: string;
+  /** AI usage (db/usage.sql); only in the businesses list. */
+  ai_replies_30d?: number; ai_tokens_30d?: number };
 
 /** G3 Businesses. */
 export function AdminBusinesses() {
@@ -232,6 +234,9 @@ export function AdminBusinesses() {
         { label: 'City / State', render: business => [business.city, business.state].filter(Boolean).join(', ') || '—' },
         { label: 'Plan', render: business => <StatusPill tone={business.plan === 'business' ? 'purple' : business.plan === 'pro' ? 'red' : 'gray'}>{business.plan}</StatusPill> },
         { label: 'Status', render: business => (business.is_active ? <span className="text-green-400">✓ Active</span> : <span className="text-crimson-bright">Inactive</span>) },
+        { label: 'AI usage (30 days)', render: business => (business.ai_replies_30d
+          ? <span className="text-xs">{business.ai_replies_30d} replies<br />{new Intl.NumberFormat('en-US', { notation: 'compact' }).format(business.ai_tokens_30d ?? 0)} tokens</span>
+          : <span className="text-muted">—</span>) },
         { label: 'Created', render: business => day(business.created_at) },
         { label: 'Actions', render: business => <Link href={`/admin/businesses/${business.id}`} className="text-crimson-bright">View</Link> },
       ]} />

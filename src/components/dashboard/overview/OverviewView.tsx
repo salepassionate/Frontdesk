@@ -17,6 +17,8 @@ import { ApiError, api } from '@/lib/api';
 import { cn, formatServicePrice, greeting, initials } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
 import { APP_NAME } from '@/constants';
+import { useDashboard } from '../DashboardContext';
+import { ResultsSummaryCard } from '../results/ResultsView';
 import { ShopSetupCard } from './ShopSetupCard';
 
 // Dashboard Overview (docs/APP_SPEC.md C1): setup-required state, then the KPI dashboard.
@@ -34,6 +36,7 @@ type Overview = {
 
 export function OverviewView() {
   const toast = useToast();
+  const { business } = useDashboard();
   const [data, setData] = useState<Overview | null>(null);
   const [noBusiness, setNoBusiness] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -83,6 +86,8 @@ export function OverviewView() {
           <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} /> Refresh
         </button>
       </div>
+
+      {business?.industry_id === 'fragrance' && business.role !== 'sales' && <ResultsSummaryCard />}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <KpiCard icon={Box} tint="red" value={kpis.catalogItems} label="Catalog Items" />

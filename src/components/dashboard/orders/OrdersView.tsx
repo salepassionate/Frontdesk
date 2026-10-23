@@ -14,6 +14,7 @@ import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn, formatPrice } from '@/lib/utils';
 import { ChatOrders, type SalesOrder, type SalesRating } from './ChatOrders';
+import { CustomRequests, type CustomRequest } from './CustomRequests';
 
 type TrackingEvent = { id: string; type: string; title: string; description: string; location: string; created_at: string };
 type Order = {
@@ -31,13 +32,15 @@ const EVENT_TYPES: { id: string; label: string }[] = [
 ];
 const label = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-type View = 'chat' | 'store';
+type View = 'chat' | 'store' | 'blends';
 
 /** Orders (APP_SPEC C7): chat orders from Telegram, and storefront purchases with tracking. */
 export function OrdersView() {
   const toast = useToast();
   const [chat, setChat] = useState<{ orders: SalesOrder[]; currency: string; rating: SalesRating } | null>(null);
   const [view, setView] = useState<View | null>(null);
+  // Custom blends module (db/modules.sql): the tab shows only while it is on.
+  const [blends, setBlends] = useState<{ requests: CustomRequest[]; enabled: boolean; currency: string } | null>(null);
 
   const loadChat = useCallback(async () => {
     try {
@@ -49,8 +52,15 @@ export function OrdersView() {
   }, [toast]);
   useEffect(() => { void loadChat(); }, [loadChat]);
 
+  const loadBlends = useCallback(async () => {
+    try { setBlends(await api('/api/custom-requests')); }
+    catch (issue) { toast.error(errorMessage(issue)); }
+  }, [toast]);
+  useEffect(() => { void loadBlends(); }, [loadBlends]);
+
   if (!view) return <PageSkeleton />;
   const toReview = chat?.orders.filter(order => order.status === 'awaiting_payment' || order.status === 'pending_review').length ?? 0;
+  const newBlends = blends?.requests.filter(request => request.status === 'new').length ?? 0;
 
   return (
     <div className="space-y-5">
@@ -60,11 +70,15 @@ export function OrdersView() {
         <Tabs<View> className="ml-auto" value={view} onChange={setView} tabs={[
           { id: 'chat', label: <>💬 Chat orders{toReview > 0 && <span className="ml-1.5 rounded-full bg-crimson px-1.5 text-[10px] font-bold text-white">{toReview}</span>}</> },
           { id: 'store', label: '🛍 Store orders' },
+          ...(blends?.enabled ? [{
+            id: 'blends' as const,
+            label: <>⚗️ Custom blends{newBlends > 0 && <span className="ml-1.5 rounded-full bg-crimson px-1.5 text-[10px] font-bold text-white">{newBlends}</span>}</>,
+          }] : []),
         ]} />
       </div>
-      {view === 'chat'
-        ? chat ? <ChatOrders orders={chat.orders} currency={chat.currency} rating={chat.rating} onChanged={loadChat} /> : <PageSkeleton />
-        : <StoreOrders />}
+      {view === 'chat' && (chat ? <ChatOrders orders={chat.orders} currency={chat.currency} rating={chat.rating} onChanged={loadChat} /> : <PageSkeleton />)}
+      {view === 'store' && <StoreOrders />}
+      {view === 'blends' && (blends?.enabled ? <CustomRequests requests={blends.requests} currency={blends.currency} onChanged={loadBlends} /> : <PageSkeleton />)}
     </div>
   );
 }

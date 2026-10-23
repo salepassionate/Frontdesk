@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
 import { CURRENCIES, DAYS_OF_WEEK, INDUSTRIES } from '@/constants';
 import { useDashboard } from '../DashboardContext';
+import { ModulesTab } from './ModulesTab';
 
 // Business Settings (docs/APP_SPEC.md C22).
 
@@ -25,7 +26,7 @@ type Profile = {
 };
 type DayHours = { day: number; is_open: boolean; open: string; close: string };
 type Settings = { profile: Profile; hours: DayHours[]; clientPortalActive: boolean };
-type Tab = 'profile' | 'hours' | 'chapa' | 'telegram';
+type Tab = 'profile' | 'hours' | 'chapa' | 'telegram' | 'modules';
 
 function timezones(current: string) {
   const supported = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
@@ -37,7 +38,8 @@ export function SettingsView() {
   const [tab, setTab] = useState<Tab>('profile');
   const [error, setError] = useState('');
   // Chapa keys, the bot token and the owner's alerts are the owner's (the API refuses others too).
-  const owner = useDashboard().business?.role === 'owner';
+  const role = useDashboard().business?.role;
+  const owner = role === 'owner';
 
   useEffect(() => {
     api<Settings>('/api/settings').then(setSettings).catch(issue => setError(errorMessage(issue)));
@@ -68,10 +70,12 @@ export function SettingsView() {
         { id: 'hours', label: '🕒 Business Hours' },
         ...(owner ? [{ id: 'chapa' as const, label: '💳 Chapa Payments' }] : []),
         { id: 'telegram', label: '📨 Telegram' },
+        ...(role === 'owner' || role === 'manager' ? [{ id: 'modules' as const, label: '🧩 Modules' }] : []),
       ]} />
       {tab === 'profile' && <ProfileTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
       {tab === 'hours' && <HoursTab hours={settings.hours} onSaved={hours => setSettings({ ...settings, hours })} />}
       {tab === 'telegram' && <TelegramTab owner={owner} profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
+      {tab === 'modules' && <ModulesTab currency={settings.profile.currency} />}
       {tab === 'chapa' && owner && <ChapaTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
     </div>
   );

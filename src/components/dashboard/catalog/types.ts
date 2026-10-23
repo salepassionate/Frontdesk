@@ -1,5 +1,6 @@
 import { CATALOG_PRESETS } from '@/constants/presets';
 import type { IndustryId } from '@/constants';
+import type { VariantUnit } from '@/constants/shop-modules';
 
 export type ItemType = 'service' | 'product' | 'listing';
 export type ItemStatus = 'active' | 'inactive' | 'sold' | 'completed';
@@ -15,7 +16,11 @@ export type CatalogItem = {
   variant_count?: number; from_price?: number | null; total_stock?: number;
 };
 
-export type Variant = { id: string; label: string; sku: string; price: number; stock: number; is_active: boolean; sort_order: number };
+export type Variant = {
+  id: string; label: string; sku: string; price: number; stock: number; is_active: boolean; sort_order: number;
+  /** Shop modules (db/modules.sql): how it is sold, limits per order line, sample size, wholesale price count. */
+  unit: VariantUnit; min_quantity: number; max_quantity: number; is_sample: boolean; tier_count: number;
+};
 
 export type ItemDraft = Omit<CatalogItem, 'id' | 'created_at' | 'updated_at'>;
 

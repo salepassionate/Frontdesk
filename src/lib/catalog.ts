@@ -2,6 +2,7 @@ import { HttpError } from './api-server';
 import { query } from './db';
 import { cleanImageList } from './uploads';
 import { PRICE_TYPES } from './validators';
+import { MAX_PRICE_TIERS, VARIANT_UNITS, type VariantUnit } from '@/constants/shop-modules';
 
 // Server-only. Catalog item validation shared by create, edit and Excel import.
 
@@ -103,9 +104,15 @@ export async function assertOwnAgent(businessId: string, agentId: string | null)
 
 // Sizes with their own price and stock (db/sales.sql). The AI sells an item
 // with sizes only through them; the item's own price is the "from" price.
-export const VARIANT_COLUMNS = 'id, label, sku, price::float as price, stock, is_active, sort_order';
+// Shop modules (db/modules.sql): a size can be sold per ml / tola / gram (price and
+// stock per unit, min/max per order line) and marked as a sample.
+export const VARIANT_COLUMNS = `id, label, sku, price::float as price, stock, is_active, sort_order, unit, min_quantity, max_quantity, is_sample,
+  (select count(*)::int from catalog_variant_tiers t where t.variant_id = catalog_variants.id) as tier_count`;
 
-export type VariantInput = { label: string; sku: string; price: number; stock: number; is_active: boolean };
+export type VariantInput = {
+  label: string; sku: string; price: number; stock: number; is_active: boolean;
+  unit: VariantUnit; min_quantity: number; max_quantity: number; is_sample: boolean;
+};
 
 /** Validates a size; `current` fills fields a partial edit leaves out. */
 export function parseVariant(body: Record<string, unknown>, current?: VariantInput): VariantInput {
@@ -116,7 +123,38 @@ export function parseVariant(body: Record<string, unknown>, current?: VariantInp
   if (price === null) throw new HttpError(400, 'Enter a price.');
   const stock = Number(merged.stock ?? 0);
   if (!Number.isInteger(stock) || stock < 0 || stock > 1_000_000) throw new HttpError(400, 'Stock must be a whole number, 0 or more.');
-  return { label, sku: text(merged.sku, 60), price, stock, is_active: bool(merged.is_active, true) };
+  const unit = text(merged.unit, 10).toLowerCase() || 'bottle';
+  if (!(VARIANT_UNITS as readonly string[]).includes(unit)) throw new HttpError(400, 'Sold by must be bottle, ml, tola or gram.');
+  // One order line holds at most 1000 (db/modules.sql › sales_order_items).
+  const minQuantity = Number(merged.min_quantity ?? 1);
+  const maxQuantity = Number(merged.max_quantity ?? 10);
+  if (!Number.isInteger(minQuantity) || minQuantity < 1 || minQuantity > 1000) throw new HttpError(400, 'Minimum per order must be a whole number from 1 to 1000.');
+  if (!Number.isInteger(maxQuantity) || maxQuantity < 1 || maxQuantity > 1000) throw new HttpError(400, 'Maximum per order must be a whole number from 1 to 1000.');
+  if (maxQuantity < minQuantity) throw new HttpError(400, 'Maximum per order must be at least the minimum.');
+  return {
+    label, sku: text(merged.sku, 60), price, stock, is_active: bool(merged.is_active, true),
+    unit: unit as VariantUnit, min_quantity: minQuantity, max_quantity: maxQuantity, is_sample: bool(merged.is_sample, false),
+  };
+}
+
+/** Wholesale prices of a size (db/modules.sql › catalog_variant_tiers): replace-all list, cheaper from bigger quantities. */
+export function parseTiers(value: unknown, variantPrice: number): { min_quantity: number; price: number }[] {
+  if (!Array.isArray(value)) throw new HttpError(400, 'Send the list of wholesale prices.');
+  if (value.length > MAX_PRICE_TIERS) throw new HttpError(400, `Add at most ${MAX_PRICE_TIERS} wholesale prices per size.`);
+  const tiers = value.map(row => {
+    const entry = (row ?? {}) as { min_quantity?: unknown; price?: unknown };
+    const minQuantity = Number(entry.min_quantity);
+    if (!Number.isInteger(minQuantity) || minQuantity < 2 || minQuantity > 1000) throw new HttpError(400, '"From quantity" must be a whole number from 2 to 1000.');
+    const price = money(entry.price, 'Wholesale price');
+    if (price === null) throw new HttpError(400, 'Enter a price for each wholesale row.');
+    if (price >= variantPrice) throw new HttpError(400, 'A wholesale price must be lower than the size price.');
+    return { min_quantity: minQuantity, price };
+  }).sort((a, b) => a.min_quantity - b.min_quantity);
+  for (let index = 1; index < tiers.length; index++) {
+    if (tiers[index].min_quantity === tiers[index - 1].min_quantity) throw new HttpError(400, 'Each wholesale row needs a different quantity.');
+    if (tiers[index].price >= tiers[index - 1].price) throw new HttpError(400, 'Bigger quantities must have lower prices.');
+  }
+  return tiers;
 }
 
 /** 404 unless the item is the business's own. */

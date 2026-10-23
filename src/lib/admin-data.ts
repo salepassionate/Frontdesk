@@ -50,8 +50,12 @@ async function users() {
 async function businesses() {
   return {
     businesses: await query(
-      `select b.id, b.name, b.slug, b.email, b.phone, b.city, b.state, b.plan, b.is_active, b.created_at, u.email::text as owner_email
-       from businesses b join users u on u.id = b.owner_id order by b.created_at desc`,
+      `select b.id, b.name, b.slug, b.email, b.phone, b.city, b.state, b.plan, b.is_active, b.created_at, u.email::text as owner_email,
+              coalesce(a.replies, 0) as ai_replies_30d, coalesce(a.tokens, 0) as ai_tokens_30d
+       from businesses b join users u on u.id = b.owner_id
+       left join (select business_id, sum(ai_replies)::int as replies, sum(input_tokens + output_tokens)::float as tokens
+                  from ai_usage_daily where day > current_date - 30 group by business_id) a on a.business_id = b.id
+       order by b.created_at desc`,
     ),
   };
 }

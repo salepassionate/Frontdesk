@@ -76,6 +76,7 @@ create index if not exists order_reviews_business on order_reviews(business_id, 
 -- ---------------------------------------------------------------------------
 
 -- The price of one unit of a size for a quantity, with the best running promotion.
+-- db/modules.sql replaces this (wholesale tiers); keep both in step.
 create or replace function sales_variant_price(p_variant uuid, p_quantity int default 1)
 returns table (price numeric, list_price numeric, promo_name text) language sql stable as $$
 	select round(v.price * (1 - coalesce(best.percent, 0) / 100), 2), v.price, coalesce(best.name, '')
@@ -91,6 +92,7 @@ returns table (price numeric, list_price numeric, promo_name text) language sql 
 $$;
 
 -- Recompute an order's subtotal, discount, delivery fee and total from its lines.
+-- db/modules.sql replaces this (gift wrapping); keep both in step.
 create or replace function sales_order_totals(p_order uuid) returns sales_orders language plpgsql as $$
 declare
 	o sales_orders;

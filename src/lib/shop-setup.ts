@@ -40,12 +40,15 @@ export async function setupState(client: Pick<PoolClient, 'query'>, businessId: 
  *   - Skill texts (frag_consultant, frag_objections, frag_product_types, frag_orders):
  *     filled when empty or still another template's text.
  *   - Delivery fee: only when it is 0. Payment instructions: when empty or another template's text.
+ *   - Shop modules (db/modules.sql): the template's are switched on; none is switched off.
  */
 export async function applyShopTemplate(client: PoolClient, business: BusinessRow, template: ShopTemplate) {
   const shop = business.name;
   await client.query(
-    `update businesses set shop_template = $2, chat_language = $3, updated_at = now() where id = $1`,
-    [business.id, template.key, template.chat_language],
+    `update businesses set shop_template = $2, chat_language = $3,
+       modules = array(select distinct m from unnest(modules || $4::text[]) m order by m), updated_at = now()
+     where id = $1`,
+    [business.id, template.key, template.chat_language, template.modules],
   );
 
   const agentNames = new Set([...SHOP_TEMPLATES.map(entry => entry.agent.name), ...AGENT_TEMPLATES.map(entry => entry.name)]);

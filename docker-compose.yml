@@ -47,6 +47,8 @@ services:
       - ./db/staff.sql:/docker-entrypoint-initdb.d/08-staff.sql:ro
       - ./db/sales_rules.sql:/docker-entrypoint-initdb.d/09-sales-rules.sql:ro
       - ./db/campaigns.sql:/docker-entrypoint-initdb.d/10-campaigns.sql:ro
+      - ./db/usage.sql:/docker-entrypoint-initdb.d/11-usage.sql:ro
+      - ./db/modules.sql:/docker-entrypoint-initdb.d/12-modules.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U frontdesk -d frontdesk"]
       interval: 2s

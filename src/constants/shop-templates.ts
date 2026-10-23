@@ -3,6 +3,8 @@
 // the fragrance AI Skills' shop-specific text (db/fragrance.sql), delivery fee and
 // payment instructions. Everything stays editable afterwards.
 
+import type { ShopModule } from './shop-modules';
+
 export type ShopTemplateKey = 'boutique' | 'oud_house' | 'oil_decant' | 'online_reseller' | 'wholesaler';
 
 /** The fragrance AI Skills a template writes the shop-specific text for. */
@@ -27,6 +29,8 @@ export type ShopTemplate = {
   /** {shop} = business name. Bilingual: buyers see it exactly as written. */
   payment_instructions: string;
   chat_language: 'am' | 'en';
+  /** Shop modules (db/modules.sql) switched on with the template; never switches any off. */
+  modules: ShopModule[];
 };
 
 const PAYMENT_TELEBIRR_CBE = [
@@ -55,6 +59,7 @@ export const SHOP_TEMPLATES: ShopTemplate[] = [
     delivery_fee: 150,
     payment_instructions: PAYMENT_TELEBIRR_CBE,
     chat_language: 'am',
+    modules: ['gift_wrap'],
   },
   {
     key: 'oud_house',
@@ -75,6 +80,7 @@ export const SHOP_TEMPLATES: ShopTemplate[] = [
     delivery_fee: 100,
     payment_instructions: PAYMENT_TELEBIRR_CBE,
     chat_language: 'am',
+    modules: ['measured_oils', 'samples', 'gift_wrap'],
   },
   {
     key: 'oil_decant',
@@ -95,6 +101,7 @@ export const SHOP_TEMPLATES: ShopTemplate[] = [
     delivery_fee: 100,
     payment_instructions: PAYMENT_TELEBIRR_CBE,
     chat_language: 'am',
+    modules: ['measured_oils', 'samples'],
   },
   {
     key: 'online_reseller',
@@ -115,6 +122,7 @@ export const SHOP_TEMPLATES: ShopTemplate[] = [
     delivery_fee: 200,
     payment_instructions: PAYMENT_TELEBIRR_CBE,
     chat_language: 'am',
+    modules: ['gift_wrap'],
   },
   {
     key: 'wholesaler',
@@ -139,6 +147,7 @@ export const SHOP_TEMPLATES: ShopTemplate[] = [
       'ለጅምላ ትዕዛዝ ቡድናችን ደረሰኝ ይልክልዎታል። / For wholesale orders our team sends you an invoice.',
     ].join('\n'),
     chat_language: 'am',
+    modules: ['wholesale'],
   },
 ];
 

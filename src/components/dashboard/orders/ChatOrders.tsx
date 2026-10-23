@@ -23,6 +23,8 @@ import { useDashboard } from '../DashboardContext';
 
 type Line = {
   id: string; title: string; variant_label: string; quantity: number; unit_price: number; list_price: number | null; promo_name: string; line_total: number;
+  /** 'bottle', or 'ml' / 'tola' / 'gram' for oils sold by measure (db/modules.sql): quantity is then the amount. */
+  unit: string;
 };
 type Proof = { id: string; kind: 'image' | 'pdf'; url: string; created_at: string };
 type OrderEvent = { id: string; kind: string; title: string; detail: string; actor: string; at: string };
@@ -31,6 +33,8 @@ export type SalesOrder = {
   delivery_method: 'delivery' | 'pickup'; delivery_address: string; delivery_notes: string; payment_method: string;
   subtotal: number; delivery_fee: number; discount_pct: number; discount_amount: number; discount_reason: string;
   total: number; currency: string; review_note: string; created_at: string;
+  /** Shop modules (db/modules.sql): gift wrapping and the branch a pickup order is collected from. */
+  gift_wrap: boolean; gift_note: string; gift_wrap_fee: number; pickup_branch: string | null;
   items: Line[]; proofs: Proof[]; events: OrderEvent[];
   review: { rating: number; comment: string; answered_at: string } | null;
 };
@@ -166,6 +170,8 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
   const [viewing, setViewing] = useState<Proof | null>(null);
   const money = (amount: number) => formatPrice(amount, order.currency);
   const pickup = order.delivery_method === 'pickup';
+  // A line sold by measure (30 ml) is one item.
+  const itemCount = order.items.reduce((sum, line) => sum + (line.unit && line.unit !== 'bottle' ? 1 : line.quantity), 0);
 
   return (
     <Card className="p-5">
@@ -180,7 +186,7 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
         </div>
         <div className="text-right">
           <div className="text-lg font-bold text-crimson-bright">{money(order.total)}</div>
-          <div className="text-xs text-muted">{order.items.reduce((sum, line) => sum + line.quantity, 0)} items</div>
+          <div className="text-xs text-muted">{itemCount} item{itemCount === 1 ? '' : 's'}</div>
         </div>
       </div>
 
@@ -194,7 +200,7 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
           <div className="text-[10px] uppercase tracking-wide text-gray-500">{pickup ? 'Pickup' : 'Delivery'}</div>
           <div className="mt-0.5 flex items-start gap-1 text-sm text-gray-100">
             {pickup ? <Store className="mt-0.5 h-3.5 w-3.5 shrink-0" /> : <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
-            <span>{pickup ? 'Picks up at the shop' : order.delivery_address || 'No address given'}</span>
+            <span>{pickup ? (order.pickup_branch ? `Picks up at ${order.pickup_branch}` : 'Picks up at the shop') : order.delivery_address || 'No address given'}</span>
           </div>
           {order.delivery_notes && <div className="mt-0.5 text-xs text-gray-400">{order.delivery_notes}</div>}
         </div>
@@ -209,7 +215,14 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
         <ul className="divide-y divide-ink-700/60 text-sm">
           {order.items.map(line => (
             <li key={line.id} className="flex items-center justify-between gap-3 px-3 py-2">
-              <span className="text-gray-200"><span className="text-gray-500">{line.quantity} ×</span> {line.title}{line.variant_label && <span className="text-gray-400"> · {line.variant_label}</span>}</span>
+              {line.unit && line.unit !== 'bottle' ? (
+                <span className="text-gray-200">
+                  {line.title}{line.variant_label && <span className="text-gray-400"> · {line.variant_label}</span>}
+                  <span className="block text-xs text-gray-500">{line.quantity} {line.unit} × {money(line.unit_price)}</span>
+                </span>
+              ) : (
+                <span className="text-gray-200"><span className="text-gray-500">{line.quantity} ×</span> {line.title}{line.variant_label && <span className="text-gray-400"> · {line.variant_label}</span>}</span>
+              )}
               <span className="text-right">
                 <span className="block whitespace-nowrap text-gray-100">
                   {line.list_price != null && line.list_price > line.unit_price && (
@@ -228,6 +241,12 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
             <div className="flex justify-between gap-3 text-amber-400">
               <dt>Discount {order.discount_pct}%{order.discount_reason && <span className="text-xs text-gray-500"> · {order.discount_reason}</span>}</dt>
               <dd className="whitespace-nowrap">−{money(order.discount_amount)}</dd>
+            </div>
+          )}
+          {order.gift_wrap && (
+            <div className="flex justify-between gap-3 text-gray-400">
+              <dt>🎁 Gift wrap{order.gift_note && <span className="block text-xs text-gray-500">Card: “{order.gift_note}”</span>}</dt>
+              <dd className="whitespace-nowrap">{order.gift_wrap_fee ? money(order.gift_wrap_fee) : 'Free'}</dd>
             </div>
           )}
           <div className="flex justify-between text-gray-400"><dt>Delivery</dt><dd>{order.delivery_fee ? money(order.delivery_fee) : 'Free'}</dd></div>

@@ -16,15 +16,17 @@ export async function listSalesOrders(businessId: string) {
     `select id, order_number, channel, telegram_chat_id is not null as has_chat, status, customer_name, customer_phone,
             delivery_method, delivery_address, delivery_notes, payment_method, subtotal::float as subtotal,
             delivery_fee::float as delivery_fee, discount_pct::float as discount_pct, discount_amount::float as discount_amount,
-            discount_reason, total::float as total, currency, review_note, confirmed_at, reviewed_at, delivered_at, created_at
-     from sales_orders where business_id = $1 and status <> 'draft' order by created_at desc`,
+            discount_reason, total::float as total, currency, review_note, confirmed_at, reviewed_at, delivered_at, created_at,
+            gift_wrap, gift_note, gift_wrap_fee::float as gift_wrap_fee,
+            (select br.name from branches br where br.id = o.pickup_branch_id) as pickup_branch
+     from sales_orders o where business_id = $1 and status <> 'draft' order by created_at desc`,
     [businessId],
   );
   if (!orders.length) return [];
   const ids = [orders.map(order => order.id)];
   const [items, proofs, events, reviews] = await Promise.all([
     query<{ order_id: string }>(
-      `select id, order_id, title, variant_label, quantity, unit_price::float as unit_price, list_price::float as list_price,
+      `select id, order_id, title, variant_label, quantity, unit, unit_price::float as unit_price, list_price::float as list_price,
               promo_name, line_total::float as line_total
        from sales_order_items where order_id = any($1::uuid[]) order by title, variant_label`, ids),
     // file_name stays on the server; the browser gets the gated URL only.
