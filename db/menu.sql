@@ -47,20 +47,25 @@ language sql stable as $$
 $$;
 
 -- Perfume and general shops: the daily work first, and the pages built for appointments, calls and
--- websites out of the way (an owner can switch any of them back on).
+-- websites out of the way (an owner can switch any of them back on). Results/Analytics, Promotions/
+-- Campaigns and Agents/Skills/Knowledge are reached through the hubs insights, marketing and assistant.
+-- Re-running this file updates these rows (it does not preserve manual edits to nav_defaults).
 insert into nav_defaults (industry_id, page_key, visible, section, sort_order)
 select industry, v.page_key, v.visible, v.section, v.sort_order
 from (values ('fragrance'), ('retail')) as industries(industry),
 (values
 	('overview', true, 'daily', 10), ('orders', true, 'daily', 20), ('inbox', true, 'daily', 30),
 	('catalog', true, 'daily', 40), ('customers', true, 'daily', 50), ('pipeline', true, 'daily', 60),
-	('results', true, 'grow', 10), ('analytics', true, 'grow', 20), ('promotions', true, 'grow', 30),
-	('campaigns', true, 'grow', 40), ('leads', true, 'grow', 50),
-	('agents', true, 'ai', 10), ('skills', true, 'ai', 20), ('faqs', true, 'ai', 30),
+	('insights', true, 'grow', 10), ('marketing', true, 'grow', 20), ('leads', true, 'grow', 30),
+	('assistant', true, 'ai', 10),
+	('results', false, null, null), ('analytics', false, null, null), ('promotions', false, null, null),
+	('campaigns', false, null, null), ('agents', false, null, null), ('skills', false, null, null),
+	('faqs', false, null, null),
 	('team', true, 'setup', 10), ('subscription', true, 'setup', 20), ('notifications', true, 'setup', 30),
 	('settings', true, 'setup', 40),
 	('conversations', false, null, null), ('appointments', false, null, null), ('services', false, null, null),
 	('widget', false, null, null), ('website', false, null, null), ('import', false, null, null),
 	('storefront', false, null, null), ('support', false, null, null)
 ) as v(page_key, visible, section, sort_order)
-on conflict (industry_id, page_key) do nothing;
+on conflict (industry_id, page_key) do update
+set visible = excluded.visible, section = excluded.section, sort_order = excluded.sort_order;

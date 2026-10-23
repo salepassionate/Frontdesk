@@ -123,7 +123,7 @@ function LinkGroup({ kind, title, empty, currency, links, options, draft, busy, 
         </ul>
       )}
       {options.length > 0 && (
-        <form onSubmit={onAdd} className="grid grid-cols-2 gap-2 [&>button]:justify-self-start">
+        <form onSubmit={onAdd} className="grid gap-2 sm:grid-cols-2 [&>button]:justify-self-start">
           <Input value={draft.search} onChange={event => onDraft({ search: event.target.value })} placeholder="Search…" aria-label={`Search items for ${title}`} />
           <Select value={draft.related_id} onChange={event => onDraft({ related_id: event.target.value })} aria-label={`Item for ${title}`}>
             <option value="">{filtered.length ? 'Choose an item…' : 'No matching items'}</option>

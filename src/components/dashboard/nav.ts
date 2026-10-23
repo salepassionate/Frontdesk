@@ -38,6 +38,9 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: '/dashboard/inbox', roles: EVERYONE, icon: Inbox, label: fixed('Inbox'), title: fixed('Inbox'), subtitle: fixed('Telegram chats — watch the AI or answer yourself'), badge: 'inbox' },
       { href: '/dashboard/conversations', roles: EVERYONE, icon: MessageSquare, label: fixed('Call Log'), title: fixed('Call Log'), subtitle: fixed('Client call history and transcripts') },
       { href: '/dashboard/pipeline', roles: EVERYONE, icon: KanbanSquare, label: fixed('Pipeline'), title: fixed('Sales Pipeline'), subtitle: fixed('Every buyer, where they came from and what happens next') },
+      { href: '/dashboard/insights', icon: BarChart3, label: fixed('Insights'), title: fixed('Insights'), subtitle: fixed('Results and analytics in one place') },
+      { href: '/dashboard/marketing', icon: Megaphone, label: fixed('Marketing'), title: fixed('Marketing'), subtitle: fixed('Promotions and campaigns') },
+      { href: '/dashboard/assistant', icon: Bot, label: fixed('AI Assistant'), title: fixed('AI Assistant'), subtitle: fixed('Agents, skills and knowledge for your AI') },
       { href: '/dashboard/leads', roles: EVERYONE, icon: UserPlus, label: fixed('Leads'), title: fixed('Leads'), subtitle: fixed('AI-captured leads from call conversations') },
       {
         href: '/dashboard/appointments', roles: EVERYONE, icon: Calendar,
@@ -94,7 +97,16 @@ export function pageFor(pathname: string) {
   return parent ?? ALL_ITEMS[0];
 }
 
+/** Hub pages merge several pages as tabs; the hub counts as active on its children's paths too. */
+const HUBS: Record<string, string[]> = {
+  '/dashboard/insights': ['/dashboard/results', '/dashboard/analytics'],
+  '/dashboard/marketing': ['/dashboard/promotions', '/dashboard/campaigns'],
+  '/dashboard/assistant': ['/dashboard/agents', '/dashboard/skills', '/dashboard/faqs'],
+};
+const HUB_KEYS = Object.keys(HUBS).map(href => href.replace(/^\/dashboard\//, ''));
+
 export function isActive(pathname: string, href: string) {
+  if (HUBS[href]?.some(child => pathname === child || pathname.startsWith(`${child}/`))) return true;
   return href === '/dashboard' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -131,6 +143,7 @@ export const LOCKED_PAGES = ['overview', 'settings'];
 const DEFAULT_SECTION: Record<string, SectionKey> = {
   overview: 'daily', orders: 'daily', inbox: 'daily', catalog: 'daily', customers: 'daily', pipeline: 'daily',
   appointments: 'daily', conversations: 'daily',
+  insights: 'grow', marketing: 'grow', assistant: 'ai',
   results: 'grow', analytics: 'grow', promotions: 'grow', campaigns: 'grow', leads: 'grow', storefront: 'grow',
   agents: 'ai', skills: 'ai', faqs: 'ai', services: 'ai', widget: 'ai', website: 'ai', import: 'ai',
   team: 'setup', subscription: 'setup', notifications: 'setup', support: 'setup', settings: 'setup',
@@ -141,13 +154,18 @@ export const MENU_PAGES = NAV_GROUPS.flatMap(group => group.items).map((item, in
   return { key, item, index, section: DEFAULT_SECTION[key] ?? 'ai' as SectionKey };
 });
 
-/** The sidebar: the role's pages, arranged by the business's menu choices. */
+/**
+ * The sidebar: the role's pages, arranged by the business's menu choices.
+ * Hub rule: a hub (insights, marketing, assistant) shows only when the menu data has an entry for it with
+ * visible = true. No entry means hidden, so industries without nav_defaults rows keep the old pages
+ * and never see a hub next to them. The old pages are hidden for hub industries via nav_defaults.
+ */
 export function resolveNav(role: Role, menu: MenuEntry[]) {
   const allowed = (item: NavItem) => (item.roles ?? ['owner', 'manager']).includes(role);
   const chosen = new Map(menu.map(entry => [entry.page_key, entry]));
   const placed = MENU_PAGES.filter(page => allowed(page.item)).map(page => {
     const entry = chosen.get(page.key);
-    const visible = LOCKED_PAGES.includes(page.key) || (entry?.visible ?? true);
+    const visible = LOCKED_PAGES.includes(page.key) || (HUB_KEYS.includes(page.key) ? entry?.visible === true : (entry?.visible ?? true));
     return { ...page, visible, section: entry?.section ?? page.section, order: entry?.sort_order ?? 1000 + page.index };
   }).filter(page => page.visible);
   return SECTIONS.map(section => ({

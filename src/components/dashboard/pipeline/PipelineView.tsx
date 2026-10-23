@@ -89,11 +89,11 @@ export function PipelineView() {
         <Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Add customer</Button>
       </Card>
 
-      <div className="flex gap-3 overflow-x-auto pb-2">
+      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-px-3 pb-2 sm:snap-none">
         {stages.map(stage => {
           const cards = visible.filter(customer => stageKeyOf(stages, customer.stage) === stage.key);
           return (
-            <div key={stage.key} className="w-64 shrink-0">
+            <div key={stage.key} className="w-[78vw] max-w-72 shrink-0 snap-start sm:w-64">
               <div className="mb-2 flex items-baseline justify-between px-1" title={stage.label_am || undefined}>
                 <span className={cn('text-xs font-semibold uppercase tracking-wide', stageTone(stages, stage.key))}>{stage.label}</span>
                 <span className="text-xs text-muted">{cards.length}</span>
@@ -207,7 +207,7 @@ function CustomerModal({ id, stages, onClose, onChanged }: { id: string; stages:
       {!data || !draft ? <PageSkeleton /> : (
         <div className="grid gap-6 md:grid-cols-[1fr_1.1fr]">
           <form onSubmit={save} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Stage">
                 <Select value={stageKeyOf(stages, draft.stage)} onChange={event => set('stage', event.target.value)}>
                   {stages.map(stage => <option key={stage.key} value={stage.key}>{stage.label}</option>)}
@@ -218,7 +218,7 @@ function CustomerModal({ id, stages, onClose, onChanged }: { id: string; stages:
               </Field>
             </div>
             <Field label="Name"><Input value={draft.name} onChange={event => set('name', event.target.value)} /></Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Phone"><Input value={draft.phone} onChange={event => set('phone', event.target.value)} type="tel" /></Field>
               <Field label="Email"><Input value={draft.email} onChange={event => set('email', event.target.value)} type="email" /></Field>
             </div>
@@ -286,7 +286,7 @@ function AddCustomerModal({ onClose, onAdded }: { onClose: () => void; onAdded: 
       footer={<><Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button><Button type="submit" form="add-customer" loading={busy}>Add</Button></>}>
       <form id="add-customer" onSubmit={submit} className="space-y-3">
         <Field label="Name *"><Input value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} required autoFocus /></Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Phone"><Input value={form.phone} onChange={event => setForm({ ...form, phone: event.target.value })} type="tel" placeholder="09…" /></Field>
           <Field label="Email"><Input value={form.email} onChange={event => setForm({ ...form, email: event.target.value })} type="email" /></Field>
         </div>

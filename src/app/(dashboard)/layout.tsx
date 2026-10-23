@@ -6,8 +6,10 @@ import { loadMenu } from '@/lib/menu';
 import { DashboardProvider } from '@/components/dashboard/DashboardContext';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { Topbar } from '@/components/dashboard/Topbar';
+import { NavDrawerProvider } from '@/components/dashboard/NavDrawer';
 import { RoleGate } from '@/components/dashboard/RoleGate';
 import { APP_NAME } from '@/constants';
+import { brandStyle, cleanBrand } from '@/lib/brand';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +27,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     : [{ notifications: '0', inbox: '0' }];
 
   const menu = business ? await loadMenu(business.id) : [];
+  const [brandRow] = business ? await query<{ brand: unknown }>('select brand from businesses where id = $1', [business.id]) : [];
+  const brand = cleanBrand(brandRow?.brand);
 
   return (
     <DashboardProvider value={{
@@ -36,19 +40,23 @@ export default async function DashboardLayout({ children }: { children: React.Re
       unreadNotifications: Number(counts.notifications),
       unreadInbox: Number(counts.inbox),
       menu,
+      brand,
     }}>
-      <div className="flex min-h-screen bg-ink-900">
+      <NavDrawerProvider>
+      {/* data-theme + the validated --accent* variables restyle everything inside (globals.css). */}
+      <div data-theme={brand.theme} style={brandStyle(brand)} className="flex min-h-screen bg-ink-900 text-gray-100">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />
           {business && !business.is_active && (
-            <div role="alert" className="border-b border-crimson/30 bg-crimson/10 px-6 py-2.5 text-sm text-crimson-bright">
+            <div role="alert" className="border-b border-crimson/30 bg-crimson/10 px-4 py-2.5 text-sm text-crimson-bright sm:px-6">
               Your business has been deactivated by the {APP_NAME} team — your storefront, widgets, website and AI agent are offline. Contact support to restore it.
             </div>
           )}
-          <main className="flex-1 p-6"><RoleGate>{children}</RoleGate></main>
+          <main className="min-w-0 flex-1 p-3 sm:p-6"><RoleGate>{children}</RoleGate></main>
         </div>
       </div>
+      </NavDrawerProvider>
     </DashboardProvider>
   );
 }

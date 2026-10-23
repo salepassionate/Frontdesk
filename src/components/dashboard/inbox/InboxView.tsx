@@ -73,7 +73,7 @@ export function InboxView() {
 
   const open = list.chats.find(chat => chat.chat_id === openId) ?? null;
   return (
-    <Card className="flex h-[calc(100vh-8.5rem)] min-h-[480px] overflow-hidden">
+    <Card className="flex h-[calc(100dvh-6rem)] min-h-[420px] sm:h-[calc(100dvh-8.5rem)] sm:min-h-[480px] overflow-hidden">
       <aside className={cn('w-full shrink-0 flex-col border-ink-700 md:flex md:w-80 md:border-r', open ? 'hidden' : 'flex')}>
         <div className="border-b border-ink-700 px-4 py-3 text-xs text-muted">{list.chats.length} chat{list.chats.length === 1 ? '' : 's'} · newest first</div>
         <ul className="flex-1 overflow-y-auto">

@@ -2,23 +2,40 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Activity, Building2, ChevronRight, LogOut } from 'lucide-react';
+import { Activity, Building2, ChevronRight, LogOut, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { cn, initials } from '@/lib/utils';
 import { APP_NAME, ROLE_LABELS } from '@/constants';
 import { isActive, resolveNav, type NavItem } from './nav';
 import { useDashboard } from './DashboardContext';
+import { useNavDrawer } from './NavDrawer';
 
-export function BrandMark({ caption = 'AI PLATFORM' }: { caption?: string }) {
+/**
+ * Product mark. With `name`/`logo` (a shop's branding) it shows those instead of the CallFlow
+ * wordmark and keeps only a small "powered by" caption.
+ */
+export function BrandMark({ caption = 'AI PLATFORM', name, logo }: { caption?: string; name?: string; logo?: string }) {
+  const branded = Boolean(name || logo);
   const [first, second] = APP_NAME.replace(' AI', '').match(/[A-Z][a-z]+/g) ?? ['Call', 'Flow'];
   return (
-    <div className="flex items-center gap-3">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-crimson text-white shadow-glow-sm">
-        <Building2 className="h-5 w-5" />
-      </span>
-      <div className="leading-tight">
-        <div className="text-[15px] font-bold text-white">{first}<span className="text-crimson-bright">{second}</span> AI</div>
-        <div className="text-[10px] font-semibold tracking-[0.18em] text-muted">{caption}</div>
+    <div className="flex min-w-0 items-center gap-3">
+      {logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logo} alt="" className="h-9 w-9 shrink-0 rounded-lg bg-ink-800 object-contain" />
+      ) : (
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-crimson text-white shadow-glow-sm">
+          <Building2 className="h-5 w-5" />
+        </span>
+      )}
+      <div className="min-w-0 leading-tight">
+        {name ? (
+          <div className="truncate text-[15px] font-bold text-white">{name}</div>
+        ) : logo ? null : (
+          <div className="text-[15px] font-bold text-white">{first}<span className="text-crimson-bright">{second}</span> AI</div>
+        )}
+        <div className="text-[10px] font-semibold tracking-[0.18em] text-muted">
+          {branded ? `POWERED BY ${APP_NAME.replace(' AI', '').toUpperCase()}` : caption}
+        </div>
       </div>
     </div>
   );
@@ -33,8 +50,8 @@ function NavLink({ item, nested = false }: { item: NavItem; nested?: boolean }) 
   return (
     <Link href={item.href}
       className={cn(
-        'group relative flex items-center gap-3 rounded-[10px] border px-3 py-2 text-[13px] transition',
-        nested && 'ml-6 py-1.5',
+        'group relative flex items-center gap-3 rounded-[10px] border px-3 py-2.5 text-[13px] transition lg:py-2',
+        nested && 'ml-6 py-2 lg:py-1.5',
         active ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-transparent text-gray-400 hover:bg-white/5 hover:text-gray-200',
       )}>
       {active && <span className="absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r bg-crimson-bright" />}
@@ -48,7 +65,8 @@ function NavLink({ item, nested = false }: { item: NavItem; nested?: boolean }) 
 
 export function Sidebar() {
   const router = useRouter();
-  const { business, menu } = useDashboard();
+  const { business, menu, brand } = useDashboard();
+  const drawer = useNavDrawer();
 
   async function signOut() {
     await api('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
@@ -56,8 +74,22 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="sticky top-0 flex h-screen w-[245px] shrink-0 flex-col border-r border-ink-700 bg-sidebar-gradient">
-      <div className="px-5 pb-4 pt-5"><BrandMark /></div>
+    <>
+      {/* Phone: the sidebar is an off-canvas drawer opened from the Topbar's menu button. */}
+      {drawer.open && <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" onClick={() => drawer.setOpen(false)} aria-hidden="true" />}
+    <aside id="app-sidebar" aria-label="Main navigation"
+      className={cn(
+        'fixed inset-y-0 left-0 z-50 flex h-dvh w-[270px] max-w-[85vw] shrink-0 flex-col border-r border-ink-700 bg-sidebar-gradient transition-[transform,visibility] duration-200',
+        'lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-[245px] lg:max-w-none lg:translate-x-0 lg:visible',
+        drawer.open ? 'translate-x-0' : '-translate-x-full invisible',
+      )}>
+      <div className="flex items-center justify-between gap-2 px-5 pb-4 pt-5">
+        <BrandMark name={brand.display_name || (brand.logo_url ? business?.name : undefined)} logo={brand.logo_url || undefined} />
+        <button type="button" onClick={() => drawer.setOpen(false)} aria-label="Close menu"
+          className="-mr-2 rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white lg:hidden">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
       {business && (
         <div className="mx-4 mb-3 flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-800/80 p-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-crimson to-purple-600 text-xs font-bold text-white">
@@ -93,9 +125,10 @@ export function Sidebar() {
         ))}
       </nav>
       <button onClick={() => void signOut()}
-        className="mx-4 mb-4 flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13px] text-gray-400 transition hover:bg-white/5 hover:text-white">
+        className="mx-4 mb-4 flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13px] lg:py-2 text-gray-400 transition hover:bg-white/5 hover:text-white">
         <LogOut className="h-4 w-4" /> Sign Out
       </button>
     </aside>
+    </>
   );
 }

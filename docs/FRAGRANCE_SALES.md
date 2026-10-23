@@ -284,6 +284,7 @@ Nothing about a shop's products, stages, wording or AI is fixed in code any more
 | Languages offered, currency name per language | Settings → Bot messages | `businesses.languages`, `currency_names` |
 | The shop's own AI: model, fallbacks, temperature, own Google AI key (encrypted), tuning (history, results, album, memory delay, assistant limit) | Agent Studio → Configure | `agents.llm_*`, `businesses.ai_api_key`, `bot_settings` |
 | Which dashboard pages show, their section and order (platform default per industry, owner override) | Settings → Menu | `nav_defaults`, `business_nav` (`db/menu.sql`) |
+| Name, logo, accent colour and light/dark theme of the dashboard | Settings → Branding | `businesses.brand` (`db/branding.sql`) |
 | Platform defaults for all of the above | Admin → System | `system_settings` |
 | Which tools the AI may use | Agent Studio skills | `skills.enables_tools` |
 
