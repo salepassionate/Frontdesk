@@ -11,6 +11,7 @@ export async function GET() {
       `select delivery_fee::float as delivery_fee, free_delivery_over::float as free_delivery_over, payment_instructions,
               chat_language, owner_language, takeover_hours,
               discount_mode, max_discount_pct::float as max_discount_pct, review_after_days,
+              marketing_gap_days, refill_after_days,
               telegram_owner_chat_id is not null as owner_linked, telegram_owner_code as owner_code
        from businesses where id = $1`,
       [business.id],
@@ -66,13 +67,23 @@ export async function PATCH(request: Request) {
     if (reviewDays !== null && (!Number.isInteger(reviewDays) || reviewDays < 0 || reviewDays > 30)) {
       throw new HttpError(400, 'Ask for a rating 0 to 30 days after delivery.');
     }
+    // Campaigns with consent (db/campaigns.sql); missing keeps the current setting.
+    const gapDays = body.marketing_gap_days === undefined || body.marketing_gap_days === '' ? null : Number(body.marketing_gap_days);
+    if (gapDays !== null && (!Number.isInteger(gapDays) || gapDays < 1 || gapDays > 30)) {
+      throw new HttpError(400, 'Marketing messages: at most one every 1 to 30 days.');
+    }
+    const refillDays = body.refill_after_days === undefined || body.refill_after_days === '' ? null : Number(body.refill_after_days);
+    if (refillDays !== null && (!Number.isInteger(refillDays) || refillDays < 0 || refillDays > 365)) {
+      throw new HttpError(400, 'Refill reminders: 0 (off) to 365 days after delivery.');
+    }
     await query(
       `update businesses set delivery_fee = $2, free_delivery_over = $3, payment_instructions = $4,
          chat_language = coalesce($5, chat_language), owner_language = coalesce($6, owner_language),
          takeover_hours = coalesce($7, takeover_hours), discount_mode = coalesce($8, discount_mode),
-         max_discount_pct = coalesce($9, max_discount_pct), review_after_days = coalesce($10, review_after_days), updated_at = now()
+         max_discount_pct = coalesce($9, max_discount_pct), review_after_days = coalesce($10, review_after_days),
+         marketing_gap_days = coalesce($11, marketing_gap_days), refill_after_days = coalesce($12, refill_after_days), updated_at = now()
        where id = $1`,
-      [business.id, deliveryFee, freeOver, instructions, chatLanguage, ownerLanguage, takeoverHours, discountMode, maxDiscount, reviewDays],
+      [business.id, deliveryFee, freeOver, instructions, chatLanguage, ownerLanguage, takeoverHours, discountMode, maxDiscount, reviewDays, gapDays, refillDays],
     );
     return ok({ delivery_fee: deliveryFee, free_delivery_over: freeOver, payment_instructions: instructions });
   } catch (error) { return fail(error); }

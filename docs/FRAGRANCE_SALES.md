@@ -205,6 +205,35 @@ Owner ─ Frontdesk dashboard (Orders, Catalog, Settings) ─────┘
     to the team with 🙋 Take over.
   - The average rating is shown on the Orders page.
 
+## Campaigns with consent (`db/campaigns.sql`, `AIReceptionist/receptionist/telegram_campaigns.py`)
+
+- **Consent first.** `telegram_chats.marketing_consent` is `unknown`, `yes` or `no`.
+  - The bot asks **once**, after a confirmed order or a good rating, with
+    🔔 *Yes, tell me / No thanks*. Only `yes` buyers get campaigns and refill reminders.
+  - **"stop"** (also /stop, አቁም, በቃ…) switches marketing off immediately; the code answers it,
+    not the AI. **/subscribe** switches it back on.
+  - A buyer who blocked the bot (Telegram 403) is switched off automatically.
+- **Frequency cap.** A buyer gets at most one marketing message every
+  `businesses.marketing_gap_days` (default 3).
+- **Campaigns** (Dashboard › Campaigns):
+  - The owner writes the message in English and/or Amharic (`{name}` becomes the buyer's first
+    name) and picks featured products; the first one's photo is attached. There are templates
+    for new arrivals and Ethiopian holidays.
+  - Audience: **all subscribers**, **matching taste** (remembered likes/interests vs the
+    featured products' family, notes and names), or **bought before** (also matched by name,
+    so re-added products still count).
+  - `campaign_audience()` decides who gets it. The dashboard's preview and the actual sending
+    use the same function.
+  - The worker sends due campaigns every ~30 s, logs each message in `marketing_messages`, and
+    saves it in the chat history so the AI knows what a reply refers to.
+- **Back in stock.** When a buyer asks to be told when something returns, the AI must call
+  `notify_when_available` (`stock_alerts`); promising without calling it is forbidden by the
+  rules. The buyer gets one message when stock comes back.
+- **Refill reminders.** `businesses.refill_after_days` after delivery (0 = off), once per
+  order, consented buyers only.
+- **Results** (Dashboard › Campaigns): subscribers, opt-outs, messages sent, replies within 3
+  days, and orders within 7 days of a message.
+
 ## Product data
 
 Catalog item `details` (key/value) hold the scent facts the AI uses:

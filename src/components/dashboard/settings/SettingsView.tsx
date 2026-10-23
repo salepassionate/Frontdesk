@@ -355,6 +355,7 @@ type OrderSettings = {
   delivery_fee: number; free_delivery_over: number | null; payment_instructions: string; owner_linked: boolean; owner_code: string;
   chat_language: 'am' | 'en'; owner_language: 'am' | 'en'; takeover_hours: number;
   discount_mode: 'never' | 'ask_team' | 'up_to'; max_discount_pct: number; review_after_days: number;
+  marketing_gap_days: number; refill_after_days: number;
 };
 
 const CHAT_LANGUAGES = [{ id: 'am', label: 'Amharic (አማርኛ)' }, { id: 'en', label: 'English' }];
@@ -370,7 +371,7 @@ function ChatOrderSettings({ bot, owner }: { bot: string; owner: boolean }) {
   const [settings, setSettings] = useState<OrderSettings | null>(null);
   const [draft, setDraft] = useState({
     delivery_fee: '0', free_delivery_over: '', payment_instructions: '', chat_language: 'am', owner_language: 'am', takeover_hours: '4',
-    discount_mode: 'never', max_discount_pct: '5', review_after_days: '2',
+    discount_mode: 'never', max_discount_pct: '5', review_after_days: '2', marketing_gap_days: '3', refill_after_days: '0',
   });
   const [busy, setBusy] = useState('');
 
@@ -382,6 +383,7 @@ function ChatOrderSettings({ bot, owner }: { bot: string; owner: boolean }) {
         payment_instructions: loaded.payment_instructions, chat_language: loaded.chat_language, owner_language: loaded.owner_language,
         takeover_hours: String(loaded.takeover_hours), discount_mode: loaded.discount_mode,
         max_discount_pct: loaded.max_discount_pct > 0 ? String(loaded.max_discount_pct) : '5', review_after_days: String(loaded.review_after_days),
+        marketing_gap_days: String(loaded.marketing_gap_days), refill_after_days: String(loaded.refill_after_days),
       });
     }).catch(issue => toast.error(errorMessage(issue)));
   }, [toast]);
@@ -459,6 +461,13 @@ function ChatOrderSettings({ bot, owner }: { bot: string; owner: boolean }) {
           ) : <div className="hidden md:block" />}
           <Field label="Ask for a rating after delivery (days)" hint="The AI asks buyers to rate their order 1–5 stars; low ratings alert your team. 0 = don't ask.">
             <Input type="number" min={0} max={30} step={1} value={draft.review_after_days} onChange={event => setDraft({ ...draft, review_after_days: event.target.value })} required />
+          </Field>
+          <div className="hidden md:block" />
+          <Field label="Marketing: at most one message per buyer every N days" hint="Only buyers who said yes to updates get these; they can say stop anytime.">
+            <Input type="number" min={1} max={30} step={1} value={draft.marketing_gap_days} onChange={event => setDraft({ ...draft, marketing_gap_days: event.target.value })} required />
+          </Field>
+          <Field label="Refill reminder N days after delivery (0 = off)" hint="Only buyers who said yes to updates get these; they can say stop anytime.">
+            <Input type="number" min={0} max={365} step={1} value={draft.refill_after_days} onChange={event => setDraft({ ...draft, refill_after_days: event.target.value })} required />
           </Field>
           <div className="md:col-span-2"><Button type="submit" loading={busy === 'save'}>{busy !== 'save' && <Check className="h-4 w-4" />} Save order settings</Button></div>
         </form>

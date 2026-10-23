@@ -10,6 +10,8 @@ export type InboxChat = {
   customer_phone: string | null; last_message_at: string; last_text: string | null; last_role: string | null; last_at: string | null;
   unread: number; mode: 'ai' | 'team'; handled_by: string | null; handled_by_name: string | null; ai_paused_until: string | null;
   intent: string | null; summary: string | null;
+  /** Campaigns with consent (db/campaigns.sql): 'blocked' when the buyer blocked the bot. */
+  consent: 'unknown' | 'yes' | 'no' | 'blocked';
 };
 
 const CHAT_SELECT = `
@@ -19,7 +21,8 @@ const CHAT_SELECT = `
          case when c.ai_paused_until > now() then c.handled_by end as handled_by,
          case when c.ai_paused_until > now() then h.full_name end as handled_by_name,
          case when c.ai_paused_until > now() then c.ai_paused_until end as ai_paused_until,
-         nullif(m.intent, '') as intent, nullif(m.summary, '') as summary
+         nullif(m.intent, '') as intent, nullif(m.summary, '') as summary,
+         case when c.blocked_at is not null then 'blocked' else c.marketing_consent end as consent
   from telegram_chats c
   left join customers cu on cu.id = c.customer_id
   left join users h on h.id = c.handled_by

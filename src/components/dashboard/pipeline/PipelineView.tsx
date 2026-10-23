@@ -9,6 +9,7 @@ import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
+import { ConsentBadge } from '@/components/dashboard/ConsentBadge';
 import { useDashboard } from '@/components/dashboard/DashboardContext';
 import { api } from '@/lib/api';
 import { formatInZone } from '@/lib/dates';
@@ -108,6 +109,7 @@ export function PipelineView() {
                       <span className="flex items-center gap-1">
                         <span className="rounded-full bg-ink-700 px-2 py-0.5">{sourceLabel(customer.source)}</span>
                         {customer.telegram_linked && <span title="On Telegram"><Send className="h-3 w-3 text-sky-400" /></span>}
+                        <ConsentBadge consent={customer.consent} />
                       </span>
                       <span>{ago(customer.last_activity_at)}</span>
                     </div>
@@ -234,7 +236,7 @@ function CustomerModal({ id, onClose, onChanged }: { id: string; onClose: () => 
           <div>
             {data.customer.telegram_linked && (
               <form onSubmit={sendTelegram} className="mb-4 rounded-xl border border-sky-500/30 bg-sky-500/5 p-3">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-sky-300"><Send className="h-3.5 w-3.5" /> Message on Telegram</div>
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-sky-300"><Send className="h-3.5 w-3.5" /> Message on Telegram <ConsentBadge consent={data.customer.consent} className="ml-auto" /></div>
                 <div className="flex gap-2">
                   <Input value={message} onChange={event => setMessage(event.target.value)} placeholder="Write to the buyer…" aria-label="Telegram message" />
                   <Button type="submit" loading={sending} disabled={!message.trim()}>Send</Button>

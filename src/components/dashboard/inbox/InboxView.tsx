@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Bot, Hand, Inbox, Send, UserRound } from 'lucide-react';
+import { ConsentBadge, type Consent } from '@/components/dashboard/ConsentBadge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState, PageSkeleton, Spinner } from '@/components/ui/Feedback';
@@ -21,7 +22,7 @@ type Chat = {
   chat_id: string; first_name: string; username: string; customer_id: string | null; customer_name: string | null;
   customer_phone: string | null; last_message_at: string; last_text: string | null; last_role: Role | null; last_at: string | null;
   unread: number; mode: 'ai' | 'team'; handled_by: string | null; handled_by_name: string | null; ai_paused_until: string | null;
-  intent: string | null; summary: string | null;
+  intent: string | null; summary: string | null; consent: Consent;
 };
 type Role = 'user' | 'assistant' | 'team';
 type Message = { id: string; role: Role; text: string; at: string; sent_by_name: string | null };
@@ -98,6 +99,7 @@ export function InboxView() {
                       ? <StatusPill tone="amber" className="px-2 text-[10px] normal-case">{chat.handled_by_name ?? 'Team'}</StatusPill>
                       : <StatusPill tone="blue" className="px-2 text-[10px] normal-case">AI</StatusPill>}
                     {chat.intent && INTENTS[chat.intent] && <StatusPill tone="purple" className="px-2 text-[10px] normal-case">{INTENTS[chat.intent]}</StatusPill>}
+                    <ConsentBadge consent={chat.consent} />
                   </span>
                 </span>
               </button>
@@ -191,6 +193,7 @@ function Thread({ chat, list, onBack, onChanged, onError }: {
           <div className="flex items-center gap-2">
             <span className="truncate text-sm font-semibold text-white">{chatName(chat)}</span>
             {chat.customer_id && <Link href="/dashboard/pipeline" className="text-[11px] text-crimson-bright hover:underline">Pipeline</Link>}
+            <ConsentBadge consent={chat.consent} />
           </div>
           {subtitle && <div className="truncate text-xs text-muted">{subtitle}</div>}
         </div>

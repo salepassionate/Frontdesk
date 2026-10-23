@@ -46,6 +46,7 @@ services:
       - ./db/shop_setup.sql:/docker-entrypoint-initdb.d/07-shop-setup.sql:ro
       - ./db/staff.sql:/docker-entrypoint-initdb.d/08-staff.sql:ro
       - ./db/sales_rules.sql:/docker-entrypoint-initdb.d/09-sales-rules.sql:ro
+      - ./db/campaigns.sql:/docker-entrypoint-initdb.d/10-campaigns.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U frontdesk -d frontdesk"]
       interval: 2s
