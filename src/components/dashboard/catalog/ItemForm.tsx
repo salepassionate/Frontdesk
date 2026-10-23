@@ -10,7 +10,7 @@ import { useDashboard } from '@/components/dashboard/DashboardContext';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
-import { ITEM_STATUSES, PRICE_TYPE_LABELS, capitalize, presetFor, type ItemDraft, type ItemType } from './types';
+import { HIGHLIGHTS, ITEM_STATUSES, PRICE_TYPE_LABELS, capitalize, presetFor, type ItemDraft, type ItemType } from './types';
 import {
   attributeValue, isAttributeRow, profileTitle, setAttributeValue, splitMulti, useAttributes, type AttributeDefinition,
 } from './attributes';
@@ -257,6 +257,12 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
         <Field label="Status">
           <Select value={value.status} onChange={event => set('status', event.target.value as ItemDraft['status'])}>
             {ITEM_STATUSES.map(status => <option key={status} value={status}>{capitalize(status)}</option>)}
+          </Select>
+        </Field>
+        <Field label="Highlight" hint="Your AI mentions it when the product fits what the buyer wants — never pushes it.">
+          <Select value={value.highlight ?? ''} onChange={event => set('highlight', event.target.value as ItemDraft['highlight'])}>
+            <option value="">None</option>
+            {Object.entries(HIGHLIGHTS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
           </Select>
         </Field>
       </div>

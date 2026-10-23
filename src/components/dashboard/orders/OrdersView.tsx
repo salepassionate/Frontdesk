@@ -13,7 +13,7 @@ import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn, formatPrice } from '@/lib/utils';
-import { ChatOrders, type SalesOrder } from './ChatOrders';
+import { ChatOrders, type SalesOrder, type SalesRating } from './ChatOrders';
 
 type TrackingEvent = { id: string; type: string; title: string; description: string; location: string; created_at: string };
 type Order = {
@@ -36,12 +36,12 @@ type View = 'chat' | 'store';
 /** Orders (APP_SPEC C7): chat orders from Telegram, and storefront purchases with tracking. */
 export function OrdersView() {
   const toast = useToast();
-  const [chat, setChat] = useState<{ orders: SalesOrder[]; currency: string } | null>(null);
+  const [chat, setChat] = useState<{ orders: SalesOrder[]; currency: string; rating: SalesRating } | null>(null);
   const [view, setView] = useState<View | null>(null);
 
   const loadChat = useCallback(async () => {
     try {
-      const loaded = await api<{ orders: SalesOrder[]; currency: string }>('/api/sales-orders');
+      const loaded = await api<{ orders: SalesOrder[]; currency: string; rating: SalesRating }>('/api/sales-orders');
       setChat(loaded);
       // Chat orders open first once the shop has any.
       setView(current => current ?? (loaded.orders.length ? 'chat' : 'store'));
@@ -63,7 +63,7 @@ export function OrdersView() {
         ]} />
       </div>
       {view === 'chat'
-        ? chat ? <ChatOrders orders={chat.orders} currency={chat.currency} onChanged={loadChat} /> : <PageSkeleton />
+        ? chat ? <ChatOrders orders={chat.orders} currency={chat.currency} rating={chat.rating} onChanged={loadChat} /> : <PageSkeleton />
         : <StoreOrders />}
     </div>
   );

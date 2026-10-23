@@ -19,7 +19,7 @@ import { errorMessage } from '@/lib/errors';
 import { cn, formatServicePrice } from '@/lib/utils';
 import { ChannelImport } from './ChannelImport';
 import { ImportModal } from './ImportModal';
-import { ITEM_STATUSES, capitalize, typeLabel, type CatalogItem } from './types';
+import { HIGHLIGHTS, ITEM_STATUSES, capitalize, typeLabel, type CatalogItem } from './types';
 
 /** Catalog list (APP_SPEC C3): stats, filters, rows with storefront toggle, Excel import. */
 export function CatalogView() {
@@ -121,6 +121,7 @@ export function CatalogView() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Link href={`/dashboard/catalog/${item.id}`} className="truncate text-sm font-semibold text-white hover:underline">{item.title}</Link>
                     <StatusPill tone={item.item_type === 'product' ? 'orange' : item.item_type === 'listing' ? 'blue' : 'red'}>{typeLabel(industry, item.item_type)}</StatusPill>
+                    {item.highlight && <StatusPill tone={HIGHLIGHTS[item.highlight].tone}>{HIGHLIGHTS[item.highlight].label}</StatusPill>}
                   </div>
                   <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
                     {item.category && <span className="inline-flex items-center gap-1"><Tag className="h-3 w-3" />{item.category}</span>}

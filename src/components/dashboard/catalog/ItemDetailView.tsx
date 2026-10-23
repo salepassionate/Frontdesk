@@ -17,9 +17,10 @@ import { errorMessage } from '@/lib/errors';
 import { cn, formatServicePrice } from '@/lib/utils';
 import { ItemForm, PhotoPicker } from './ItemForm';
 import { LinksCard } from './LinksCard';
+import { PromotionsCard } from './PromotionsCard';
 import { VariantsCard } from './VariantsCard';
 import { attributeValue, isAttributeRow, profileTitle, splitMulti, useAttributes } from './attributes';
-import { ITEM_STATUSES, PRICE_TYPE_LABELS, capitalize, typeLabel, type CatalogItem, type ItemDraft, type ItemStatus } from './types';
+import { HIGHLIGHTS, ITEM_STATUSES, PRICE_TYPE_LABELS, capitalize, typeLabel, type CatalogItem, type ItemDraft, type ItemStatus } from './types';
 
 /** Item Detail (APP_SPEC C5): gallery, description, features, details, status, AI agent, Edit modal. */
 export function ItemDetailView({ id }: { id: string }) {
@@ -106,6 +107,7 @@ export function ItemDetailView({ id }: { id: string }) {
                 <div className="absolute left-3 top-3 flex gap-2">
                   <StatusPill status={item.status} dot className="bg-black/60" />
                   {item.is_featured && <StatusPill tone="amber" className="bg-black/60"><Star className="h-3 w-3" /> Featured</StatusPill>}
+                  {item.highlight && <StatusPill tone={HIGHLIGHTS[item.highlight].tone} className="bg-black/60">{HIGHLIGHTS[item.highlight].label}</StatusPill>}
                 </div>
                 <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-0.5 text-xs text-white">{typeLabel(industry, item.item_type)}</span>
               </div>
@@ -134,6 +136,7 @@ export function ItemDetailView({ id }: { id: string }) {
           </Card>
 
           <VariantsCard itemId={item.id} currency={currency} />
+          <PromotionsCard itemId={item.id} currency={currency} canEdit={canEdit} />
 
           <Card className="p-5">
             <h3 className="label-caps mb-2">Description</h3>

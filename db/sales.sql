@@ -165,47 +165,7 @@ language sql stable as $$
 	from businesses b where b.id = p_business
 $$;
 
--- The buyer pressed Confirm on a draft. Prices are re-read and stock is
--- re-checked (not reserved). Returns the new status; raises
--- 'order_not_found', 'order_not_draft:<status>', 'out_of_stock:<line>' or 'unavailable:<line>'.
-create or replace function sales_order_confirm(p_order uuid, p_business uuid) returns text
-language plpgsql as $$
-declare
-	o sales_orders;
-	line record;
-	sub numeric := 0;
-	next_status text;
-begin
-	select * into o from sales_orders where id = p_order and business_id = p_business for update;
-	if not found then raise exception 'order_not_found'; end if;
-	if o.status <> 'draft' then raise exception 'order_not_draft:%', o.status; end if;
-	for line in
-		select l.id, l.title, l.variant_label, l.quantity, v.price, v.stock, v.is_active, i.status as item_status
-		from sales_order_items l
-		left join catalog_variants v on v.id = l.variant_id
-		left join catalog_items i on i.id = l.item_id
-		where l.order_id = p_order
-	loop
-		if line.price is null or not line.is_active or line.item_status is distinct from 'active' then
-			raise exception 'unavailable:% %', line.title, line.variant_label;
-		end if;
-		if line.stock < line.quantity then
-			raise exception 'out_of_stock:% %', line.title, line.variant_label;
-		end if;
-		update sales_order_items set unit_price = line.price, line_total = line.price * line.quantity where id = line.id;
-		sub := sub + line.price * line.quantity;
-	end loop;
-	-- Template placeholders (09XX XXX XXX) are not real instructions yet: nothing to pay upfront then.
-	next_status := case when exists (select 1 from businesses where id = p_business and payment_instructions <> '' and payment_instructions !~ 'XX')
-	                    then 'awaiting_payment' else 'pending_review' end;
-	update sales_orders set status = next_status, subtotal = sub,
-		delivery_fee = sales_delivery_fee(p_business, sub, o.delivery_method),
-		total = sub + sales_delivery_fee(p_business, sub, o.delivery_method),
-		confirmed_at = now(), updated_at = now()
-	where id = p_order;
-	insert into sales_order_events (order_id, kind, title, actor) values (p_order, 'confirmed', 'Buyer confirmed the order', 'buyer');
-	return next_status;
-end $$;
+-- sales_order_confirm (the buyer pressed Confirm) lives in db/sales_rules.sql, with promotions and discounts.
 
 -- The owner approves (stock is taken, all or nothing) or rejects an order.
 -- Returns the new status; raises 'order_not_found', 'order_not_reviewable:<status>' or 'out_of_stock:<line>'.

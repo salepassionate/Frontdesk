@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   Ban, Check, CheckCircle2, ChevronDown, Clock, CreditCard, ExternalLink, FileText, History, MapPin,
-  MessageCircle, Package, PackageCheck, Phone, RefreshCw, ShoppingBag, Store, Truck, X,
+  MessageCircle, Package, PackageCheck, Phone, RefreshCw, ShoppingBag, Star, Store, Truck, X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -21,28 +21,41 @@ import { useDashboard } from '../DashboardContext';
 // Orders the AI prepared in a Telegram chat (db/sales.sql). The owner checks
 // the payment screenshot, then approves (stock is taken) or rejects.
 
-type Line = { id: string; title: string; variant_label: string; quantity: number; unit_price: number; line_total: number };
+type Line = {
+  id: string; title: string; variant_label: string; quantity: number; unit_price: number; list_price: number | null; promo_name: string; line_total: number;
+};
 type Proof = { id: string; kind: 'image' | 'pdf'; url: string; created_at: string };
 type OrderEvent = { id: string; kind: string; title: string; detail: string; actor: string; at: string };
 export type SalesOrder = {
   id: string; order_number: string; channel: string; has_chat: boolean; status: string; customer_name: string; customer_phone: string;
   delivery_method: 'delivery' | 'pickup'; delivery_address: string; delivery_notes: string; payment_method: string;
-  subtotal: number; delivery_fee: number; total: number; currency: string; review_note: string; created_at: string;
+  subtotal: number; delivery_fee: number; discount_pct: number; discount_amount: number; discount_reason: string;
+  total: number; currency: string; review_note: string; created_at: string;
   items: Line[]; proofs: Proof[]; events: OrderEvent[];
+  review: { rating: number; comment: string; answered_at: string } | null;
 };
-type Filter = 'all' | 'awaiting_payment' | 'pending_review' | 'approved' | 'rejected' | 'fulfilled' | 'cancelled';
+export type SalesRating = { average: number | null; count: number };
+type Filter = 'all' | 'awaiting_payment' | 'pending_review' | 'approved' | 'out_for_delivery' | 'ready_for_pickup' | 'rejected' | 'fulfilled' | 'cancelled';
+type Progress = 'out_for_delivery' | 'ready_for_pickup' | 'fulfilled';
 type Review = { order: SalesOrder; approve: boolean };
 
-const FILTERS: Filter[] = ['all', 'pending_review', 'awaiting_payment', 'approved', 'fulfilled', 'rejected', 'cancelled'];
-const TONES: Record<string, 'amber' | 'orange' | 'green' | 'red' | 'blue' | 'gray'> = {
-  awaiting_payment: 'amber', pending_review: 'orange', approved: 'green', rejected: 'red', fulfilled: 'blue', cancelled: 'gray',
+const FILTERS: Filter[] = ['all', 'pending_review', 'awaiting_payment', 'approved', 'out_for_delivery', 'ready_for_pickup', 'fulfilled', 'rejected', 'cancelled'];
+const TONES: Record<string, 'amber' | 'orange' | 'green' | 'red' | 'blue' | 'gray' | 'indigo' | 'purple'> = {
+  awaiting_payment: 'amber', pending_review: 'orange', approved: 'green', out_for_delivery: 'indigo', ready_for_pickup: 'purple',
+  rejected: 'red', fulfilled: 'blue', cancelled: 'gray',
 };
+// Sold orders: approved and everything on the way to the buyer.
+const SOLD = ['approved', 'out_for_delivery', 'ready_for_pickup', 'fulfilled'];
+const inProgress = (status: string) => status === 'out_for_delivery' || status === 'ready_for_pickup';
+const stars = (rating: number) => '★'.repeat(rating) + '☆'.repeat(5 - rating);
 const ACTORS: Record<string, string> = { ai: 'AI', buyer: 'Buyer', owner_telegram: 'Owner on Telegram', dashboard: 'Dashboard' };
 const statusLabel = (status: string) => (status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1).replaceAll('_', ' '));
 const reviewable = (status: string) => status === 'awaiting_payment' || status === 'pending_review';
 const when = (at: string) => new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-export function ChatOrders({ orders, currency, onChanged }: { orders: SalesOrder[]; currency: string; onChanged: () => Promise<void> }) {
+export function ChatOrders({ orders, currency, rating, onChanged }: {
+  orders: SalesOrder[]; currency: string; rating?: SalesRating; onChanged: () => Promise<void>;
+}) {
   const toast = useToast();
   const [filter, setFilter] = useState<Filter>('all');
   const [review, setReview] = useState<Review | null>(null);
@@ -54,7 +67,7 @@ export function ChatOrders({ orders, currency, onChanged }: { orders: SalesOrder
 
   const visible = filter === 'all' ? orders : orders.filter(order => order.status === filter);
   const toReview = orders.filter(order => reviewable(order.status)).length;
-  const revenue = orders.filter(order => order.status === 'approved' || order.status === 'fulfilled').reduce((sum, order) => sum + order.total, 0);
+  const revenue = orders.filter(order => SOLD.includes(order.status)).reduce((sum, order) => sum + order.total, 0);
 
   async function submitReview() {
     if (!review) return;
@@ -71,11 +84,15 @@ export function ChatOrders({ orders, currency, onChanged }: { orders: SalesOrder
     finally { setBusy(false); }
   }
 
-  async function move(order: SalesOrder, status: 'fulfilled' | 'cancelled') {
+  async function move(order: SalesOrder, status: Progress | 'cancelled') {
     setBusy(true);
     try {
-      await api(`/api/sales-orders/${order.id}`, { method: 'PATCH', body: { status } });
-      toast.success(`Order ${order.order_number} ${status}`);
+      const result = await api<{ status: string; notified: boolean; warning: string }>(
+        `/api/sales-orders/${order.id}`, { method: 'PATCH', body: { status } },
+      );
+      const done = `Order ${order.order_number} ${statusLabel(status).toLowerCase()}`;
+      if (result.warning) toast.error(done, result.warning);
+      else toast.success(done, result.notified ? 'The buyer was told on Telegram' : undefined);
       setCancelling(null);
       await onChanged();
     } catch (issue) { toast.error(errorMessage(issue)); }
@@ -84,11 +101,13 @@ export function ChatOrders({ orders, currency, onChanged }: { orders: SalesOrder
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <KpiCard icon={Package} tint="red" value={orders.length} label="Chat Orders" />
         <KpiCard icon={Clock} tint="orange" value={toReview} label="To Review" />
         <KpiCard icon={CheckCircle2} tint="green" value={orders.filter(order => order.status === 'approved').length} label="Approved" />
-        <KpiCard icon={CreditCard} tint="blue" value={formatPrice(revenue, currency)} label="Revenue" hint="Approved + fulfilled" />
+        <KpiCard icon={CreditCard} tint="blue" value={formatPrice(revenue, currency)} label="Revenue" hint="Approved to delivered" />
+        <KpiCard icon={Star} tint="amber" value={rating?.average != null ? `${rating.average.toFixed(1)} ★` : '—'} label="Average rating"
+          hint={rating?.count ? `${rating.count} rating${rating.count > 1 ? 's' : ''} · last 90 days` : 'No ratings in the last 90 days'} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -108,7 +127,7 @@ export function ChatOrders({ orders, currency, onChanged }: { orders: SalesOrder
       ) : visible.map(order => (
         <SalesOrderCard key={order.id} order={order} busy={busy} canManage={canManage}
           onReview={approve => { setNote(''); setReview({ order, approve }); }}
-          onFulfil={() => void move(order, 'fulfilled')} onCancel={() => setCancelling(order)} />
+          onProgress={status => void move(order, status)} onCancel={() => setCancelling(order)} />
       ))}
 
       {review && (
@@ -140,8 +159,8 @@ export function ChatOrders({ orders, currency, onChanged }: { orders: SalesOrder
   );
 }
 
-function SalesOrderCard({ order, busy, canManage, onReview, onFulfil, onCancel }: {
-  order: SalesOrder; busy: boolean; canManage: boolean; onReview: (approve: boolean) => void; onFulfil: () => void; onCancel: () => void;
+function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel }: {
+  order: SalesOrder; busy: boolean; canManage: boolean; onReview: (approve: boolean) => void; onProgress: (status: Progress) => void; onCancel: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<Proof | null>(null);
@@ -191,12 +210,26 @@ function SalesOrderCard({ order, busy, canManage, onReview, onFulfil, onCancel }
           {order.items.map(line => (
             <li key={line.id} className="flex items-center justify-between gap-3 px-3 py-2">
               <span className="text-gray-200"><span className="text-gray-500">{line.quantity} ×</span> {line.title}{line.variant_label && <span className="text-gray-400"> · {line.variant_label}</span>}</span>
-              <span className="whitespace-nowrap text-gray-100">{money(line.line_total)}</span>
+              <span className="text-right">
+                <span className="block whitespace-nowrap text-gray-100">
+                  {line.list_price != null && line.list_price > line.unit_price && (
+                    <span className="mr-1.5 text-xs text-gray-500 line-through">{money(line.list_price * line.quantity)}</span>
+                  )}
+                  {money(line.line_total)}
+                </span>
+                {line.promo_name && <span className="block text-[11px] text-amber-400">{line.promo_name}</span>}
+              </span>
             </li>
           ))}
         </ul>
         <dl className="space-y-1 border-t border-ink-700 px-3 py-2 text-sm">
           <div className="flex justify-between text-gray-400"><dt>Subtotal</dt><dd>{money(order.subtotal)}</dd></div>
+          {order.discount_amount > 0 && (
+            <div className="flex justify-between gap-3 text-amber-400">
+              <dt>Discount {order.discount_pct}%{order.discount_reason && <span className="text-xs text-gray-500"> · {order.discount_reason}</span>}</dt>
+              <dd className="whitespace-nowrap">−{money(order.discount_amount)}</dd>
+            </div>
+          )}
           <div className="flex justify-between text-gray-400"><dt>Delivery</dt><dd>{order.delivery_fee ? money(order.delivery_fee) : 'Free'}</dd></div>
           <div className="flex justify-between font-semibold text-white"><dt>Total</dt><dd>{money(order.total)}</dd></div>
         </dl>
@@ -222,6 +255,14 @@ function SalesOrderCard({ order, busy, canManage, onReview, onFulfil, onCancel }
         </div>
       )}
 
+      {order.review && (
+        <div className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-sm">
+          <span className="label-caps mr-2">Buyer rating</span>
+          <span className="text-amber-400" aria-label={`${order.review.rating} out of 5 stars`}>{stars(order.review.rating)}</span>
+          {order.review.comment && <span className="ml-2 text-gray-300">“{order.review.comment}”</span>}
+        </div>
+      )}
+
       {order.review_note && (
         <div className="mt-4 rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-sm">
           <span className="label-caps mr-2">Review note</span><span className="text-gray-300">{order.review_note}</span>
@@ -240,9 +281,9 @@ function SalesOrderCard({ order, busy, canManage, onReview, onFulfil, onCancel }
             {order.events.map(event => (
               <li key={event.id} className="flex items-start gap-3">
                 <span className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
-                  event.kind === 'approved' || event.kind === 'fulfilled' ? 'bg-green-500/20 text-green-400'
+                  event.kind === 'approved' || event.kind === 'fulfilled' || inProgress(event.kind) ? 'bg-green-500/20 text-green-400'
                     : event.kind === 'rejected' || event.kind === 'cancelled' ? 'bg-crimson/20 text-crimson-bright' : 'bg-blue-500/20 text-blue-400')}>
-                  {event.kind === 'fulfilled' ? <Truck className="h-4 w-4" /> : event.kind === 'approved' ? <CheckCircle2 className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
+                  {event.kind === 'fulfilled' || inProgress(event.kind) ? <Truck className="h-4 w-4" /> : event.kind === 'approved' ? <CheckCircle2 className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium text-white">{event.title}</div>
@@ -255,14 +296,23 @@ function SalesOrderCard({ order, busy, canManage, onReview, onFulfil, onCancel }
         )}
       </div>
 
-      {canManage && (reviewable(order.status) || order.status === 'approved') && (
+      {canManage && (reviewable(order.status) || order.status === 'approved' || inProgress(order.status)) && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink-700 pt-3">
           {reviewable(order.status) && <>
             <Button size="sm" disabled={busy} onClick={() => onReview(true)}><Check className="h-3.5 w-3.5" /> Approve</Button>
             <Button size="sm" variant="danger" disabled={busy} onClick={() => onReview(false)}><X className="h-3.5 w-3.5" /> Reject</Button>
           </>}
-          {order.status === 'approved' && <Button size="sm" variant="blue" disabled={busy} onClick={onFulfil}><PackageCheck className="h-3.5 w-3.5" /> Mark fulfilled</Button>}
-          <Button size="sm" variant="ghost" className="ml-auto" disabled={busy} onClick={onCancel}><Ban className="h-3.5 w-3.5" /> Cancel</Button>
+          {order.status === 'approved' && (
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => onProgress(pickup ? 'ready_for_pickup' : 'out_for_delivery')}>
+              {pickup ? <><Store className="h-3.5 w-3.5" /> Ready for pickup</> : <><Truck className="h-3.5 w-3.5" /> Out for delivery</>}
+            </Button>
+          )}
+          {(order.status === 'approved' || inProgress(order.status)) && (
+            <Button size="sm" variant="blue" disabled={busy} onClick={() => onProgress('fulfilled')}>
+              <PackageCheck className="h-3.5 w-3.5" /> {pickup ? 'Picked up' : 'Delivered'}
+            </Button>
+          )}
+          {!inProgress(order.status) && <Button size="sm" variant="ghost" className="ml-auto" disabled={busy} onClick={onCancel}><Ban className="h-3.5 w-3.5" /> Cancel</Button>}
         </div>
       )}
 

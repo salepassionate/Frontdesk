@@ -10,6 +10,7 @@ export async function GET() {
     const [settings] = await query(
       `select delivery_fee::float as delivery_fee, free_delivery_over::float as free_delivery_over, payment_instructions,
               chat_language, owner_language, takeover_hours,
+              discount_mode, max_discount_pct::float as max_discount_pct, review_after_days,
               telegram_owner_chat_id is not null as owner_linked, telegram_owner_code as owner_code
        from businesses where id = $1`,
       [business.id],
@@ -27,6 +28,8 @@ function amount(value: unknown, label: string, optional = false) {
   }
   return Math.round(number * 100) / 100;
 }
+
+const DISCOUNT_MODES = ['never', 'ask_team', 'up_to'];
 
 /** 'am' | 'en'; missing keeps the current setting. */
 function language(value: unknown) {
@@ -50,12 +53,26 @@ export async function PATCH(request: Request) {
     if (takeoverHours !== null && (!Number.isInteger(takeoverHours) || takeoverHours < 1 || takeoverHours > 72)) {
       throw new HttpError(400, 'Human takeover must be 1 to 72 hours.');
     }
+    // Bargaining and after-sale ratings (db/sales_rules.sql); missing keeps the current setting.
+    const discountMode = body.discount_mode === undefined || body.discount_mode === '' ? null : String(body.discount_mode);
+    if (discountMode !== null && !DISCOUNT_MODES.includes(discountMode)) throw new HttpError(400, 'Choose how the AI handles discounts.');
+    let maxDiscount: number | null = null;
+    if (discountMode === 'up_to') {
+      maxDiscount = Number(body.max_discount_pct);
+      if (!Number.isFinite(maxDiscount) || maxDiscount < 1 || maxDiscount > 50) throw new HttpError(400, 'The largest discount must be 1 to 50%.');
+      maxDiscount = Math.round(maxDiscount * 100) / 100;
+    }
+    const reviewDays = body.review_after_days === undefined || body.review_after_days === '' ? null : Number(body.review_after_days);
+    if (reviewDays !== null && (!Number.isInteger(reviewDays) || reviewDays < 0 || reviewDays > 30)) {
+      throw new HttpError(400, 'Ask for a rating 0 to 30 days after delivery.');
+    }
     await query(
       `update businesses set delivery_fee = $2, free_delivery_over = $3, payment_instructions = $4,
          chat_language = coalesce($5, chat_language), owner_language = coalesce($6, owner_language),
-         takeover_hours = coalesce($7, takeover_hours), updated_at = now()
+         takeover_hours = coalesce($7, takeover_hours), discount_mode = coalesce($8, discount_mode),
+         max_discount_pct = coalesce($9, max_discount_pct), review_after_days = coalesce($10, review_after_days), updated_at = now()
        where id = $1`,
-      [business.id, deliveryFee, freeOver, instructions, chatLanguage, ownerLanguage, takeoverHours],
+      [business.id, deliveryFee, freeOver, instructions, chatLanguage, ownerLanguage, takeoverHours, discountMode, maxDiscount, reviewDays],
     );
     return ok({ delivery_fee: deliveryFee, free_delivery_over: freeOver, payment_instructions: instructions });
   } catch (error) { return fail(error); }

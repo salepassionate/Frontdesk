@@ -1,5 +1,5 @@
 import {
-  BarChart3, Bell, Bot, Calendar, CalendarDays, ClipboardList, Code2, Download, Globe, Headset, Inbox, Lightbulb,
+  BadgePercent, BarChart3, Bell, Bot, Calendar, CalendarDays, ClipboardList, Code2, Download, Globe, Headset, Inbox, Lightbulb,
   KanbanSquare, LayoutGrid, MessageSquare, Package, Settings, ShoppingBag, Sparkles, Store, UserCog, UserPlus, Users, Wand2, type LucideIcon,
 } from 'lucide-react';
 import type { IndustryTerms, Role } from '@/constants';
@@ -30,6 +30,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: '/dashboard', roles: EVERYONE, icon: LayoutGrid, label: fixed('Overview'), title: fixed('Overview'), subtitle: fixed('Business performance at a glance') },
       { href: '/dashboard/analytics', icon: BarChart3, label: fixed('Analytics'), title: fixed('Analytics'), subtitle: fixed('Performance insights & trends') },
       { href: '/dashboard/catalog', roles: EVERYONE, icon: Package, label: fixed('Catalog'), title: fixed('Catalog'), subtitle: fixed('Manage your catalog items') },
+      { href: '/dashboard/promotions', icon: BadgePercent, label: fixed('Promotions'), title: fixed('Promotions'), subtitle: fixed('Discounts your AI offers on Telegram') },
       { href: '/dashboard/storefront', icon: Store, label: fixed('Storefront'), title: fixed('Storefront'), subtitle: fixed('Online inquiries, bookings & orders') },
       { href: '/dashboard/orders', roles: EVERYONE, icon: ShoppingBag, label: fixed('Orders'), title: fixed('Orders'), subtitle: fixed('Purchase orders from customers') },
       { href: '/dashboard/inbox', roles: EVERYONE, icon: Inbox, label: fixed('Inbox'), title: fixed('Inbox'), subtitle: fixed('Telegram chats — watch the AI or answer yourself'), badge: 'inbox' },

@@ -173,6 +173,38 @@ Owner ─ Frontdesk dashboard (Orders, Catalog, Settings) ─────┘
   - The dashboard **Inbox** shows every Telegram chat (AI, customer and team messages) with
     the same Take over / Hand back, and replying there takes the chat over too.
 
+## Sales rules and after-sale care (`db/sales_rules.sql`)
+
+- **Prices are computed only by the database.**
+  - `sales_variant_price(size, quantity)` applies the best running promotion.
+  - `sales_order_totals(order)` computes subtotal, discount, delivery fee and total.
+  - The bot, order confirmation and dashboard all use them; the AI never computes a price.
+- **Bargaining.** Settings › Telegram › *Discounts when buyers ask* (`businesses.discount_mode`):
+  - **Never:** the AI says prices are fixed and offers a smaller size, a promotion or an
+    alternative. This overrides the skill that hands discount requests to the team.
+  - **Ask the team:** a discount request goes to a person (`request_human`).
+  - **Allow up to X%:** the AI may use `offer_discount`, only when the buyer asks or hesitates
+    over price. `sales_order_set_discount` caps it at X%, and confirmation re-checks it.
+- **Highlights** (`catalog_items.highlight`: bestseller, new arrival, staff pick, clearance) are
+  shown to the AI as "the shop's highlight — mention only if it fits", and slightly favoured in
+  search ties.
+- **Promotions** (Dashboard › Promotions): percent off chosen products or everything, with dates
+  and an optional minimum quantity. When several apply, the biggest wins; they never add up.
+  Order lines keep the list price and the promotion's name.
+- **Upsell.** After `add_to_order`, the AI gives one friendly tip: the owner's *goes well with*
+  pairing first, or else a bigger size that is clearly better value per ml. It doesn't repeat
+  the tip if the buyer isn't interested.
+- **Delivery updates.**
+  - After approval, the owner's Telegram message gets **🚚 Out for delivery / 📦 Ready for
+    pickup** and **✅ Delivered** buttons. The dashboard's chat orders have the same steps.
+  - The rules are in `sales_order_advance`. The buyer is told at each step, in their language.
+- **Satisfaction.**
+  - `businesses.review_after_days` (default 2) after delivery, the bot asks the buyer for 1–5
+    stars, once per order (`order_reviews`).
+  - 4–5 stars: a thank-you and an invitation to come back. 1–3 stars: an apology plus an alert
+    to the team with 🙋 Take over.
+  - The average rating is shown on the Orders page.
+
 ## Product data
 
 Catalog item `details` (key/value) hold the scent facts the AI uses:
