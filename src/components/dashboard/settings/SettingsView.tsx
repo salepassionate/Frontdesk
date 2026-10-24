@@ -50,6 +50,15 @@ export function SettingsView() {
   useEffect(() => {
     api<Settings>('/api/settings').then(setSettings).catch(issue => setError(errorMessage(issue)));
   }, []);
+  // Deep links such as /dashboard/settings?tab=fields (from the Catalog) open that tab; the tab is checked
+  // against the ones this role can see, so a link never shows a tab the strip would hide.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('tab');
+    const shared: Tab[] = ['profile', 'hours', 'telegram'];
+    const staff: Tab[] = ['modules', 'messages', 'stages', 'fields', 'menu', 'branding'];
+    const allowed = [...shared, ...(owner ? (['chapa'] as Tab[]) : []), ...(role === 'owner' || role === 'manager' ? staff : [])];
+    if (wanted && (allowed as string[]).includes(wanted)) setTab(wanted as Tab);
+  }, [owner, role]);
 
   if (error) return <Card className="p-6 text-sm text-crimson-bright">{error}</Card>;
   if (!settings) return <PageSkeleton />;

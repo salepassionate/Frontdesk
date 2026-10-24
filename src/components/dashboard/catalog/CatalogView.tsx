@@ -80,6 +80,11 @@ export function CatalogView() {
         <CardHeader icon={Package} title="Catalog" subtitle={`${items.length} items · ${onStorefront} on storefront`}
           action={canEdit && (
             <div className="flex flex-wrap justify-end gap-2">
+              {business?.role !== 'sales' && (
+                <Link href="/dashboard/settings?tab=fields" className="inline-flex h-8 items-center gap-1.5 rounded-field px-3 text-xs font-semibold text-gray-300 transition hover:bg-white/5 hover:text-white max-sm:h-10">
+                  <Tag className="h-4 w-4" /> Customize fields
+                </Link>
+              )}
               <Button size="sm" variant="ghost" onClick={() => setFromChannel(true)}><Send className="h-4 w-4" /> From Telegram channel</Button>
               <Button size="sm" variant="ghost" onClick={() => setImporting(true)}><FileSpreadsheet className="h-4 w-4" /> Import Excel</Button>
               <Button size="sm" onClick={() => router.push('/dashboard/catalog/new')}><Plus className="h-4 w-4" /> Add Item</Button>

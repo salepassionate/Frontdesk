@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
@@ -318,7 +319,10 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
 
       {attributes.length > 0 && (
         <Section title={profileTitle(business?.industry_id ?? '')}>
-          <p className="text-xs text-muted">Your AI uses these to recommend the right product and to describe it honestly.</p>
+          <p className="text-xs text-muted">
+            Your AI uses these to recommend the right product and to describe it honestly.
+            {business?.role !== 'sales' && <> <Link href="/dashboard/settings?tab=fields" className="font-medium text-crimson-bright hover:underline">Add, rename or turn off fields →</Link></>}
+          </p>
           <AiAssist task="product_fields" label="Fill details from photo" acceptLabel="Fill empty fields"
             getInputs={() => (!photos().length ? 'Add a photo first. The AI fills the details from the photo.' : {
               title: value.title, category: value.category, details: knownDetails(), images: photos(),
