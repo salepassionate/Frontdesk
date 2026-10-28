@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Globe } from 'lucide-react';
 import { AuthSplit } from '@/components/auth/AuthSplit';
+import { GoogleButton } from '@/components/auth/GoogleButton';
+import { TelegramButton } from '@/components/auth/TelegramButton';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { api } from '@/lib/api';
@@ -60,14 +62,24 @@ export default function SignupPage() {
       <h2 className="mt-1 text-2xl font-bold text-white">{step === 1 ? 'Create your account' : 'What industry are you in?'}</h2>
       <p className="mt-1 text-sm text-muted">{step === 1 ? 'Start free — no card needed.' : 'We tailor services, FAQs and AI agents to your industry.'}</p>
       {step === 1 ? (
-        <form onSubmit={next} className="mt-7 space-y-4">
-          <Field label="Business name"><Input name="businessName" required minLength={2} maxLength={80} defaultValue={account.businessName} /></Field>
-          <Field label="Email address"><Input name="email" type="email" required autoComplete="email" defaultValue={account.email} /></Field>
-          <Field label="Password"><Input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>
-          <Field label="Confirm password"><Input name="confirm" type="password" required minLength={8} autoComplete="new-password" /></Field>
-          {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
-          <Button type="submit" size="lg" className="w-full">Continue <ArrowRight className="h-4 w-4" /></Button>
-        </form>
+        <div className="mt-7 space-y-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <TelegramButton label="Telegram" />
+            <GoogleButton label="Google" />
+          </div>
+          <div className="relative my-4 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-ink-700" /></div>
+            <span className="relative bg-ink-850 px-2 text-[11px] uppercase tracking-wider text-muted">Or sign up with email</span>
+          </div>
+          <form onSubmit={next} className="space-y-4">
+            <Field label="Business name"><Input name="businessName" required minLength={2} maxLength={80} defaultValue={account.businessName} /></Field>
+            <Field label="Email address"><Input name="email" type="email" required autoComplete="email" defaultValue={account.email} /></Field>
+            <Field label="Password"><Input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>
+            <Field label="Confirm password"><Input name="confirm" type="password" required minLength={8} autoComplete="new-password" /></Field>
+            {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+            <Button type="submit" size="lg" className="w-full">Continue <ArrowRight className="h-4 w-4" /></Button>
+          </form>
+        </div>
       ) : (
         <div className="mt-6">
           <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto pr-1">

@@ -8,13 +8,20 @@ import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { EXAMPLE_ROWS, IMPORT_COLUMNS, parseCsv, rowsFromSheet, type ImportRow } from '@/lib/catalog-import';
 import { errorMessage } from '@/lib/errors';
+import { useAttributeSets } from './attributes';
 import { cn } from '@/lib/utils';
 
-async function downloadTemplate() {
+async function downloadTemplate(extraKeys: string[]) {
   const { default: writeXlsxFile } = await import('write-excel-file/browser');
+  const headers = [...IMPORT_COLUMNS.map(column => column.key), ...extraKeys];
+  const body = EXAMPLE_ROWS.map(row => {
+    const cells = [...row];
+    while (cells.length < headers.length) cells.push('');
+    return cells.map(value => ({ value }));
+  });
   await writeXlsxFile([
-    IMPORT_COLUMNS.map(column => ({ value: column.key, fontWeight: 'bold' as const })),
-    ...EXAMPLE_ROWS.map(row => row.map(value => ({ value }))),
+    headers.map(value => ({ value, fontWeight: 'bold' as const })),
+    ...body,
   ]).toFile('catalog_import_template.xlsx');
 }
 
@@ -30,6 +37,8 @@ async function readFile(file: File): Promise<unknown[][]> {
 /** "Import Catalog from Excel" (APP_SPEC C3): template, upload, preview, import. */
 export function ImportModal({ onClose, onImported }: { onClose: () => void; onImported: () => void }) {
   const toast = useToast();
+  const { shown: attributes } = useAttributeSets();
+  const extraKeys = attributes.map(attribute => attribute.key);
   const input = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<ImportRow[] | null>(null);
   const [example, setExample] = useState(false);
@@ -40,7 +49,7 @@ export function ImportModal({ onClose, onImported }: { onClose: () => void; onIm
   async function load(file: File | undefined) {
     if (!file) return;
     try {
-      const parsed = rowsFromSheet(await readFile(file));
+      const parsed = rowsFromSheet(await readFile(file), extraKeys);
       if (!parsed.length) throw new Error('No item rows found. Row 1 must be the column headers.');
       setRows(parsed);
     } catch (issue) { toast.error(errorMessage(issue)); }
@@ -57,7 +66,7 @@ export function ImportModal({ onClose, onImported }: { onClose: () => void; onIm
     finally { setBusy(false); }
   }
 
-  if (example) return <ExampleModal onClose={() => setExample(false)} />;
+  if (example) return <ExampleModal onClose={() => setExample(false)} extraKeys={extraKeys} />;
 
   return (
     <Modal open onClose={onClose} size="xl" title="Import Catalog from Excel"
@@ -103,7 +112,7 @@ export function ImportModal({ onClose, onImported }: { onClose: () => void; onIm
                 <button onClick={() => setExample(true)} className="text-crimson-bright hover:underline">View example</button>
               </div>
             </div>
-            <Button size="sm" variant="secondary" onClick={() => void downloadTemplate().catch(issue => toast.error(errorMessage(issue)))}>
+            <Button size="sm" variant="secondary" onClick={() => void downloadTemplate(extraKeys).catch(issue => toast.error(errorMessage(issue)))}>
               <Download className="h-4 w-4" /> Template
             </Button>
           </div>
@@ -135,7 +144,7 @@ export function ImportModal({ onClose, onImported }: { onClose: () => void; onIm
 }
 
 /** "Example Excel Format" — light sheet preview + allowed values. */
-function ExampleModal({ onClose }: { onClose: () => void }) {
+function ExampleModal({ onClose, extraKeys }: { onClose: () => void; extraKeys: string[] }) {
   const allowed: [string, string][] = [
     ['item_type', 'service · product · listing'],
     ['price_type', 'fixed · starting_at · range · call_for_price'],
@@ -183,7 +192,7 @@ function ExampleModal({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div className="mt-5 flex justify-end gap-3">
-          <button onClick={() => void downloadTemplate()} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"><Download className="h-4 w-4" /> Download Template</button>
+          <button onClick={() => void downloadTemplate(extraKeys)} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"><Download className="h-4 w-4" /> Download Template</button>
           <button onClick={onClose} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500">Got it — Close</button>
         </div>
       </div>

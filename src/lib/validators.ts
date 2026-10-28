@@ -7,6 +7,7 @@ export const PRICE_TYPES = ['fixed', 'range', 'starting_at', 'call_for_price', '
 export type ServiceInput = {
   name: string; description: string; category: string; duration_minutes: number;
   price_type: (typeof PRICE_TYPES)[number]; price: number; price_max: number | null; is_active: boolean;
+  images: string[];
 };
 
 export function parseService(body: Record<string, unknown>): ServiceInput {
@@ -27,6 +28,7 @@ export function parseService(body: Record<string, unknown>): ServiceInput {
   return {
     name, description, category: String(body.category ?? '').trim().slice(0, 80), duration_minutes: duration,
     price_type: priceType, price, price_max: priceType === 'range' ? priceMax : null, is_active: body.is_active !== false,
+    images: Array.isArray(body.images) ? body.images.map(img => String(img).trim()).filter(Boolean).slice(0, 10) : [],
   };
 }
 

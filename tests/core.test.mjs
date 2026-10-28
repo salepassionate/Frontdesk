@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { initials, slugify, formatPrice } from '../src/lib/utils.ts';
-import { INDUSTRIES, PLANS, termsFor, industry, formatPlanPrice } from '../src/constants/index.ts';
+import { INDUSTRIES, PLANS, termsFor, resolveTerms, industry, formatPlanPrice } from '../src/constants/index.ts';
 
 test('slugify makes URL-safe business slugs', () => {
   assert.equal(slugify('Sweet Restaurant!'), 'sweet-restaurant');
@@ -16,11 +16,15 @@ test('initials match the sidebar avatars', () => {
 });
 
 test('industry terms relabel the dashboard', () => {
-  assert.equal(INDUSTRIES.length, 12);
+  assert.equal(INDUSTRIES.length, 13);
   assert.equal(termsFor('auto_dealership').appointments, 'Test Drives');
   assert.equal(termsFor('medical').customers, 'Patients');
   assert.equal(termsFor('unknown').customers, 'Clients');
   assert.equal(industry('unknown').id, 'other');
+  const custom = resolveTerms('real_estate', { appointments: 'Private Tours', appointment: 'Private Tour' });
+  assert.equal(custom.appointments, 'Private Tours');
+  assert.equal(custom.appointment, 'Private Tour');
+  assert.equal(custom.customers, 'Clients');
 });
 
 test('plans keep the video limits, priced in Birr for Chapa', () => {
@@ -79,6 +83,19 @@ test('catalog import parses CSV and flags bad rows', async () => {
   assert.equal(rows[2].issues.length, 2);
 });
 
+test('Excel import keeps sizes, stock and the business\'s attribute columns', async () => {
+  const { parseCsv, rowsFromSheet } = await import('../src/lib/catalog-import.ts');
+  const sheet = parseCsv('title,price,sizes,stock,family,type\n"Oud",4200,"100 ml:4200; 50 ml:2500","3","Woody & aromatic","Original designer"');
+  const rows = rowsFromSheet(sheet, ['family', 'type']);
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows[0].issues, []);
+  assert.equal(rows[0].values.price, '4200');
+  assert.equal(rows[0].values.sizes, '100 ml:4200; 50 ml:2500');
+  assert.equal(rows[0].values.stock, '3');
+  assert.equal(rows[0].values.family, 'Woody & aromatic');
+  assert.equal(rows[0].values.type, 'Original designer');
+});
+
 test('email tokens are signed, scoped and expire', async () => {
   process.env.SECRETS_KEY = 'test-secret';
   const { signToken, verifyToken } = await import('../src/lib/crypto.ts');
@@ -102,3 +119,15 @@ test('website map embeds only build Google Maps URLs', async () => {
   assert.equal(content.title, 'CarFix');
   assert.ok(SLUG_PATTERN.test('health-care') && !SLUG_PATTERN.test('-bad') && !SLUG_PATTERN.test('a'));
 });
+
+test('Google OAuth URL generates valid consent parameters', async () => {
+  const { getGoogleOAuthUrl } = await import('../src/lib/google-auth-core.ts');
+  process.env.GOOGLE_CLIENT_ID = 'test-client-id.apps.googleusercontent.com';
+  const url = getGoogleOAuthUrl('state-12345', 'http://127.0.0.1:5196/api/auth/google/callback');
+  assert.ok(url.startsWith('https://accounts.google.com/o/oauth2/v2/auth'));
+  assert.ok(url.includes('client_id=test-client-id.apps.googleusercontent.com'));
+  assert.ok(url.includes('state=state-12345'));
+  assert.ok(url.includes('redirect_uri=http%3A%2F%2F127.0.0.1%3A5196%2Fapi%2Fauth%2Fgoogle%2Fcallback'));
+  assert.ok(url.includes('scope=openid+email+profile'));
+});
+

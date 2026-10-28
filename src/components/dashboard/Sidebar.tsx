@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Activity, Building2, ChevronRight, LogOut, X } from 'lucide-react';
+import { Activity, ChevronRight, LogOut, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { cn, initials } from '@/lib/utils';
-import { APP_NAME, ROLE_LABELS } from '@/constants';
+import { ROLE_LABELS } from '@/constants';
 import { isActive, resolveNav, type NavItem } from './nav';
 import { useDashboard } from './DashboardContext';
 import { useNavDrawer } from './NavDrawer';
@@ -14,31 +14,10 @@ import { useNavDrawer } from './NavDrawer';
  * Product mark. With `name`/`logo` (a shop's branding) it shows those instead of the CallFlow
  * wordmark and keeps only a small "powered by" caption.
  */
-export function BrandMark({ caption = 'AI PLATFORM', name, logo }: { caption?: string; name?: string; logo?: string }) {
-  const branded = Boolean(name || logo);
-  const [first, second] = APP_NAME.replace(' AI', '').match(/[A-Z][a-z]+/g) ?? ['Call', 'Flow'];
-  return (
-    <div className="flex min-w-0 items-center gap-3">
-      {logo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={logo} alt="" className="h-9 w-9 shrink-0 rounded-lg bg-ink-800 object-contain" />
-      ) : (
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-crimson text-white shadow-glow-sm">
-          <Building2 className="h-5 w-5" />
-        </span>
-      )}
-      <div className="min-w-0 leading-tight">
-        {name ? (
-          <div className="truncate text-[15px] font-bold text-white">{name}</div>
-        ) : logo ? null : (
-          <div className="text-[15px] font-bold text-white">{first}<span className="text-crimson-bright">{second}</span> AI</div>
-        )}
-        <div className="text-[10px] font-semibold tracking-[0.18em] text-muted">
-          {branded ? `POWERED BY ${APP_NAME.replace(' AI', '').toUpperCase()}` : caption}
-        </div>
-      </div>
-    </div>
-  );
+import { BrandMark as CoreBrandMark } from '@/components/brand/BrandMark';
+
+export function BrandMark(props: { caption?: string; name?: string; logo?: string }) {
+  return <CoreBrandMark {...props} />;
 }
 
 function NavLink({ item, nested = false }: { item: NavItem; nested?: boolean }) {

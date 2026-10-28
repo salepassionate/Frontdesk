@@ -1,6 +1,6 @@
 import {
   BadgePercent, BarChart3, Bell, Bot, Calendar, CalendarDays, ClipboardList, Code2, Download, Globe, Headset, Inbox, Lightbulb,
-  KanbanSquare, Megaphone, LayoutGrid, MessageSquare, Package, Settings, ShoppingBag, Sparkles, Store, TrendingUp, UserCog, UserPlus, Users, Wand2, type LucideIcon,
+  KanbanSquare, Layers, Megaphone, LayoutGrid, MessageSquare, Package, Settings, ShoppingBag, Sparkles, Store, TrendingUp, UserCog, UserPlus, Users, Wand2, type LucideIcon,
 } from 'lucide-react';
 import type { IndustryTerms, Role } from '@/constants';
 
@@ -60,6 +60,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: '/dashboard/agents', icon: Bot, label: fixed('AI Agents'), title: fixed('AI Agents'), subtitle: fixed('Configure voice agent personalities') },
       { href: '/dashboard/services', icon: ClipboardList, label: fixed('Services'), title: fixed('Services'), subtitle: fixed('Your service catalog') },
       { href: '/dashboard/skills', icon: Wand2, label: fixed('AI Skills'), title: fixed('AI Skills'), subtitle: fixed('Choose what your AI can discuss with callers') },
+      { href: '/dashboard/showcase', icon: Layers, label: fixed('3D Showcase'), title: fixed('3D Interactive Showcase'), subtitle: fixed('Three.js interactive product & store landing page') },
       { href: '/dashboard/faqs', icon: Lightbulb, label: fixed('Knowledge'), title: fixed('Knowledge Base'), subtitle: fixed('Train your AI with Q&A pairs') },
       { href: '/dashboard/widget', icon: Code2, label: fixed('Widget'), title: fixed('Widget'), subtitle: fixed('Embed the AI on your website') },
       { href: '/dashboard/website', icon: Globe, label: fixed('Website'), title: fixed('Website Builder'), subtitle: fixed('Build your business website') },

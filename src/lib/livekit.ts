@@ -12,6 +12,8 @@ export type VoiceDispatch = {
   source: 'widget' | 'studio' | 'item' | 'website' | 'demo';
   item_id?: string;
   traffic_source?: string; // first-touch source for the buyer's journey card
+  role?: 'owner' | 'customer';
+  current_route?: string;
 };
 
 export function livekitConfigured() {

@@ -21,19 +21,19 @@
   --ink-500: 58 58 69;
   --field: 27 31 43;
   --muted: 107 114 128;
-  --accent: 220 38 38;
-  --accent-bright: 239 68 68;
-  --accent-rose: 225 29 72;
-  --accent-dark: 153 27 27;
-  --accent-deeper: 127 29 29;
-  --accent-night: 59 10 10;
-  --sb-3: 28 10 13;
-  --sb-4: 42 11 16;
-  --c-bright: 239 68 68;
-  --c-sb-1: 11 11 15;
-  --c-sb-2: 13 11 14;
-  --c-sb-3: 28 10 13;
-  --c-sb-4: 42 11 16;
+  --accent: 16 185 129;
+  --accent-bright: 52 211 153;
+  --accent-rose: 5 150 105;
+  --accent-dark: 4 120 87;
+  --accent-deeper: 6 95 70;
+  --accent-night: 6 78 59;
+  --sb-3: 10 32 25;
+  --sb-4: 12 44 34;
+  --c-bright: 52 211 153;
+  --c-sb-1: 9 13 18;
+  --c-sb-2: 12 16 23;
+  --c-sb-3: 10 32 25;
+  --c-sb-4: 12 44 34;
   --scroll-thumb: #2a2a33;
   --gray-50: 249 250 251;
   --gray-100: 243 244 246;
@@ -250,4 +250,21 @@
    Outside @layer on purpose: Tailwind drops layered rules whose classes it cannot find in the source. */
 :is([class~='bg-crimson'], [class~='bg-primary-gradient'], [class*='bg-gradient-to'], [class~='bg-green-500'], [class~='bg-green-600'],
   [class~='bg-blue-500'], [class~='bg-blue-600'], [class~='bg-red-500'], [class~='bg-red-600'], [class~='bg-purple-600'], [class~='bg-orange-500'],
-  [class~='bg-amber-500'], [class~='bg-indigo-500'], [class~='bg-teal-500'], [class~='bg-black'], [class~='bg-ink-950'], .keep-white) { --white: 255 255 255; }
+  [class~='bg-amber-500'], [class~='bg-indigo-500'], [class~='bg-teal-500'], [class~='bg-black'], [class~='bg-ink-950'], .keep-white, .brand-accent-bg) { --white: 255 255 255; }
+
+/* Multi-tenant dynamic brand utility classes */
+.brand-accent-bg {
+  background-color: rgb(var(--accent));
+  color: #000;
+}
+.brand-accent-text {
+  color: rgb(var(--accent-bright));
+}
+.brand-accent-border {
+  border-color: rgb(var(--accent));
+}
+.brand-accent-tint {
+  background-color: rgb(var(--accent) / 0.15);
+  border-color: rgb(var(--accent) / 0.4);
+  color: rgb(var(--accent-bright));
+}

@@ -108,7 +108,7 @@ export function OverviewView() {
                 <YAxis allowDecimals={false} tick={{ fill: '#6b7280', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ background: '#131318', border: '1px solid #2a2a33', borderRadius: 10, fontSize: 12 }} labelStyle={{ color: '#fff' }} />
                 <Area type="monotone" dataKey="bookings" name="Bookings" stroke="#f97316" fill="#f97316" fillOpacity={0.15} strokeWidth={2} />
-                <Line type="monotone" dataKey="calls" name="Calls" stroke="#dc2626" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="calls" name="Calls" stroke="#10b981" strokeWidth={2} dot={false} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>

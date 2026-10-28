@@ -40,6 +40,7 @@ export async function startSession(userId: string) {
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: 'lax', secure: (process.env.APP_URL ?? '').startsWith('https://'), path: '/', expires,
   });
+  return { token, expires };
 }
 
 export async function endSession() {

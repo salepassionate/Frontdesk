@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
-import { INDUSTRIES } from '@/constants';
+import { INDUSTRIES, type IndustryId } from '@/constants';
+import { seedBusinessOnboarding } from './onboarding';
 import { DEFAULT_CURRENCY, DEFAULT_CURRENCY_NAMES, DEFAULT_LANGUAGES, DEFAULT_TIMEZONE } from './defaults';
 import { slugify } from './utils';
 
@@ -45,5 +46,8 @@ export async function createBusiness(client: PoolClient, ownerId: string, name: 
      from generate_series(0, 6) as day`,
     [businessId],
   );
+  // Auto-seed industry starter kit (AI agent, services, FAQs, widget, modules)
+  await seedBusinessOnboarding(client, businessId, name.trim(), industry as IndustryId);
+
   return businessId;
 }

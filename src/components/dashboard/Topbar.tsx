@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, ChevronDown, Home, Menu, Search } from 'lucide-react';
+import { Bell, ChevronDown, Home, Menu, Mic, Search, Sparkles } from 'lucide-react';
 import { IconTile } from '@/components/ui/IconTile';
+import { BRAND } from '@/config/brand';
 import { initials } from '@/lib/utils';
 import { pageFor } from './nav';
 import { useDashboard } from './DashboardContext';
@@ -24,13 +25,30 @@ export function Topbar() {
           className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-field text-gray-300 transition hover:bg-ink-800 hover:text-white lg:hidden">
           <Menu className="h-5 w-5" />
         </button>
-        <IconTile icon={page.icon} tint="red" className="max-sm:hidden" />
+        <IconTile icon={page.icon} tint="green" className="max-sm:hidden" />
         <div className="min-w-0">
           <h1 className="truncate text-[15px] font-semibold text-white">{page.title(terms)}</h1>
           <p className="hidden truncate text-xs text-muted sm:block">{page.subtitle(terms)}</p>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('open-copilot', { detail: { voice: true } }))}
+          className="flex items-center gap-1.5 rounded-field border border-cyan-500/50 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-300 shadow-sm transition hover:bg-cyan-500/25 hover:border-cyan-400"
+          title="Open AI Receptionist Live Voice Call (LiveKit WebRTC)"
+        >
+          <Mic className="h-3.5 w-3.5 text-cyan-400 animate-pulse" />
+          <span>AI Voice Call</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('open-copilot'))}
+          className="hidden sm:flex items-center gap-1.5 rounded-field border border-emerald-500/50 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 shadow-sm transition hover:bg-emerald-500/25 hover:border-emerald-400"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+          <span>{BRAND.copilotName}</span>
+        </button>
         <Link href="/portal/appointments"
           className="hidden items-center gap-2 rounded-field border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-medium text-blue-400 transition hover:bg-blue-500/20 md:inline-flex">
           <Home className="h-3.5 w-3.5" /> Client Portal

@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  BarChart3, Bot, Building2, Calendar, CreditCard, LayoutDashboard, LogOut, MessageSquare, Package,
+  BarChart3, Bot, Building2, Calendar, CreditCard, LayoutDashboard, Layers, LogOut, MessageSquare, Package,
   Scale, Settings, ShieldCheck, Sparkles, Users, type LucideIcon,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { BRAND } from '@/config/brand';
 
 // Admin panel navigation (docs/APP_SPEC.md G0).
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
@@ -20,6 +21,7 @@ const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/admin/calls', label: 'Calls', icon: MessageSquare },
   { href: '/admin/appointments', label: 'Appointments', icon: Calendar },
   { href: '/admin/catalog', label: 'Catalog', icon: Package },
+  { href: '/admin/templates', label: 'Industry Templates', icon: Layers },
   { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/admin/appeals', label: 'Appeals', icon: Scale },
   { href: '/admin/system', label: 'System', icon: Settings },
@@ -36,7 +38,7 @@ export function AdminSidebar() {
     <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col border-r border-ink-700 bg-ink-850">
       <div className="flex items-center gap-3 px-5 py-5">
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-crimson/20 text-crimson-bright"><ShieldCheck className="h-5 w-5" /></span>
-        <div><div className="text-sm font-bold text-white">Admin Panel</div><div className="text-[10px] font-semibold tracking-[0.18em] text-muted">PLATFORM CONTROL</div></div>
+        <div><div className="text-sm font-bold text-white">{BRAND.adminTitle} ({BRAND.amharicName})</div><div className="text-[10px] font-semibold tracking-[0.18em] text-emerald-400">PLATFORM CONTROL</div></div>
       </div>
       <div className="label-caps px-6 pb-2 text-[10px]">NAVIGATION</div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">

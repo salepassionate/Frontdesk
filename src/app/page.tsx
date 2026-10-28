@@ -8,15 +8,17 @@ import { Typewriter } from '@/components/landing/Typewriter';
 import { HeroGraphic } from '@/components/landing/HeroGraphic';
 import { CountUp } from '@/components/landing/CountUp';
 import { DemoButton, DemoWidget } from '@/components/landing/DemoButton';
-import { APP_NAME, INDUSTRIES, PLANS, formatPlanPrice } from '@/constants';
+import { IndustryShowcase } from '@/components/landing/IndustryShowcase';
+import { APP_NAME, INDUSTRIES, PLANS, formatPlanPrice, BRAND } from '@/constants';
 import { cn } from '@/lib/utils';
 
 // Marketing landing page (docs/APP_SPEC.md A1).
 
-const CONTACT_EMAIL = 'hello@callflow.example';
+const CONTACT_EMAIL = BRAND.contactEmail;
 
 const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Phone, title: 'Instant Call Answering', text: 'Every call answered in under 2 seconds, day or night. No missed calls, no voicemails, no lost customers.' },
+  { icon: MessageSquare, title: 'Telegram AI Sales & Receptionist', text: 'Connect your own Telegram bot. The AI answers inquiries 24/7, delivers service photo albums, checks availability, and books appointments straight from Telegram.' },
   { icon: Calendar, title: 'Appointments Booked Automatically', text: 'The AI checks your live availability and books appointments, consultations, test drives or visits — whatever your business calls them.' },
   { icon: Users, title: 'Lead Qualification', text: 'Asks the right questions for your industry and captures every lead and callback request before they reach your team.' },
   { icon: BarChart3, title: 'Full Call Intelligence', text: 'Transcripts, sentiment, bookings and leads delivered to your dashboard the moment the call ends.' },
@@ -167,6 +169,9 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Schema-Driven Multi-Industry & Telegram Bot Showcase */}
+      <IndustryShowcase />
+
       {/* Testimonials */}
       <section className="mx-auto max-w-7xl px-6 py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -222,7 +227,7 @@ export default function LandingPage() {
               <span className="text-crimson-bright">{'<script'}</span> <span className="text-amber-300">src</span>=<span className="text-green-400">&quot;/widget.js&quot;</span><span className="text-crimson-bright">{'></script>'}</span>{'\n\n'}
               <span className="text-gray-600">{'<!-- 2. Initialize -->'}</span>{'\n'}
               <span className="text-crimson-bright">{'<script>'}</span>{'\n'}
-              {'  '}<span className="text-blue-400">CallFlow</span>.<span className="text-amber-300">init</span>({'{'}{'\n'}
+              {'  '}<span className="text-emerald-400">{BRAND.name}</span>.<span className="text-amber-300">init</span>({'{'}{'\n'}
               {'    '}businessId: <span className="text-green-400">&quot;your-business-id&quot;</span>,{'\n'}
               {'    '}position: <span className="text-green-400">&quot;bottom-right&quot;</span>{'\n'}
               {'  '}{'}'});{'\n'}

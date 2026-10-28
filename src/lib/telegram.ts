@@ -97,3 +97,98 @@ export async function messageOrderChat(businessId: string, chatId: string, text:
   await query(`insert into telegram_messages (business_id, chat_id, role, text) values ($1, $2, 'assistant', $3)`, [businessId, chatId, text]);
   return true;
 }
+
+
+/**
+ * Sends a single photo with an optional caption and inline booking button to a customer on Telegram.
+ */
+export async function sendPhotoMessage(
+  businessId: string,
+  chatId: string,
+  photoUrl: string,
+  caption = '',
+  button?: { text: string; data?: string; url?: string },
+) {
+  const [row] = await query<{ token: string }>('select telegram_bot_token as token from businesses where id = $1', [businessId]);
+  if (!row?.token) return false;
+
+  const body: Record<string, unknown> = {
+    chat_id: chatId,
+    photo: photoUrl,
+    caption: caption.slice(0, 1024),
+    parse_mode: 'Markdown',
+  };
+
+  if (button) {
+    body.reply_markup = {
+      inline_keyboard: [[
+        button.url ? { text: button.text, url: button.url } : { text: button.text, callback_data: button.data || button.text },
+      ]],
+    };
+  }
+
+  await call(decryptSecret(row.token), 'sendPhoto', body);
+  return true;
+}
+
+/**
+ * Sends a photo album (up to 10 photos) to a customer on Telegram using sendMediaGroup.
+ */
+export async function sendServiceAlbum(
+  businessId: string,
+  chatId: string,
+  photoUrls: string[],
+  caption = '',
+) {
+  const [row] = await query<{ token: string }>('select telegram_bot_token as token from businesses where id = $1', [businessId]);
+  if (!row?.token) return false;
+
+  const validUrls = photoUrls.filter(Boolean).slice(0, 10);
+  if (!validUrls.length) return false;
+
+  const media = validUrls.map((url, idx) => ({
+    type: 'photo',
+    media: url,
+    caption: idx === 0 ? caption.slice(0, 1024) : undefined,
+    parse_mode: 'Markdown',
+  }));
+
+  await call(decryptSecret(row.token), 'sendMediaGroup', {
+    chat_id: chatId,
+    media,
+  });
+  return true;
+}
+
+
+/**
+ * Runs a live diagnostic on the connected bot using Telegram's getMe method.
+ */
+export async function testBot(businessId: string) {
+  const [row] = await query<{ token: string; username: string }>(
+    'select telegram_bot_token as token, telegram_bot_username as username from businesses where id = $1',
+    [businessId],
+  );
+  if (!row?.token) throw new HttpError(400, 'No Telegram bot connected yet.');
+  const token = decryptSecret(row.token);
+  const me = await call<{
+    id: number;
+    username: string;
+    first_name: string;
+    is_bot: boolean;
+    can_join_groups?: boolean;
+    can_read_all_group_messages?: boolean;
+    supports_inline_queries?: boolean;
+  }>(token, 'getMe');
+
+  return {
+    ok: true,
+    botId: me.id,
+    username: me.username,
+    firstName: me.first_name,
+    isBot: me.is_bot,
+    canJoinGroups: me.can_join_groups ?? false,
+    canReadAllGroupMessages: me.can_read_all_group_messages ?? false,
+    supportsInlineQueries: me.supports_inline_queries ?? false,
+  };
+}

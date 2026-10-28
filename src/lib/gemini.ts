@@ -93,3 +93,44 @@ export async function generateText(
   }, apiKey, models, 'The AI is busy right now (rate limit) — try again in a minute.');
   return { text: answer.text.trim(), inputTokens: answer.inputTokens, outputTokens: answer.outputTokens, model: answer.model };
 }
+
+export type FunctionDeclaration = { name: string; description: string; parameters: Record<string, unknown> };
+export type ToolCall = { name: string; args: Record<string, unknown> };
+
+/** One step of the owner assistant's agent loop: the model answers in text, or asks for tools. */
+export async function generateWithTools(
+  { contents, tools, system, maxOutputTokens = 2_000, ...options }:
+  { contents: unknown[]; tools: { functionDeclarations: FunctionDeclaration[] }; system?: string; maxOutputTokens?: number } & GeminiOptions,
+) {
+  const { apiKey, models } = resolve(options, 'Add GOOGLE_API_KEY (a free Google AI Studio key), or your own key in AI Agents.');
+  for (const model of models) {
+    const response = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        contents,
+        ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+        tools,
+        generationConfig: { temperature: options.temperature ?? 0.3, maxOutputTokens },
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 429 || response.status === 503) continue;
+      throw new Error(body?.error?.message ?? `Gemini returned HTTP ${response.status}`);
+    }
+    const parts = (body?.candidates?.[0]?.content?.parts ?? []) as { text?: string; functionCall?: { name?: unknown; args?: unknown } }[];
+    const text = parts.map(part => part.text ?? '').join('');
+    const functionCalls: ToolCall[] = parts
+      .filter(part => part.functionCall && typeof part.functionCall.name === 'string')
+      .map(part => ({ name: String(part.functionCall!.name), args: (part.functionCall!.args ?? {}) as Record<string, unknown> }));
+    return {
+      text, functionCalls, model,
+      candidateContent: body?.candidates?.[0]?.content,
+      inputTokens: Number(body?.usageMetadata?.promptTokenCount ?? 0),
+      outputTokens: Number(body?.usageMetadata?.candidatesTokenCount ?? 0) + Number(body?.usageMetadata?.thoughtsTokenCount ?? 0),
+    };
+  }
+  throw new Error('The AI is busy right now (rate limit) — try again in a minute.');
+}

@@ -98,7 +98,10 @@ export function StudioVoiceCall({ businessId, agent, term }: {
           {call.transcript.length === 0 ? (
             <EmptyState icon={MessageSquare} title="No conversation yet" description="Start a call or type a question below — the agent always answers out loud" />
           ) : call.transcript.map((line, index) => line.card ? (
-            <div key={line.id} className="max-w-[85%]"><ChatCardView card={line.card} progress={cardProgress(call.transcript, index)} onOpen={() => call.setPresenting(line.id)} /></div>
+            <div key={line.id} className="max-w-[85%]">
+              <ChatCardView card={line.card} progress={cardProgress(call.transcript, index)} onOpen={() => call.setPresenting(line.id)}
+                onApproveAction={actionId => void call.sendText(`Jarvis, approve action ${actionId}`)} />
+            </div>
           ) : (
             <div key={line.id} className={cn('flex flex-col', line.role === 'user' ? 'items-end' : 'items-start')}>
               <div className={cn('max-w-[85%] rounded-2xl px-4 py-2.5 text-sm', line.role === 'user' ? 'bg-ink-700 text-gray-100' : 'bg-[#2a1416] text-gray-100')}>

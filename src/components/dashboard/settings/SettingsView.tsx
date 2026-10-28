@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, BellRing, Building2, Check, Clock, Copy, CreditCard, ExternalLink, Globe2, Info, MapPin, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, BellRing, Building2, Check, Clock, Copy, CreditCard, ExternalLink, Globe2, Info, MapPin, ShieldCheck, ShoppingBag, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
@@ -13,7 +13,7 @@ import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
-import { CURRENCIES, DAYS_OF_WEEK, INDUSTRIES } from '@/constants';
+import { CURRENCIES, DAYS_OF_WEEK, INDUSTRIES, industry, termsFor } from '@/constants';
 import { useDashboard } from '../DashboardContext';
 import { BotMessagesTab } from './BotMessagesTab';
 import { ModulesTab } from './ModulesTab';
@@ -22,6 +22,10 @@ import { ShopBehaviourCard } from './ShopBehaviourCard';
 import { MenuTab } from './MenuTab';
 import { BrandingTab } from './BrandingTab';
 import { StagesTab } from './StagesTab';
+import { TelegramSimulator } from './TelegramSimulator';
+import { TelegramDiagnostics } from './TelegramDiagnostics';
+import { KnowledgeTab } from './KnowledgeTab';
+import { IntegrationsTab } from './IntegrationsTab';
 
 // Business Settings (docs/APP_SPEC.md C22).
 
@@ -29,10 +33,11 @@ type Profile = {
   name: string; phone: string; email: string; website: string; industry_id: string; address: string;
   city: string; state: string; zip: string; timezone: string; currency: string;
   chapa_secret_set: boolean; telegram_bot_username: string;
+  custom_terms?: { appointments?: string; appointment?: string; customers?: string; customer?: string };
 };
 type DayHours = { day: number; is_open: boolean; open: string; close: string };
 type Settings = { profile: Profile; hours: DayHours[]; clientPortalActive: boolean };
-type Tab = 'profile' | 'hours' | 'chapa' | 'telegram' | 'modules' | 'messages' | 'stages' | 'fields' | 'menu' | 'branding';
+type Tab = 'profile' | 'hours' | 'chapa' | 'telegram' | 'knowledge' | 'integrations' | 'modules' | 'messages' | 'stages' | 'fields' | 'menu' | 'branding';
 
 function timezones(current: string) {
   const supported = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
@@ -54,7 +59,7 @@ export function SettingsView() {
   // against the ones this role can see, so a link never shows a tab the strip would hide.
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get('tab');
-    const shared: Tab[] = ['profile', 'hours', 'telegram'];
+    const shared: Tab[] = ['profile', 'hours', 'telegram', 'knowledge', 'integrations'];
     const staff: Tab[] = ['modules', 'messages', 'stages', 'fields', 'menu', 'branding'];
     const allowed = [...shared, ...(owner ? (['chapa'] as Tab[]) : []), ...(role === 'owner' || role === 'manager' ? staff : [])];
     if (wanted && (allowed as string[]).includes(wanted)) setTab(wanted as Tab);
@@ -85,11 +90,15 @@ export function SettingsView() {
         { id: 'hours', label: '🕒 Business Hours' },
         ...(owner ? [{ id: 'chapa' as const, label: '💳 Chapa Payments' }] : []),
         { id: 'telegram', label: '📨 Telegram' },
+        { id: 'knowledge', label: '🧠 Knowledge Base' },
+        { id: 'integrations', label: '🤖 AI & Integrations' },
         ...(role === 'owner' || role === 'manager' ? [{ id: 'modules' as const, label: '🧩 Modules' }, { id: 'messages' as const, label: '💬 Bot messages' }, { id: 'stages' as const, label: '🧭 Customer stages' }, { id: 'fields' as const, label: '🏷️ Product fields' }, { id: 'menu' as const, label: '🗂️ Menu' }, { id: 'branding' as const, label: '🎨 Branding' }] : []),
       ]} />
       {tab === 'profile' && <ProfileTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
       {tab === 'hours' && <HoursTab hours={settings.hours} onSaved={hours => setSettings({ ...settings, hours })} />}
       {tab === 'telegram' && <TelegramTab owner={owner} profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
+      {tab === 'knowledge' && <KnowledgeTab />}
+      {tab === 'integrations' && <IntegrationsTab />}
       {tab === 'fields' && <ProductFieldsTab />}
       {tab === 'messages' && <BotMessagesTab />}
       {tab === 'modules' && <ModulesTab currency={settings.profile.currency} />}
@@ -160,9 +169,42 @@ function ProfileTab({ profile, onSaved }: { profile: Profile; onSaved: (profile:
           </Field>
         </div>
       </Card>
+      <Card className="pb-5">
+        <CardHeader icon={Tag} tint="orange" title="Vocabulary & Terminology" subtitle="Customize how bookings and clients are named across your dashboard and widgets" />
+        <div className="grid gap-4 px-5 pt-5 md:grid-cols-2">
+          <Field label="Appointments Label (Plural)" hint={`Default for ${industry(draft.industry_id).label}: "${termsFor(draft.industry_id).appointments}"`}>
+            <Input
+              value={draft.custom_terms?.appointments ?? ''}
+              onChange={event => setDraft({ ...draft, custom_terms: { ...draft.custom_terms, appointments: event.target.value } })}
+              placeholder={termsFor(draft.industry_id).appointments}
+            />
+          </Field>
+          <Field label="Appointment Label (Singular)" hint={`Default: "${termsFor(draft.industry_id).appointment}"`}>
+            <Input
+              value={draft.custom_terms?.appointment ?? ''}
+              onChange={event => setDraft({ ...draft, custom_terms: { ...draft.custom_terms, appointment: event.target.value } })}
+              placeholder={termsFor(draft.industry_id).appointment}
+            />
+          </Field>
+          <Field label="Customers Label (Plural)" hint={`Default for ${industry(draft.industry_id).label}: "${termsFor(draft.industry_id).customers}"`}>
+            <Input
+              value={draft.custom_terms?.customers ?? ''}
+              onChange={event => setDraft({ ...draft, custom_terms: { ...draft.custom_terms, customers: event.target.value } })}
+              placeholder={termsFor(draft.industry_id).customers}
+            />
+          </Field>
+          <Field label="Customer Label (Singular)" hint={`Default: "${termsFor(draft.industry_id).customer}"`}>
+            <Input
+              value={draft.custom_terms?.customer ?? ''}
+              onChange={event => setDraft({ ...draft, custom_terms: { ...draft.custom_terms, customer: event.target.value } })}
+              placeholder={termsFor(draft.industry_id).customer}
+            />
+          </Field>
+        </div>
+      </Card>
       <div className="flex items-center gap-4">
         <Button type="submit" loading={busy}>{!busy && <Check className="h-4 w-4" />} Save Changes</Button>
-        <span className="text-xs text-muted">Industry changes relabel your dashboard instantly.</span>
+        <span className="text-xs text-muted">Industry and terminology changes relabel your dashboard instantly.</span>
       </div>
     </form>
   );
@@ -358,6 +400,8 @@ function TelegramTab({ owner, profile, onSaved }: { owner: boolean; profile: Pro
           </form>}
         </div>
       </Card>
+      {bot && <TelegramDiagnostics botUsername={bot} />}
+      <TelegramSimulator botUsername={bot} />
       {bot && (
         <Card className="p-5 text-sm text-gray-300">
           <div className="flex items-center gap-2 font-semibold text-white"><Info className="h-4 w-4 text-blue-400" /> Links that track where buyers come from</div>

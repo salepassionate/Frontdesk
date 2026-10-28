@@ -9,6 +9,7 @@ import { Sidebar } from '@/components/dashboard/Sidebar';
 import { Topbar } from '@/components/dashboard/Topbar';
 import { NavDrawerProvider } from '@/components/dashboard/NavDrawer';
 import { RoleGate } from '@/components/dashboard/RoleGate';
+import { BusinessCopilot } from '@/components/dashboard/copilot/BusinessCopilot';
 import { APP_NAME } from '@/constants';
 import { brandStyle, cleanBrand } from '@/lib/brand';
 
@@ -36,7 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       user: { email: user.email, full_name: user.full_name },
       business: business && {
         id: business.id, name: business.name, slug: business.slug, plan: business.plan, industry_id: business.industry_id,
-        currency: business.currency, role: business.role,
+        currency: business.currency, role: business.role, custom_terms: business.custom_terms,
       },
       unreadNotifications: Number(counts.notifications),
       unreadInbox: Number(counts.inbox),
@@ -56,6 +57,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </div>
           )}
           <main className="min-w-0 flex-1 p-3 sm:p-6"><RoleGate>{children}</RoleGate></main>
+          <BusinessCopilot />
         </div>
       </div>
       </NavDrawerProvider>

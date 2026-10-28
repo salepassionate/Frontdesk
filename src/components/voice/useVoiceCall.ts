@@ -20,11 +20,42 @@ export type TranscriptLine = { id: string; role: 'assistant' | 'user'; text: str
 
 /** Visual cards the agent sends on the "frontdesk.cards" topic (AIReceptionist property_tools.py). */
 export type PropertyCard = { id: string; title: string; price: string; location: string; facts: string[]; status: string; image: string; url: string };
+export type BriefingCard = {
+  type: 'briefing';
+  business_name: string;
+  owner_name: string;
+  currency: string;
+  stats: {
+    calls_count: number;
+    booked_count: number;
+    avg_duration: string;
+    revenue: number;
+    upcoming_count: number;
+    catalog_count: number;
+    sentiment: string;
+  };
+  summary?: string;
+  timestamp?: string;
+};
+export type ActionCard = {
+  type: 'action_card';
+  id: string;
+  action_type: string;
+  title: string;
+  description: string;
+  summaryLines: string[];
+  payload: Record<string, unknown>;
+  status?: 'pending' | 'applied' | 'rejected';
+  createdAt?: string;
+  previewImageUrl?: string;
+};
 export type ChatCard =
   | { type: 'properties'; items: PropertyCard[] }
   | { type: 'photos'; title: string; images: string[]; captions?: string[]; url: string }
   | { type: 'compare'; items: { title: string; image: string; url: string }[]; rows: { label: string; values: string[] }[] }
-  | { type: 'presentation'; business_id: string; business_name: string; slides: PresentationSlide[] };
+  | { type: 'presentation'; business_id: string; business_name: string; slides: PresentationSlide[] }
+  | BriefingCard
+  | ActionCard;
 export type PresentationSlide = {
   kind: 'intro' | 'listing' | 'text' | 'cta'; title: string; subtitle?: string; text?: string; image?: string;
   facts?: string[]; price?: string; url?: string;
@@ -37,8 +68,9 @@ export type BookingDetails = {
 };
 type PendingConfirm = { details: BookingDetails; resolve: (answer: { confirmed: boolean; details?: Partial<BookingDetails> }) => void };
 
-export function useVoiceCall({ businessId, agentId, source, itemId }: {
+export function useVoiceCall({ businessId, agentId, source, itemId, role, currentRoute }: {
   businessId: string; agentId?: string | null; source: VoiceCallSource; itemId?: string;
+  role?: 'owner' | 'customer'; currentRoute?: string;
 }) {
   const [status, setStatus] = useState<CallStatus>('idle');
   const [agentState, setAgentState] = useState<AgentState>('initializing');
@@ -79,6 +111,18 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
     await room.localParticipant.sendText(text, { topic: 'lk.chat' });
   }, []);
 
+  const flushQueued = useCallback(async (room: Room) => {
+    if (queuedRef.current.length === 0) return;
+    const queued = queuedRef.current.splice(0);
+    for (const text of queued) {
+      try {
+        await postText(room, text);
+      } catch (issue) {
+        setError(errorMessage(issue));
+      }
+    }
+  }, [postText]);
+
   /** Starts a call; with `{ mic: false }` the caller only types (the AI still answers by voice). */
   const start = useCallback(async ({ mic = true, keepTranscript = false }: { mic?: boolean; keepTranscript?: boolean } = {}) => {
     if (roomRef.current) return;
@@ -93,10 +137,22 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
     setStartedAt(null); setEndedAt(null);
     try {
       const session = await api<{ url: string; token: string }>('/api/voice/session', {
-        method: 'POST', body: { businessId, agentId, source, itemId, trafficSource: source === 'studio' ? '' : trafficSource() },
+        method: 'POST', body: { businessId, agentId, source, itemId, role, currentRoute, trafficSource: source === 'studio' ? '' : trafficSource() },
       });
       const room = new Room({ adaptiveStream: true, dynacast: true });
       roomRef.current = room;
+
+      const checkAndFlush = (participant: { kind: ParticipantKind; attributes: Record<string, string | undefined> }) => {
+        if (participant.kind !== ParticipantKind.AGENT) return;
+        const state = participant.attributes['lk.agent.state'];
+        if (state) {
+          setAgentState(state as AgentState);
+          if (state === 'listening' || state === 'speaking' || state === 'thinking') {
+            agentReadyRef.current = true;
+            void flushQueued(room);
+          }
+        }
+      };
 
       room.on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
         if (track.kind !== Track.Kind.Audio) return;
@@ -105,18 +161,14 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
         document.body.appendChild(element);
         audioRef.current.push(element);
       });
+      room.on(RoomEvent.ParticipantConnected, participant => {
+        checkAndFlush(participant);
+      });
       room.on(RoomEvent.ParticipantAttributesChanged, (_changed, participant) => {
-        const state = participant.attributes['lk.agent.state'];
-        if (participant.kind !== ParticipantKind.AGENT || !state) return;
-        setAgentState(state as AgentState);
-        if (state === 'listening' && !agentReadyRef.current) {
-          agentReadyRef.current = true;
-          const queued = queuedRef.current.splice(0);
-          void (async () => { for (const text of queued) await postText(room, text); })();
-        }
+        checkAndFlush(participant);
       });
       room.on(RoomEvent.ParticipantDisconnected, participant => {
-        if (participant.kind === ParticipantKind.AGENT) void end();
+        if (participant.kind === ParticipantKind.AGENT || room.remoteParticipants.size === 0) void end();
       });
       room.on(RoomEvent.Disconnected, () => { cleanup(); setStatus(current => (current === 'live' ? 'ended' : current)); setEndedAt(Date.now()); });
 
@@ -137,11 +189,25 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
 
       room.registerTextStreamHandler('frontdesk.cards', async reader => {
         try {
-          const card = JSON.parse(await reader.readAll()) as ChatCard;
+          const raw = await reader.readAll();
+          console.log('[frontdesk.cards received]', raw);
+          const card = JSON.parse(raw) as ChatCard;
           const id = `card-${reader.info.id}`;
-          setTranscript(lines => [...lines, { id, role: 'assistant', text: '', final: true, at: Date.now(), card }]);
+          setTranscript(lines => {
+            if (card.type === 'action_card' && card.id) {
+              const existingIdx = lines.findIndex(l => l.card?.type === 'action_card' && l.card.id === card.id);
+              if (existingIdx !== -1) {
+                const next = [...lines];
+                next[existingIdx] = { ...next[existingIdx], card };
+                return next;
+              }
+            }
+            return [...lines, { id, role: 'assistant', text: '', final: true, at: Date.now(), card }];
+          });
           if (isPresentable(card)) setPresenting(id);
-        } catch { /* a malformed card is skipped; the agent still answers by voice */ }
+        } catch (e) {
+          console.warn('[frontdesk.cards error]', e);
+        }
       });
 
       room.registerRpcMethod('confirm_booking', (data: RpcInvocationData) => new Promise(resolve => {
@@ -154,6 +220,13 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
       setStatus('live');
       setStartedAt(Date.now());
       if (mic) await enableMic(room);
+
+      // Pick up an agent that was already in the room (and already reporting its
+      // state) before these listeners were attached; this does NOT force
+      // readiness — checkAndFlush only flips it once the agent reports a real state.
+      for (const participant of room.remoteParticipants.values()) {
+        checkAndFlush(participant);
+      }
     } catch (issue) {
       setError(issue instanceof DOMException && issue.name === 'NotAllowedError'
         ? 'Microphone access was blocked. Allow it in your browser to talk to the AI.'
@@ -162,7 +235,7 @@ export function useVoiceCall({ businessId, agentId, source, itemId }: {
       cleanup();
       setStatus('error');
     }
-  }, [businessId, agentId, source, itemId, cleanup, end, postText]); // eslint-disable-line react-hooks/exhaustive-deps -- enableMic is stable
+  }, [businessId, agentId, source, itemId, cleanup, end, postText, flushQueued]); // eslint-disable-line react-hooks/exhaustive-deps -- enableMic is stable
 
   /** Turns the mic on; if the browser blocks it the call carries on by text. */
   async function enableMic(room: Room) {

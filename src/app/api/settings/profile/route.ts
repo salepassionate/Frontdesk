@@ -29,6 +29,19 @@ export async function PUT(request: Request) {
        where id = $1`,
       [business.id, name, body.industry_id, body.timezone, body.currency, ...values],
     );
+    if ('custom_terms' in body && body.custom_terms && typeof body.custom_terms === 'object') {
+      const raw = body.custom_terms as Record<string, unknown>;
+      const customTerms: Record<string, string> = {};
+      for (const k of ['appointments', 'appointment', 'customers', 'customer'] as const) {
+        if (typeof raw[k] === 'string') {
+          customTerms[k] = raw[k].trim().slice(0, 40);
+        }
+      }
+      await query(
+        'update businesses set custom_terms = $2::jsonb, updated_at = now() where id = $1',
+        [business.id, JSON.stringify(customTerms)],
+      );
+    }
     return ok({ ok: true });
   } catch (error) { return fail(error); }
 }

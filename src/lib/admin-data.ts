@@ -156,6 +156,35 @@ async function appeals() {
   };
 }
 
+async function templates() {
+  const templates = await query(
+    `select 
+      t.id, t.name, t.emoji, t.description, t.category, t.chat_mode, t.is_active, t.custom_terms, t.created_at,
+      count(distinct s.id)::int as services_count,
+      count(distinct f.id)::int as faqs_count,
+      count(distinct a.id)::int as agents_count
+    from industry_templates t
+    left join template_services s on s.template_id = t.id
+    left join template_faqs f on f.template_id = t.id
+    left join template_agents a on a.template_id = t.id
+    group by t.id, t.name, t.emoji, t.description, t.category, t.chat_mode, t.is_active, t.custom_terms, t.created_at
+    order by t.name`,
+  );
+  const [stats] = await query<{
+    total_templates: number;
+    active_templates: number;
+    total_services: number;
+    total_faqs: number;
+  }>(
+    `select 
+      (select count(*)::int from industry_templates) as total_templates,
+      (select count(*)::int from industry_templates where is_active = true) as active_templates,
+      (select count(*)::int from template_services) as total_services,
+      (select count(*)::int from template_faqs) as total_faqs`,
+  );
+  return { templates, stats };
+}
+
 async function system() {
   return {
     node: process.version, mode: process.env.NODE_ENV ?? 'development',
@@ -171,5 +200,5 @@ async function system() {
 }
 
 export const ADMIN_LISTS: Record<string, () => Promise<unknown>> = {
-  overview, users, businesses, subscriptions, payments, agents, calls, appointments, catalog, analytics, appeals, system,
+  overview, users, businesses, subscriptions, payments, agents, calls, appointments, catalog, templates, analytics, appeals, system,
 };

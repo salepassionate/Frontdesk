@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2, ImageOff, Loader2, Plus, RotateCcw, Send, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Field, Input } from '@/components/ui/Field';
+import { Field, Input, Select } from '@/components/ui/Field';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { Toggle } from '@/components/ui/Toggle';
 import { useToast } from '@/components/ui/Toast';
@@ -12,11 +12,10 @@ import { useDashboard } from '@/components/dashboard/DashboardContext';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
+import { useAttributeSets, profileTitle, type AttributeDefinition } from './attributes';
 
-// "Import from your Telegram channel" (db/shop_setup.sql channel_imports): the
-// server reads the channel's public posts, the AI drafts products, the owner
-// reviews them here and the chosen ones become catalog items with sizes.
-// Used in Catalog › From Telegram channel and in the setup wizard.
+// Send the field editor contents back too, so the owner can fix what the AI
+// mis-filled at review time instead of after import.
 
 type Size = { label: string; price: number };
 type DraftProduct = {
@@ -27,19 +26,55 @@ type Job = {
   id: string; channel: string; status: 'reading' | 'analyzing' | 'ready' | 'applied' | 'failed';
   message: string; posts_read: number; created_items: number; draft: { products: DraftProduct[] } | null;
 };
-type Edit = { title: string; sizes: { label: string; price: string }[] };
+type Edit = { title: string; sizes: { label: string; price: string; stock: string }[]; fields: Record<string, string> };
 
 const POLL_MS = 2000;
+
+/** One product-field input (choice / multi / text / number) inside the review. */
+function ProductField({ attribute, value, onChange }: { attribute: AttributeDefinition; value: string; onChange: (value: string) => void }) {
+  if (attribute.kind === 'choice') {
+    // A stored value that is not (or no longer) an option is still shown, never dropped.
+    const options = value && !attribute.options.includes(value) ? [...attribute.options, value] : attribute.options;
+    return (
+      <Select value={value} onChange={event => onChange(event.target.value)} aria-label={attribute.label}>
+        <option value="">—</option>
+        {options.map(option => <option key={option} value={option}>{option}</option>)}
+      </Select>
+    );
+  }
+  if (attribute.kind === 'multi') {
+    const selected = value.split(',').map(part => part.trim()).filter(Boolean);
+    const toggle = (option: string) => onChange((selected.includes(option) ? selected.filter(item => item !== option) : [...selected, option]).join(', '));
+    return (
+      <div className="flex flex-wrap gap-1.5">
+        {[...new Set([...attribute.options, ...selected])].map(option => (
+          <button key={option} type="button" onClick={() => toggle(option)} aria-pressed={selected.includes(option)}
+            className={cn('rounded-full border px-3 py-1 text-xs transition',
+              selected.includes(option) ? 'border-crimson bg-crimson/15 text-white' : 'border-ink-700 text-gray-400 hover:text-white')}>
+            {option}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <Input type={attribute.kind === 'number' ? 'number' : 'text'} value={value} maxLength={200} aria-label={attribute.label}
+      placeholder={attribute.help || undefined} onChange={event => onChange(event.target.value)} />
+  );
+}
 
 export function ChannelImport({ onApplied }: { onApplied?: (created: number) => void }) {
   const toast = useToast();
   const { business } = useDashboard();
+  const { shown: attributes } = useAttributeSets();
   const currency = business?.currency ?? 'ETB';
   const [channel, setChannel] = useState('');
   const [job, setJob] = useState<Job | null>(null);
   const [busy, setBusy] = useState('');
   const [selected, setSelected] = useState<boolean[]>([]);
   const [edits, setEdits] = useState<Edit[]>([]);
+  const [openFields, setOpenFields] = useState<Set<number>>(new Set());
+  const [fieldDirty, setFieldDirty] = useState<Set<number>>(new Set());
   const [useAiNotes, setUseAiNotes] = useState(true);
   const [stock, setStock] = useState('5');
   const [created, setCreated] = useState<number | null>(null);
@@ -70,8 +105,10 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
     setSelected(products.map(() => true));
     setEdits(products.map(product => ({
       title: product.title ?? '',
-      sizes: (product.sizes ?? []).map(size => ({ label: size.label ?? '', price: String(size.price ?? '') })),
+      sizes: (product.sizes ?? []).map(size => ({ label: size.label ?? '', price: String(size.price ?? ''), stock: '' })),
+      fields: { ...(product.fields ?? {}) },
     })));
+    setFieldDirty(new Set());
   }, [job]);
 
   async function start(event: FormEvent) {
@@ -90,16 +127,21 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
     const indexes = selected.flatMap((checked, index) => (checked ? [index] : []));
     const stockPerSize = Math.round(Number(stock));
     if (!Number.isFinite(stockPerSize) || stockPerSize < 0 || stockPerSize > 999) { toast.error('Stock per size must be between 0 and 999.'); return; }
-    const changes: Record<string, { title: string; sizes: Size[] }> = {};
+    const changes: Record<string, { title: string; sizes: { label: string; price: number; stock: string | number }[]; fields?: Record<string, string> }> = {};
     for (const index of indexes) {
       const edit = edits[index];
       const title = edit.title.trim();
       if (!title) { toast.error(`Product ${index + 1} needs a name.`); return; }
-      const sizes = edit.sizes.filter(size => size.label.trim()).map(size => ({ label: size.label.trim(), price: Number(size.price) }));
-      if (sizes.some(size => size.price === null || !Number.isFinite(size.price) || size.price < 0)) {
+      const sizes = edit.sizes.filter(size => size.label.trim())
+        .map(size => ({ label: size.label.trim(), price: Number(size.price), stock: size.stock.trim() === '' ? '' : Number(size.stock) }));
+      if (sizes.some(size => !Number.isFinite(size.price) || size.price < 0)) {
         toast.error(`Check the prices of "${title}".`); return;
       }
-      changes[String(index)] = { title, sizes };
+      if (sizes.some(size => size.stock !== '' && (!Number.isInteger(size.stock) || Number(size.stock) < 0))) {
+        toast.error(`Check the stock of "${title}".`); return;
+      }
+      // Only send fields the owner actually edited; untouched drafts keep the AI-suggested-details rule.
+      changes[String(index)] = { title, sizes, ...(fieldDirty.has(index) ? { fields: edit.fields } : {}) };
     }
     setBusy('apply');
     try {
@@ -123,6 +165,10 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
   const setEdit = (index: number, patch: Partial<Edit>) => setEdits(list => list.map((edit, position) => (position === index ? { ...edit, ...patch } : edit)));
   const setSize = (index: number, sizeIndex: number, patch: Partial<Edit['sizes'][number]>) =>
     setEdit(index, { sizes: edits[index].sizes.map((size, position) => (position === sizeIndex ? { ...size, ...patch } : size)) });
+  const setField = (index: number, key: string, value: string) => {
+    setEdits(list => list.map((edit, position) => (position === index ? { ...edit, fields: { ...edit.fields, [key]: value } } : edit)));
+    setFieldDirty(current => new Set(current).add(index));
+  };
 
   if (!job) {
     return (
@@ -202,9 +248,10 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
       </div>
       <ul className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
         {products.map((product, index) => {
-          const edit = edits[index] ?? { title: product.title, sizes: [] };
+          const edit = edits[index] ?? { title: product.title ?? '', sizes: (product.sizes ?? []).map(size => ({ label: size.label ?? '', price: String(size.price ?? ''), stock: '' })), fields: { ...(product.fields ?? {}) } };
           // The first few filled product fields, whatever the business's fields are.
-          const facts = Object.values(product.fields ?? {}).filter(value => value.trim()).slice(0, 4);
+          const facts = Object.values(edit.fields).filter(value => value.trim()).slice(0, 4);
+          const opened = openFields.has(index);
           return (
             <li key={index} className={cn('rounded-xl border p-3 transition', selected[index] ? 'border-ink-600 bg-ink-850' : 'border-ink-700 bg-ink-850/40 opacity-60')}>
               <div className="flex gap-3">
@@ -225,18 +272,41 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
                   {facts.length > 0 && <div className="text-xs text-gray-400">{facts.join(' · ')}</div>}
                   <div className="space-y-1.5">
                     {edit.sizes.map((size, sizeIndex) => (
-                      <div key={sizeIndex} className="flex items-center gap-2">
-                        <Input value={size.label} onChange={event => setSize(index, sizeIndex, { label: event.target.value })} maxLength={60} placeholder="e.g. 100 ml" aria-label="Size" className="h-8 w-32 text-xs" />
+                      <div key={sizeIndex} className="flex flex-wrap items-center gap-2">
+                        <Input value={size.label} onChange={event => setSize(index, sizeIndex, { label: event.target.value })} maxLength={60} placeholder="e.g. 100 ml" aria-label="Size" className="h-8 w-28 text-xs" />
                         <Input type="number" min={0} step="0.01" value={size.price} onChange={event => setSize(index, sizeIndex, { price: event.target.value })}
-                          placeholder="Price" aria-label={`${size.label || 'Size'} price (${currency})`} className="h-8 w-28 text-xs" />
+                          placeholder="Price" aria-label={`${size.label || 'Size'} price (${currency})`} className="h-8 w-24 text-xs" />
                         <span className="text-[11px] text-gray-500">{currency}</span>
+                        <Input type="number" min={0} max={999999} step={1} value={size.stock} onChange={event => setSize(index, sizeIndex, { stock: event.target.value })}
+                          placeholder="Stock" aria-label={`${size.label || 'Size'} stock`} className="h-8 w-20 text-xs" title="Leave blank to use the stock per size below" />
                         <button type="button" aria-label="Remove size" onClick={() => setEdit(index, { sizes: edit.sizes.filter((_, position) => position !== sizeIndex) })}
                           className="rounded p-1.5 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><Trash2 className="h-3.5 w-3.5" /></button>
                       </div>
                     ))}
-                    <button type="button" onClick={() => setEdit(index, { sizes: [...edit.sizes, { label: '', price: '' }] })}
+                    <button type="button" onClick={() => setEdit(index, { sizes: [...edit.sizes, { label: '', price: '', stock: '' }] })}
                       className="inline-flex items-center gap-1 text-xs text-crimson-bright hover:underline"><Plus className="h-3 w-3" /> Add size</button>
                   </div>
+                  {attributes.length > 0 && (
+                    <div className="rounded-xl border border-ink-700 bg-ink-800/60 p-2">
+                      <button type="button" onClick={() => setOpenFields(current => {
+                        const next = new Set(current); if (next.has(index)) next.delete(index); else next.add(index);
+                        return next;
+                      })}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-gray-300 hover:text-white">
+                        <Plus className={cn('h-3.5 w-3.5 transition-transform', opened && 'rotate-45')} />
+                        {opened ? 'Hide' : 'Edit'} {profileTitle(business?.industry_id ?? '')}
+                      </button>
+                      {opened && (
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          {attributes.map(attribute => (
+                            <Field key={attribute.id} label={attribute.label} className={attribute.kind === 'notes' ? 'sm:col-span-2' : undefined}>
+                              <ProductField attribute={attribute} value={edit.fields[attribute.key] ?? ''} onChange={value => setField(index, attribute.key, value)} />
+                            </Field>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </li>
@@ -248,10 +318,10 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
           <Toggle checked={useAiNotes} onChange={setUseAiNotes} label="Use AI-suggested details" />
           <div className="text-sm">
             <div className="font-medium text-white">Use AI-suggested details</div>
-            <div className="text-xs text-muted">When a post leaves details out, the AI suggests them from what it knows. Check them later in Catalog.</div>
+            <div className="text-xs text-muted">When a post leaves details out, the AI suggests them from what it knows. Correct them per product with &quot;Edit {profileTitle(business?.industry_id ?? '')}&quot; above, or later in Catalog.</div>
           </div>
         </div>
-        <Field label="Stock per size" hint="You can correct stock per product later">
+        <Field label="Stock per size" hint="Leave a size's Stock blank to use this; set 0 to mark it out of stock">
           <Input type="number" min={0} max={999} step={1} value={stock} onChange={event => setStock(event.target.value)} className="w-28" />
         </Field>
       </div>

@@ -16,6 +16,8 @@ export const IMPORT_COLUMNS: { key: string; required?: boolean; enum?: boolean; 
   { key: 'features', hint: 'Semicolon-separated, e.g. Fast; Reliable' },
   { key: 'status', enum: true, hint: 'active · inactive · sold · completed' },
   { key: 'storefront_enabled', enum: true, hint: 'true or false' },
+  { key: 'sizes', hint: 'Size:price per size, e.g. "100 ml:4200; 50 ml:2500"; per-size stock with "100 ml:4200:3"' },
+  { key: 'stock', hint: 'Stock per size (blank = 0)' },
 ];
 
 export const EXAMPLE_ROWS: string[][] = [
@@ -56,16 +58,17 @@ export function parseCsv(text: string): string[][] {
 
 export type ImportRow = { values: Record<string, string>; issues: string[] };
 
-/** First row = headers (case/space-insensitive). Returns one entry per data row. */
-export function rowsFromSheet(sheet: unknown[][]): ImportRow[] {
+/** First row = headers (case/space-insensitive). Returns one entry per data row. `extraColumns` are the business's attribute keys. */
+export function rowsFromSheet(sheet: unknown[][], extraColumns: string[] = []): ImportRow[] {
   if (sheet.length < 2) return [];
   const headers = sheet[0].map(cell => String(cell ?? '').trim().toLowerCase().replace(/\s+/g, '_'));
   return sheet.slice(1)
     .filter(cells => cells.some(cell => String(cell ?? '').trim()))
     .map(cells => {
       const values: Record<string, string> = {};
+      const known = [...IMPORT_COLUMNS.map(column => column.key), ...extraColumns];
       headers.forEach((header, index) => {
-        if (IMPORT_COLUMNS.some(column => column.key === header)) values[header] = String(cells[index] ?? '').trim();
+        if (known.includes(header)) values[header] = String(cells[index] ?? '').trim();
       });
       const issues: string[] = [];
       if (!values.title) issues.push('title is required');

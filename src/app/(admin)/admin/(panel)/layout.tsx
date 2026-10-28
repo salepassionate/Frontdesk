@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { currentUser, isAdmin } from '@/lib/auth';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
+import { BusinessCopilot } from '@/components/dashboard/copilot/BusinessCopilot';
 import { initials } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <span className="text-xs text-gray-300">{user.email}</span>
         </header>
         <main className="flex-1 p-6">{children}</main>
+        <BusinessCopilot />
       </div>
     </div>
   );

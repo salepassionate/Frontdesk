@@ -124,7 +124,10 @@ export function VoiceWidget({
                       <p className={cn('mt-3 max-w-[260px] text-sm', t.soft)}>{greeting || 'Hi there! 👋 Great to hear from you! What can I help you with?'}</p>
                     </div>
                   ) : call.transcript.map((line, index) => line.card ? (
-                    <div key={line.id} className="pl-8"><ChatCardView card={line.card} light={light} progress={cardProgress(call.transcript, index)} onOpen={() => call.setPresenting(line.id)} /></div>
+                    <div key={line.id} className="pl-8">
+                      <ChatCardView card={line.card} light={light} progress={cardProgress(call.transcript, index)} onOpen={() => call.setPresenting(line.id)}
+                        onApproveAction={actionId => void call.sendText(`Jarvis, approve action ${actionId}`)} />
+                    </div>
                   ) : (
                     <div key={line.id} className={cn('flex items-end gap-2', line.role === 'user' && 'flex-row-reverse')}>
                       <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full', t.avatar)}>

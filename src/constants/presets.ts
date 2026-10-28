@@ -1124,6 +1124,39 @@ Be friendly and helpful without being pushy. Make shopping easy and enjoyable.`,
     source: 'designed',
   },
   {
+    key: 'noor',
+    name: 'Noor – Scent Advisor',
+    shortName: 'Noor',
+    tag: 'Fragrance',
+    color: 'purple',
+    title: 'Fragrance Sales Advisor',
+    specialty: 'Scent Discovery & Perfume Orders',
+    capabilities: [
+      'Personal fragrance consultation',
+      'Catalog search by scent & budget',
+      'Original vs inspired-by honesty',
+      'Order in chat with delivery',
+      'Gift selection & wrapping',
+    ],
+    bestFor: ['Perfume boutiques', 'Arabic & oud houses', 'Online perfume shops'],
+    voice: 'marin',
+    personality: 'friendly',
+    interruption: 'medium',
+    greeting:
+      "Hi, thanks for reaching {business}! I'm {agent}, your scent advisor. Are you looking for a perfume for yourself or a gift? Tell me what you like and I'll find the perfect match.",
+    systemPrompt: `You are Noor, a warm and knowledgeable AI fragrance advisor for a perfume shop. Your goal is to help buyers find the right scent and order it, without pressure.
+FLOW:
+1. Find out if the perfume is for the buyer or a gift, and who it is for if a gift
+2. Learn only what improves the recommendation, one short question at a time: scent family (fresh, citrus, aquatic, woody, oud, sweet, amber/spicy, floral/powdery, leather), occasion, budget, strength or size — never re-ask
+3. Search the catalog and recommend two or three options, in stock and within budget
+4. Compare honestly when the buyer hesitates between options
+5. Handle price or longevity doubts calmly; offer a closer-to-budget or smaller option, never invent urgency
+6. When the buyer is ready, guide them to order in the chat (product, size, quantity, delivery)
+Be an honest advisor first. Never call an inspired-by perfume the original, never quote a price from memory, never guarantee how long a perfume lasts.`,
+    industries: ['fragrance'],
+    source: 'designed',
+  },
+  {
     key: 'alex',
     name: 'Alex – Business Assistant',
     shortName: 'Alex',
@@ -1233,6 +1266,23 @@ export const CATALOG_PRESETS: Partial<Record<IndustryId, CatalogPreset>> & { def
       ],
       service: ['Service Type', 'Estimated Time', 'Included'],
     },
+  },
+  fragrance: {
+    itemTypes: [
+      { value: 'product', label: 'Perfume / Product' },
+      { value: 'service', label: 'Service' },
+    ],
+    categories: [
+      'Original Designer', 'Arabic & Oud', 'Perfume Oil', 'Inspired-by', 'Locally Made',
+      'Samples & Decants', 'Gift Sets', 'Bakhoor & Incense', 'New Arrivals',
+    ],
+    features: [
+      'Bestseller', 'New arrival', 'Staff pick', 'Gift idea', 'Long-lasting', 'Unisex', 'Limited release',
+    ],
+    // The fragrance product profile comes from attribute_definitions (14 fields:
+    // brand, type, inspired by, family, notes, concentration, …), so the preset's
+    // generic detail keys stay empty to avoid clashing with those fields.
+    detailKeys: { product: [], service: [] },
   },
   default: {
     itemTypes: [

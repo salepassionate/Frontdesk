@@ -6,17 +6,20 @@ import '@fontsource/inter/700.css';
 import '@fontsource/instrument-serif/400.css';
 import '@/styles/globals.css';
 import { ToastProvider } from '@/components/ui/Toast';
-import { APP_NAME } from '@/constants';
+import { BRAND, getBrandThemeCss } from '@/config/brand';
 
 export const metadata: Metadata = {
-  title: `${APP_NAME} — AI Voice Receptionist`,
-  description: 'AI voice agents that answer every call, book appointments and capture leads.',
+  title: `${BRAND.name} (${BRAND.amharicName}) — ${BRAND.tagline}`,
+  description: BRAND.description,
   icons: { icon: '/favicon.svg' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <style id="brand-theme-vars" dangerouslySetInnerHTML={{ __html: getBrandThemeCss() }} />
+      </head>
       <body>
         <ToastProvider>{children}</ToastProvider>
       </body>

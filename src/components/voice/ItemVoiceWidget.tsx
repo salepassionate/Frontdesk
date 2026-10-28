@@ -66,7 +66,8 @@ export function ItemVoiceWidget({ businessId, businessName, agentId, itemId, ite
                     <p className="text-sm text-gray-600">Hi! I&apos;m the AI agent for <b className="text-gray-900">{itemTitle}</b>. Ask me anything — pricing, availability, or to schedule an appointment.</p>
                   </div>
                 ) : call.transcript.map((line, index) => line.card ? (
-                  <ChatCardView key={line.id} card={line.card} light progress={cardProgress(call.transcript, index)} onOpen={() => call.setPresenting(line.id)} />
+                  <ChatCardView key={line.id} card={line.card} light progress={cardProgress(call.transcript, index)} onOpen={() => call.setPresenting(line.id)}
+                    onApproveAction={actionId => void call.sendText(`Jarvis, approve action ${actionId}`)} />
                 ) : (
                   <div key={line.id} className={cn('flex', line.role === 'user' && 'justify-end')}>
                     <div className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-[13px]', line.role === 'user' ? 'bg-gray-100 text-gray-800' : 'bg-[#fdf0f0] text-crimson-dark')}>

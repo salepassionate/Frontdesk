@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { currentUser, isAdmin, type User } from './auth';
 import { query } from './db';
 import { errorMessage } from './errors';
-import type { Role } from '@/constants';
+import type { IndustryTerms, Role } from '@/constants';
 
 // Server-only helpers shared by API routes. Tenant isolation lives here:
 // every business record is reached through the signed-in owner's business.
@@ -48,9 +48,10 @@ export type BusinessRow = {
   timezone: string; currency: string; is_active: boolean;
   /** The signed-in person's role here; member_id is their business_members row (null for the owner). */
   role: Role; member_id: string | null;
+  custom_terms?: Partial<IndustryTerms>;
 };
 
-const BUSINESS_COLUMNS = 'b.id, b.name, b.slug, b.industry_id, b.plan, b.timezone, b.currency, b.is_active';
+const BUSINESS_COLUMNS = 'b.id, b.name, b.slug, b.industry_id, b.plan, b.timezone, b.currency, b.is_active, b.custom_terms';
 
 /**
  * The business the user works in: the one they own, otherwise the one they are an

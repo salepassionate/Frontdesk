@@ -2,7 +2,12 @@
 // clone's placeholder brand until we rebrand (CLONE_SPEC §10).
 
 /** The platform's name everywhere in the app; set NEXT_PUBLIC_APP_NAME to rebrand (needs a restart/rebuild). */
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'CallFlow AI';
+// A relative import, not the `@/` alias: this file is loaded directly (not through
+// the Next.js/webpack bundler) by `node --test` in tests/core.test.mjs, and plain
+// Node doesn't understand the `@/` path alias.
+import { BRAND } from '../config/brand.ts';
+export { BRAND } from '../config/brand.ts';
+export const APP_NAME = BRAND.name;
 
 export type IndustryId =
   | 'real_estate' | 'legal' | 'medical' | 'auto_dealership' | 'salon_spa' | 'fitness'
@@ -45,6 +50,18 @@ export function industry(id: string) {
 
 export function termsFor(industryId: string): IndustryTerms {
   return industry(industryId).terms;
+}
+
+/** Resolves industry terms, allowing business-specific overrides when customized. */
+export function resolveTerms(industryId: string, custom?: Partial<IndustryTerms> | null): IndustryTerms {
+  const base = termsFor(industryId);
+  if (!custom || typeof custom !== 'object') return base;
+  return {
+    appointments: typeof custom.appointments === 'string' && custom.appointments.trim() ? custom.appointments.trim().slice(0, 40) : base.appointments,
+    appointment: typeof custom.appointment === 'string' && custom.appointment.trim() ? custom.appointment.trim().slice(0, 40) : base.appointment,
+    customers: typeof custom.customers === 'string' && custom.customers.trim() ? custom.customers.trim().slice(0, 40) : base.customers,
+    customer: typeof custom.customer === 'string' && custom.customer.trim() ? custom.customer.trim().slice(0, 40) : base.customer,
+  };
 }
 
 export type PlanId = 'free' | 'pro' | 'business';

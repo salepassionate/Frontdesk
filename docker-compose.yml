@@ -34,7 +34,7 @@ services:
       POSTGRES_PASSWORD: frontdesk-local-dev
       POSTGRES_DB: frontdesk
     ports:
-      - "127.0.0.1:54329:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - frontdesk-pg:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
@@ -52,6 +52,19 @@ services:
       - ./db/configurable.sql:/docker-entrypoint-initdb.d/13-configurable.sql:ro
       - ./db/menu.sql:/docker-entrypoint-initdb.d/14-menu.sql:ro
       - ./db/branding.sql:/docker-entrypoint-initdb.d/15-branding.sql:ro
+      # Migrations below add what schema.sql above doesn't yet cover for a brand-new
+      # database (each is also safe to re-run by hand against an older database —
+      # see its own header comment). db/migrations/2026-10-13-chapa.sql and the
+      # 2026-10-14 migrations are NOT mounted here: schema.sql already creates their
+      # columns/tables for a fresh database, and chapa.sql in particular assumes
+      # Stripe-era columns that no longer exist.
+      - ./db/migrations/2026-10-26-owner-channel.sql:/docker-entrypoint-initdb.d/16-owner-channel.sql:ro
+      - ./db/migrations/2026-10-26-custom-terms.sql:/docker-entrypoint-initdb.d/17-custom-terms.sql:ro
+      - ./db/migrations/2026-10-26-telegram-booking.sql:/docker-entrypoint-initdb.d/18-telegram-booking.sql:ro
+      - ./db/migrations/2026-10-26-google-auth.sql:/docker-entrypoint-initdb.d/19-google-auth.sql:ro
+      - ./db/migrations/2026-10-27-industry-templates.sql:/docker-entrypoint-initdb.d/20-industry-templates.sql:ro
+      - ./db/migrations/2026-10-27-service-images.sql:/docker-entrypoint-initdb.d/21-service-images.sql:ro
+      - ./db/migrations/2026-10-27-business-knowledge.sql:/docker-entrypoint-initdb.d/22-business-knowledge.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U frontdesk -d frontdesk"]
       interval: 2s
