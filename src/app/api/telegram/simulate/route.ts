@@ -75,9 +75,9 @@ export async function POST(request: Request) {
     const faqs = await query<{
       question: string;
       answer: string;
-      topic: string | null;
+      category: string | null;
     }>(
-      `select question, answer, topic from faqs where business_id = $1 order by created_at limit 10`,
+      `select question, answer, category from faqs where business_id = $1 order by created_at limit 10`,
       [business.id]
     );
 

@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ItemPageView } from '@/components/public/ItemPageView';
-import { publicItem, recordView } from '@/lib/public-catalog';
+import { publicDisplayPrice, publicItem, recordView } from '@/lib/public-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,5 +17,5 @@ export default async function ItemPage({ params }: Props) {
   const item = await publicItem((await params).id);
   if (!item) notFound();
   await recordView(item.id);
-  return <Suspense><ItemPageView item={item} /></Suspense>;
+  return <Suspense><ItemPageView item={{ ...item, ...publicDisplayPrice(item) }} /></Suspense>;
 }

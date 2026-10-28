@@ -21,7 +21,7 @@ import { INDUSTRIES, type IndustryId } from '@/constants';
 export default function SignupPage() {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
-  const [account, setAccount] = useState({ businessName: '', email: '', password: '' });
+  const [account, setAccount] = useState({ fullName: '', businessName: '', email: '', password: '' });
   const [industry, setIndustry] = useState<IndustryId>('other');
   const [website, setWebsite] = useState('');
   const [ownsWebsite, setOwnsWebsite] = useState(false);
@@ -32,7 +32,10 @@ export default function SignupPage() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     if (fields.get('password') !== fields.get('confirm')) { setError('Passwords do not match.'); return; }
-    setAccount({ businessName: String(fields.get('businessName')), email: String(fields.get('email')), password: String(fields.get('password')) });
+    setAccount({
+      fullName: String(fields.get('fullName')), businessName: String(fields.get('businessName')),
+      email: String(fields.get('email')), password: String(fields.get('password')),
+    });
     setError(''); setStep(2);
   }
 
@@ -72,6 +75,7 @@ export default function SignupPage() {
             <span className="relative bg-ink-850 px-2 text-[11px] uppercase tracking-wider text-muted">Or sign up with email</span>
           </div>
           <form onSubmit={next} className="space-y-4">
+            <Field label="Your name"><Input name="fullName" required minLength={2} maxLength={80} autoComplete="name" defaultValue={account.fullName} /></Field>
             <Field label="Business name"><Input name="businessName" required minLength={2} maxLength={80} defaultValue={account.businessName} /></Field>
             <Field label="Email address"><Input name="email" type="email" required autoComplete="email" defaultValue={account.email} /></Field>
             <Field label="Password"><Input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>

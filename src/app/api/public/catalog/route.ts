@@ -1,5 +1,5 @@
 import { fail, ok } from '@/lib/api-server';
-import { listPublicItems } from '@/lib/public-catalog';
+import { listPublicItems, publicDisplayPrice } from '@/lib/public-catalog';
 
 // Marketplace data (APP_SPEC A4): storefront items from all businesses.
 export async function GET(request: Request) {
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     return ok({
       items: items.map(item => ({
         id: item.id, item_type: item.item_type, title: item.title, description: item.description, category: item.category,
-        price: item.price, price_max: item.price_max, price_type: item.price_type, is_featured: item.is_featured,
+        ...publicDisplayPrice(item), is_featured: item.is_featured,
         image: item.images[0] ?? null, currency: item.currency, business_name: item.business_name, logo_url: item.logo_url,
         city: item.city || item.business_city,
       })),

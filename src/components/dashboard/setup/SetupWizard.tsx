@@ -65,7 +65,7 @@ export function SetupWizard() {
   const back = step > 0 ? () => setStep(step - 1) : undefined;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-3xl space-y-5 pb-20">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-xl font-bold text-white">Set up your shop</h2>
@@ -269,7 +269,7 @@ function AgentStep({ onNext, back }: { onNext: () => void; back?: () => void }) 
 function ProductsStep({ checklist, onChanged, onNext, back }: {
   checklist: SetupChecklist; onChanged: () => void; onNext: () => void; back?: () => void;
 }) {
-  const [option, setOption] = useState<'' | 'channel'>('');
+  const [option, setOption] = useState<'' | 'channel' | 'manual'>('');
   const [excel, setExcel] = useState(false);
   const options = [
     { id: 'channel', icon: Send, title: 'Import from your Telegram channel', text: 'We read your posts and prepare products with sizes, prices and photos.' },
@@ -294,14 +294,19 @@ function ProductsStep({ checklist, onChanged, onNext, back }: {
           );
           const style = cn('flex flex-col gap-1.5 rounded-xl border p-4 text-left transition',
             option === entry.id ? 'border-crimson bg-crimson/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500');
-          if (entry.id === 'manual') return <Link key={entry.id} href="/dashboard/catalog/new" className={style}>{body}</Link>;
           return (
             <button key={entry.id} type="button" className={style}
-              onClick={() => (entry.id === 'excel' ? setExcel(true) : setOption(option === 'channel' ? '' : 'channel'))}>{body}</button>
+              onClick={() => (entry.id === 'excel' ? setExcel(true) : setOption(option === entry.id ? '' : entry.id))}>{body}</button>
           );
         })}
       </div>
       {option === 'channel' && <div className="mx-5 mt-4 rounded-xl border border-ink-700 p-4"><ChannelImport onApplied={onChanged} /></div>}
+      {option === 'manual' && (
+        <div className="mx-5 mt-4 flex items-center justify-between gap-3 rounded-xl border border-ink-700 bg-ink-850 p-4 text-sm text-gray-300">
+          <span>No problem — finish setup first, then add products from Catalog in the sidebar any time.</span>
+          <Link href="/dashboard/catalog/new" target="_blank" className="shrink-0 font-medium text-crimson-bright hover:underline">Open Catalog ↗</Link>
+        </div>
+      )}
       {excel && <ImportModal onClose={() => setExcel(false)} onImported={onChanged} />}
       <div className="mt-5">
         <StepFooter back={back}><Button type="button" onClick={onNext}>Continue <ArrowRight className="h-4 w-4" /></Button></StepFooter>
