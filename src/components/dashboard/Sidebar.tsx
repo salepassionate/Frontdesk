@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Activity, ChevronRight, LogOut, X } from 'lucide-react';
+import { ChevronRight, LogOut, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { cn, initials } from '@/lib/utils';
 import { ROLE_LABELS } from '@/constants';
@@ -63,7 +63,7 @@ export function Sidebar() {
         drawer.open ? 'translate-x-0' : '-translate-x-full invisible',
       )}>
       <div className="flex items-center justify-between gap-2 px-5 pb-4 pt-5">
-        <BrandMark name={brand.display_name || (brand.logo_url ? business?.name : undefined)} logo={brand.logo_url || undefined} />
+        <BrandMark name={brand.display_name || business?.name} logo={brand.logo_url || undefined} />
         <button type="button" onClick={() => drawer.setOpen(false)} aria-label="Close menu"
           className="-mr-2 rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white lg:hidden">
           <X className="h-5 w-5" />
@@ -71,7 +71,7 @@ export function Sidebar() {
       </div>
       {business && (
         <div className="mx-4 mb-3 flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-800/80 p-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-crimson to-purple-600 text-xs font-bold text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-crimson to-crimson-night text-xs font-bold text-white">
             {initials(business.name)}
           </span>
           <div className="min-w-0 flex-1">
@@ -82,10 +82,8 @@ export function Sidebar() {
                 {business.plan.toUpperCase()}
               </span>
               {business.role !== 'owner' && <span className="text-[10px] text-muted">{ROLE_LABELS[business.role]}</span>}
-              <span className="h-1.5 w-1.5 rounded-full bg-crimson-bright" />
             </div>
           </div>
-          <Activity className="h-4 w-4 text-crimson-bright" />
         </div>
       )}
       <nav className="flex-1 space-y-5 overflow-y-auto px-4 pb-4">

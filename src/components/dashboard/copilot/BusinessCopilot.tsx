@@ -72,20 +72,18 @@ export function BusinessCopilot() {
     }
   }, [voiceCall.transcript, isOpen]);
 
-  // Open drawer and connect
-  const openCopilotAndConnect = useCallback(() => {
+  // Open drawer and connect. `withMic` distinguishes the floating mic button (jump straight
+  // into a live mic conversation) from the main pill (open text-first, so it doesn't ask for
+  // microphone permission unless the owner actually wants to talk). This is Jarvis's one and
+  // only entry point — nothing else on the page dispatches an open event into it.
+  const openCopilotAndConnect = useCallback((withMic = false) => {
     setIsOpen(true);
     if (voiceCall.status === 'idle' || voiceCall.status === 'ended') {
-      void voiceCall.start();
+      void voiceCall.start({ mic: withMic });
+    } else if (voiceCall.status === 'live' && withMic && !voiceCall.micOn) {
+      void voiceCall.toggleMic();
     }
   }, [voiceCall]);
-
-  // Global open listener
-  useEffect(() => {
-    const onOpen = () => openCopilotAndConnect();
-    window.addEventListener('open-copilot', onOpen);
-    return () => window.removeEventListener('open-copilot', onOpen);
-  }, [openCopilotAndConnect]);
 
   // Contextual suggestion chips based on route
   const getContextChips = () => {
@@ -182,7 +180,7 @@ export function BusinessCopilot() {
           {/* Quick Voice Mic Icon */}
           <button
             type="button"
-            onClick={openCopilotAndConnect}
+            onClick={() => openCopilotAndConnect(true)}
             title="Start Jarvis Voice"
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/80 text-cyan-400 shadow-2xl backdrop-blur-2xl transition-all hover:scale-105 hover:border-cyan-400/50 hover:bg-black/95 hover:text-white"
           >
@@ -193,7 +191,7 @@ export function BusinessCopilot() {
           <button
             type="button"
             onClick={() => {
-              if (!isDragging) openCopilotAndConnect();
+              if (!isDragging) openCopilotAndConnect(false);
             }}
             className="group flex items-center gap-2.5 rounded-full border border-white/10 bg-black/80 py-2 pl-3 pr-4 shadow-2xl backdrop-blur-2xl transition-all hover:scale-105 hover:border-white/20 hover:bg-black/95"
           >
