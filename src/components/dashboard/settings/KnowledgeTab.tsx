@@ -137,7 +137,7 @@ export function KnowledgeTab() {
           title="Business AI Knowledge Base"
           subtitle="Add custom policies, staff bios, procedures, and background knowledge your AI receptionist & Telegram bot understands."
           action={
-            <Button size="sm" onClick={openCreate} className="bg-crimson hover:bg-crimson-bright text-white">
+            <Button size="sm" onClick={openCreate} className="bg-brand hover:bg-brand-bright text-white">
               <Plus className="mr-1.5 h-4 w-4" /> Add Knowledge
             </Button>
           }
@@ -154,7 +154,7 @@ export function KnowledgeTab() {
                 className={cn(
                   'rounded-full px-3 py-1 text-xs font-medium transition',
                   filter === cat.id
-                    ? 'bg-crimson text-white'
+                    ? 'bg-brand text-white'
                     : 'bg-ink-800 text-gray-400 hover:bg-ink-750 hover:text-gray-200'
                 )}
               >
@@ -201,7 +201,7 @@ export function KnowledgeTab() {
                         <button
                           type="button"
                           onClick={() => void handleDelete(item.id)}
-                          className="rounded p-1 text-gray-400 hover:bg-crimson/20 hover:text-crimson-bright"
+                          className="rounded p-1 text-gray-400 hover:bg-brand/20 hover:text-brand-bright"
                           title="Delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -214,7 +214,7 @@ export function KnowledgeTab() {
                     </p>
                   </div>
                   <div className="mt-3 pt-3 border-t border-ink-800 flex items-center justify-between text-[11px] text-gray-500">
-                    <span className="flex items-center gap-1 text-emerald-400">
+                    <span className="flex items-center gap-1 text-brand-bright">
                       <Sparkles className="h-3 w-3" /> Grounded in AI
                     </span>
                     <span>{new Date(item.created_at).toLocaleDateString()}</span>
@@ -279,7 +279,7 @@ export function KnowledgeTab() {
               <Button type="button" variant="ghost" onClick={() => setModalOpen(false)} disabled={busy}>
                 Cancel
               </Button>
-              <Button type="submit" loading={busy} className="bg-crimson hover:bg-crimson-bright text-white">
+              <Button type="submit" loading={busy} className="bg-brand hover:bg-brand-bright text-white">
                 <Check className="mr-1.5 h-4 w-4" /> {editingItem ? 'Save Changes' : 'Add to AI Memory'}
               </Button>
             </div>

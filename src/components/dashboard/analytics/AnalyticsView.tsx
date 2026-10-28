@@ -54,7 +54,7 @@ export function AnalyticsView() {
         {PERIODS.map(option => (
           <button key={option} type="button" onClick={() => setDays(option)} aria-pressed={days === option}
             className={cn('rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-              days === option ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
+              days === option ? 'border-brand/50 bg-brand/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
             {option} days
           </button>
         ))}
@@ -195,7 +195,7 @@ export function AnalyticsView() {
 
       {products.length > 0 && (
         <Card className="pb-5">
-          <CardHeader icon={ShoppingBag} tint="red" title="Best sellers" subtitle="Accepted orders, by units" />
+          <CardHeader icon={ShoppingBag} tint="brand" title="Best sellers" subtitle="Accepted orders, by units" />
           <ul className="mt-3 divide-y divide-ink-700">
             {products.map(product => (
               <li key={product.title} className="flex items-center gap-3 px-5 py-2.5">

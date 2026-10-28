@@ -43,16 +43,16 @@ function PortalLoginForm() {
           </div>
         </Field>
         <Field label="Password"><PasswordInput name="password" required autoComplete="current-password" disabled={busy} icon={Lock} /></Field>
-        {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
         {/confirm|confirmation/i.test(error) && email && (
-          <button type="button" disabled={resent} className="text-sm text-crimson-bright hover:underline disabled:text-muted disabled:no-underline"
+          <button type="button" disabled={resent} className="text-sm text-brand-bright hover:underline disabled:text-muted disabled:no-underline"
             onClick={() => void api('/api/auth/resend-verification', { method: 'POST', body: { email } }).then(() => setResent(true))}>
             {resent ? 'If this email has an account, a new link is on its way.' : 'Resend confirmation link'}
           </button>
         )}
         <Button type="submit" size="lg" loading={busy} className="w-full">Sign In</Button>
       </form>
-      <p className="mt-5 text-center text-sm text-muted">New here? <Link href="/portal/register" className="font-medium text-crimson-bright">Create a client account</Link></p>
+      <p className="mt-5 text-center text-sm text-muted">New here? <Link href="/portal/register" className="font-medium text-brand-bright">Create a client account</Link></p>
       <div className="my-5 flex items-center gap-3 text-[11px] text-muted"><span className="h-px flex-1 bg-ink-700" />OR<span className="h-px flex-1 bg-ink-700" /></div>
       <Link href="/login" className="flex items-center justify-center gap-2 rounded-field border border-ink-600 py-2.5 text-sm text-gray-300 hover:border-ink-500 hover:text-white">
         <Lock className="h-4 w-4" /> Agent / Dashboard Login

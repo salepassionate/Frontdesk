@@ -20,7 +20,7 @@ export function PageSkeleton() {
 }
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={cn('h-7 w-7 animate-spin text-crimson', className)} />;
+  return <Loader2 className={cn('h-7 w-7 animate-spin text-brand', className)} />;
 }
 
 export function EmptyState({ icon, tint = 'gray', title, description, action, className }: {

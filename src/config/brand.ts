@@ -144,14 +144,14 @@ export const BRAND = {
   // Change this single value to switch colors across the entire SaaS:
   // Options: 'emerald' | 'indigo' | 'cyan' | 'amber' | 'crimson'
   // --------------------------------------------------------------------------
-  activeTheme: 'emerald' as ThemePreset,
+  activeTheme: 'amber' as ThemePreset,
 };
 
 /**
  * Returns the currently active theme preset object.
  */
 export function getActiveTheme(): BrandThemeConfig {
-  return THEME_PRESETS[BRAND.activeTheme] || THEME_PRESETS.emerald;
+  return THEME_PRESETS[BRAND.activeTheme] || THEME_PRESETS.amber;
 }
 
 /**

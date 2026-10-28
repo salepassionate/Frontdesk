@@ -2,7 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, BellRing, Building2, Check, Clock, Copy, CreditCard, ExternalLink, Globe2, Info, MapPin, ShieldCheck, ShoppingBag, Tag } from 'lucide-react';
+import {
+  AlertTriangle, BellRing, Bot, Brain, Building2, Check, Clock, Compass, Copy, CreditCard, ExternalLink,
+  FolderTree, Globe2, Info, MapPin, MessageCircle, Palette, Puzzle, Send, ShieldCheck, ShoppingBag, Tag,
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
@@ -39,6 +42,10 @@ type DayHours = { day: number; is_open: boolean; open: string; close: string };
 type Settings = { profile: Profile; hours: DayHours[]; clientPortalActive: boolean };
 type Tab = 'profile' | 'hours' | 'chapa' | 'telegram' | 'knowledge' | 'integrations' | 'modules' | 'messages' | 'stages' | 'fields' | 'menu' | 'branding';
 
+function TabLabel({ icon: Icon, children }: { icon: typeof Building2; children: React.ReactNode }) {
+  return <span className="inline-flex items-center gap-1.5"><Icon className="h-3.5 w-3.5" /> {children}</span>;
+}
+
 function timezones(current: string) {
   const supported = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
   return supported.includes(current) ? supported : [current, ...supported];
@@ -65,7 +72,7 @@ export function SettingsView() {
     if (wanted && (allowed as string[]).includes(wanted)) setTab(wanted as Tab);
   }, [owner, role]);
 
-  if (error) return <Card className="p-6 text-sm text-crimson-bright">{error}</Card>;
+  if (error) return <Card className="p-6 text-sm text-red-400">{error}</Card>;
   if (!settings) return <PageSkeleton />;
 
   return (
@@ -86,13 +93,20 @@ export function SettingsView() {
         </div>
       )}
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[
-        { id: 'profile', label: '🏢 Business Profile' },
-        { id: 'hours', label: '🕒 Business Hours' },
-        ...(owner ? [{ id: 'chapa' as const, label: '💳 Chapa Payments' }] : []),
-        { id: 'telegram', label: '📨 Telegram' },
-        { id: 'knowledge', label: '🧠 Knowledge Base' },
-        { id: 'integrations', label: '🤖 AI & Integrations' },
-        ...(role === 'owner' || role === 'manager' ? [{ id: 'modules' as const, label: '🧩 Modules' }, { id: 'messages' as const, label: '💬 Bot messages' }, { id: 'stages' as const, label: '🧭 Customer stages' }, { id: 'fields' as const, label: '🏷️ Product fields' }, { id: 'menu' as const, label: '🗂️ Menu' }, { id: 'branding' as const, label: '🎨 Branding' }] : []),
+        { id: 'profile', label: <TabLabel icon={Building2}>Business Profile</TabLabel> },
+        { id: 'hours', label: <TabLabel icon={Clock}>Business Hours</TabLabel> },
+        ...(owner ? [{ id: 'chapa' as const, label: <TabLabel icon={CreditCard}>Chapa Payments</TabLabel> }] : []),
+        { id: 'telegram', label: <TabLabel icon={Send}>Telegram</TabLabel> },
+        { id: 'knowledge', label: <TabLabel icon={Brain}>Knowledge Base</TabLabel> },
+        { id: 'integrations', label: <TabLabel icon={Bot}>AI & Integrations</TabLabel> },
+        ...(role === 'owner' || role === 'manager' ? [
+          { id: 'modules' as const, label: <TabLabel icon={Puzzle}>Modules</TabLabel> },
+          { id: 'messages' as const, label: <TabLabel icon={MessageCircle}>Bot messages</TabLabel> },
+          { id: 'stages' as const, label: <TabLabel icon={Compass}>Customer stages</TabLabel> },
+          { id: 'fields' as const, label: <TabLabel icon={Tag}>Product fields</TabLabel> },
+          { id: 'menu' as const, label: <TabLabel icon={FolderTree}>Menu</TabLabel> },
+          { id: 'branding' as const, label: <TabLabel icon={Palette}>Branding</TabLabel> },
+        ] : []),
       ]} />
       {tab === 'profile' && <ProfileTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}
       {tab === 'hours' && <HoursTab hours={settings.hours} onSaved={hours => setSettings({ ...settings, hours })} />}
@@ -135,12 +149,12 @@ function ProfileTab({ profile, onSaved }: { profile: Profile; onSaved: (profile:
         <CardHeader icon={Building2} title="Business Identity" />
         <div className="grid gap-4 px-5 pt-5 md:grid-cols-2">
           <Field label="Business Name *" className="md:col-span-2"><Input value={draft.name} onChange={set('name')} required maxLength={80} /></Field>
-          <Field label="Phone Number"><Input value={draft.phone} onChange={set('phone')} placeholder="(555) 000-0000" /></Field>
+          <Field label="Phone Number"><Input value={draft.phone} onChange={set('phone')} placeholder="+251 91 234 5678" /></Field>
           <Field label="Email Address"><Input type="email" value={draft.email} onChange={set('email')} placeholder="info@yourbusiness.com" /></Field>
           <Field label="Website"><Input value={draft.website} onChange={set('website')} placeholder="https://yourbusiness.com" /></Field>
           <Field label="Industry">
             <Select value={draft.industry_id} onChange={set('industry_id')}>
-              {INDUSTRIES.map(entry => <option key={entry.id} value={entry.id}>{entry.emoji} {entry.label}</option>)}
+              {INDUSTRIES.map(entry => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
             </Select>
           </Field>
         </div>
@@ -148,10 +162,10 @@ function ProfileTab({ profile, onSaved }: { profile: Profile; onSaved: (profile:
       <Card className="pb-5">
         <CardHeader icon={MapPin} tint="green" title="Business Location" subtitle="Physical address shown to clients" />
         <div className="grid gap-4 px-5 pt-5 md:grid-cols-4">
-          <Field label="Street Address" className="md:col-span-4"><Input value={draft.address} onChange={set('address')} placeholder="123 Realty Street, Suite 100" /></Field>
-          <Field label="City" className="md:col-span-2"><Input value={draft.city} onChange={set('city')} placeholder="Austin" /></Field>
-          <Field label="State"><Input value={draft.state} onChange={set('state')} placeholder="TX" /></Field>
-          <Field label="ZIP Code"><Input value={draft.zip} onChange={set('zip')} placeholder="78701" /></Field>
+          <Field label="Street Address" className="md:col-span-4"><Input value={draft.address} onChange={set('address')} placeholder="Bole Road, near Edna Mall" /></Field>
+          <Field label="City" className="md:col-span-2"><Input value={draft.city} onChange={set('city')} placeholder="Addis Ababa" /></Field>
+          <Field label="Sub-city / Region"><Input value={draft.state} onChange={set('state')} placeholder="Bole" /></Field>
+          <Field label="Postal Code (optional)"><Input value={draft.zip} onChange={set('zip')} placeholder="1000" /></Field>
         </div>
       </Card>
       <Card className="pb-5">
@@ -239,13 +253,13 @@ function HoursTab({ hours, onSaved }: { hours: DayHours[]; onSaved: (hours: DayH
     <div className="space-y-5">
       <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="flex items-center gap-3">
-          <Clock className="h-5 w-5 text-crimson-bright" />
+          <Clock className="h-5 w-5 text-brand-bright" />
           <span className="text-sm font-semibold text-white">{openDays === 7 ? 'Open 7 days a week' : openDays === 0 ? 'Closed all week' : `Open ${openDays} days a week`}</span>
         </div>
         <div className="flex gap-1.5">
           {draft.map(day => (
             <span key={day.day} className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold',
-              day.is_open ? 'bg-crimson/20 text-crimson-bright' : 'bg-ink-750 text-gray-600')}>{DAYS_OF_WEEK[day.day][0]}</span>
+              day.is_open ? 'bg-brand/20 text-brand-bright' : 'bg-ink-750 text-gray-600')}>{DAYS_OF_WEEK[day.day][0]}</span>
           ))}
         </div>
       </Card>
@@ -255,7 +269,7 @@ function HoursTab({ hours, onSaved }: { hours: DayHours[]; onSaved: (hours: DayH
           {draft.map((day, index) => (
             <div key={day.day} className="flex flex-wrap items-center gap-4 px-5 py-3">
               <span className={cn('flex h-9 w-9 items-center justify-center rounded-lg text-xs font-bold',
-                day.is_open ? 'bg-crimson/15 text-crimson-bright' : 'bg-ink-750 text-gray-500')}>{DAYS_OF_WEEK[day.day].slice(0, 3)}</span>
+                day.is_open ? 'bg-brand/15 text-brand-bright' : 'bg-ink-750 text-gray-500')}>{DAYS_OF_WEEK[day.day].slice(0, 3)}</span>
               <span className="w-24 text-sm font-medium text-white">{DAYS_OF_WEEK[day.day]}</span>
               <Toggle checked={day.is_open} onChange={value => update(index, { is_open: value })} label={`${DAYS_OF_WEEK[day.day]} open`} />
               {day.is_open ? (
@@ -385,7 +399,7 @@ function TelegramTab({ owner, profile, onSaved }: { owner: boolean; profile: Pro
             <div className="text-sm">
               <div className={cn('font-semibold', bot ? 'text-green-300' : 'text-amber-300')}>{bot ? `Connected: @${bot}` : 'Not connected'}</div>
               <div className="text-xs text-gray-400">{bot
-                ? <>Buyers chat at <a className="text-crimson-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">t.me/{bot}</a></>
+                ? <>Buyers chat at <a className="text-brand-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">t.me/{bot}</a></>
                 : 'Create a bot with @BotFather in Telegram (/newbot), then paste its token here.'}</div>
             </div>
           </div>
@@ -555,7 +569,7 @@ function ChatOrderSettings({ bot, owner }: { bot: string; owner: boolean }) {
               </div>
               {settings.owner_code && (
                 <div className="rounded-xl border border-ink-700 bg-ink-850 p-4 text-sm">
-                  <div className="text-gray-300">Send this to <a className="text-crimson-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">@{bot}</a>:</div>
+                  <div className="text-gray-300">Send this to <a className="text-brand-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">@{bot}</a>:</div>
                   <div className="mt-2 flex items-center gap-2">
                     <code className="rounded-lg bg-ink-800 px-3 py-1.5 font-mono text-white">{command}</code>
                     <button type="button" onClick={() => void navigator.clipboard.writeText(command).then(() => toast.success('Command copied'))}

@@ -55,7 +55,7 @@ const groupOf = (key: string) => GROUPS[key.split('_')[0]] ?? 'Other texts';
 function Highlighted({ text }: { text: string }) {
   return (
     <>{text.split(/(\{[a-z_][a-z0-9_]*\})/gi).map((part, index) => /^\{.+\}$/.test(part)
-      ? <mark key={index} className="rounded bg-crimson/20 px-1 text-crimson-bright">{part}</mark>
+      ? <mark key={index} className="rounded bg-brand/20 px-1 text-brand-bright">{part}</mark>
       : <Fragment key={index}>{part}</Fragment>)}</>
   );
 }
@@ -135,7 +135,7 @@ function LanguagesCard({ data, onSaved }: { data: Data; onSaved: () => Promise<v
             <li key={code} className="flex items-center gap-2 text-sm text-gray-200">
               <span className="w-5 text-xs text-muted">{index + 1}.</span>
               <span>{info(code)?.name ?? code}</span>
-              {index === 0 && <span className="rounded-full bg-crimson/15 px-2 text-[10px] font-bold text-crimson-bright">DEFAULT</span>}
+              {index === 0 && <span className="rounded-full bg-brand/15 px-2 text-[10px] font-bold text-brand-bright">DEFAULT</span>}
               <button type="button" aria-label="Move up" disabled={index === 0} onClick={() => move(index, -1)} className="text-muted hover:text-white disabled:opacity-30"><ArrowUp className="h-3.5 w-3.5" /></button>
               <button type="button" aria-label="Move down" disabled={index === chosen.length - 1} onClick={() => move(index, 1)} className="text-muted hover:text-white disabled:opacity-30"><ArrowDown className="h-3.5 w-3.5" /></button>
             </li>
@@ -245,7 +245,7 @@ function MessagesCard({ data, onChanged }: { data: Data; onChanged: () => Promis
             </Button>
           ))}
         </div>
-        <p className="text-xs text-muted">Words in <mark className="rounded bg-crimson/20 px-1 text-crimson-bright">{'{braces}'}</mark> are filled in by the bot (a name, an order number…). Keep them as they are.</p>
+        <p className="text-xs text-muted">Words in <mark className="rounded bg-brand/20 px-1 text-brand-bright">{'{braces}'}</mark> are filled in by the bot (a name, an order number…). Keep them as they are.</p>
         {!groups.length && <p className="py-6 text-center text-sm text-muted">No messages match.</p>}
         {groups.map(([group, messages]) => (
           <section key={group}>

@@ -70,8 +70,8 @@ export function CatalogView() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard icon={Package} tint="red" value={visible.length} label="Total Items" />
-        <KpiCard icon={CheckCircle2} tint="red" value={visible.filter(item => item.status === 'active').length} label="Active" />
+        <KpiCard icon={Package} tint="brand" value={visible.length} label="Total Items" />
+        <KpiCard icon={CheckCircle2} tint="brand" value={visible.filter(item => item.status === 'active').length} label="Active" />
         <KpiCard icon={XCircle} tint="orange" value={visible.filter(item => item.status === 'inactive').length} label="Inactive" />
         <KpiCard icon={Store} tint="purple" value={visible.filter(item => item.storefront_enabled).length} label="Storefront Enabled" />
       </div>
@@ -134,7 +134,7 @@ export function CatalogView() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-bold text-crimson-bright">
+                  <div className="text-sm font-bold text-brand-bright">
                     {item.variant_count && item.from_price !== null && item.from_price !== undefined
                       ? `From ${formatServicePrice('fixed', item.from_price, null, currency)}`
                       : formatServicePrice(item.price_type, item.price, item.price_max, currency)}
@@ -154,7 +154,7 @@ export function CatalogView() {
                   <a href={`/catalog/${item.id}`} target="_blank" rel="noreferrer" aria-label="Open public page" title="Open public page"
                     className="rounded-lg p-2 text-gray-500 hover:bg-ink-700 hover:text-white"><ExternalLink className="h-4 w-4" /></a>
                   {canEdit && <Link href={`/dashboard/catalog/${item.id}`} aria-label={`Edit ${item.title}`} className="rounded-lg p-2 text-gray-500 hover:bg-ink-700 hover:text-white"><Pencil className="h-4 w-4" /></Link>}
-                  {canEdit && <button onClick={() => setDeleting(item)} aria-label={`Delete ${item.title}`} className={cn('rounded-lg p-2 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright')}><Trash2 className="h-4 w-4" /></button>}
+                  {canEdit && <button onClick={() => setDeleting(item)} aria-label={`Delete ${item.title}`} className={cn('rounded-lg p-2 text-brand/80 hover:bg-brand/10 hover:text-brand-bright')}><Trash2 className="h-4 w-4" /></button>}
                 </div>
               </li>
             ))}

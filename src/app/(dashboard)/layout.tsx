@@ -52,7 +52,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />
           {business && !business.is_active && (
-            <div role="alert" className="border-b border-crimson/30 bg-crimson/10 px-4 py-2.5 text-sm text-crimson-bright sm:px-6">
+            <div role="alert" className="border-b border-brand/30 bg-brand/10 px-4 py-2.5 text-sm text-brand-bright sm:px-6">
               Your business has been deactivated by the {APP_NAME} team — your storefront, widgets, website and AI agent are offline. Contact support to restore it.
             </div>
           )}

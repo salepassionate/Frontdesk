@@ -45,7 +45,7 @@ export function Calendar({ value, onChange, closedDays = [], light = false }: {
           return (
             <button key={iso} type="button" disabled={disabled} onClick={() => onChange(iso)}
               className={cn('rounded-lg py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-25',
-                selected ? 'bg-crimson text-white' : light ? 'text-gray-800 hover:bg-red-50' : 'text-gray-200 hover:bg-ink-700')}>
+                selected ? 'bg-brand text-white' : light ? 'text-gray-800 hover:bg-red-50' : 'text-gray-200 hover:bg-ink-700')}>
               {index + 1}
             </button>
           );

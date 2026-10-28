@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
               disabled={busy}
             />
           </Field>
-          {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <Button type="submit" size="lg" loading={busy} className="w-full">
             {!busy && <ArrowRight className="h-4 w-4" />} Send Reset Link
           </Button>

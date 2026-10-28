@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { PageSkeleton } from '@/components/ui/Feedback';
+import { ShopTemplateIcon } from '@/components/ui/IndustryIcon';
 import { useToast } from '@/components/ui/Toast';
 import { ChannelImport } from '@/components/dashboard/catalog/ChannelImport';
 import { ImportModal } from '@/components/dashboard/catalog/ImportModal';
@@ -79,7 +80,7 @@ export function SetupWizard() {
           <li key={label} className="min-w-0 flex-1">
             <button type="button" onClick={() => setStep(index)} aria-current={index === step ? 'step' : undefined}
               className="group flex w-full flex-col items-center gap-1.5 text-center">
-              <span className={cn('h-1.5 w-full rounded-full transition', index <= step ? 'bg-crimson' : 'bg-ink-700')} />
+              <span className={cn('h-1.5 w-full rounded-full transition', index <= step ? 'bg-brand' : 'bg-ink-700')} />
               <span className={cn('flex items-center gap-1 text-[11px] font-medium', index === step ? 'text-white' : 'text-gray-500 group-hover:text-gray-300')}>
                 <span className="sm:hidden">{index + 1}</span>
                 <span className="hidden whitespace-nowrap sm:inline">{index + 1}. {label}</span>
@@ -100,7 +101,7 @@ export function SetupWizard() {
 
       {step < 6 && (
         <p className="text-center text-xs text-muted">
-          Not now? <button type="button" onClick={() => void finish()} disabled={leaving} className="text-crimson-bright hover:underline">Skip for now</button> — you can come back from the Overview.
+          Not now? <button type="button" onClick={() => void finish()} disabled={leaving} className="text-brand-bright hover:underline">Skip for now</button> — you can come back from the Overview.
         </p>
       )}
     </div>
@@ -137,10 +138,10 @@ function ShopTypeStep({ current, onNext }: { current: string; onNext: () => void
         {SHOP_TEMPLATES.map(template => (
           <button key={template.key} type="button" onClick={() => void choose(template.key)} disabled={Boolean(busy)}
             className={cn('flex flex-col gap-1.5 rounded-xl border p-4 text-left transition disabled:opacity-60',
-              current === template.key ? 'border-crimson bg-crimson/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500')}>
+              current === template.key ? 'border-brand bg-brand/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500')}>
             <span className="flex items-center gap-2 text-sm font-semibold text-white">
-              <span className="text-lg">{template.emoji}</span>{template.name}
-              {current === template.key && <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-crimson-bright"><Check className="h-3 w-3" /> Current</span>}
+              <ShopTemplateIcon id={template.key} className="h-4 w-4 shrink-0" />{template.name}
+              {current === template.key && <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-brand-bright"><Check className="h-3 w-3" /> Current</span>}
               {busy === template.key && <span className="ml-auto text-[11px] text-gray-400">Saving…</span>}
             </span>
             <span className="text-xs text-gray-300">{template.description}</span>
@@ -252,7 +253,7 @@ function AgentStep({ onNext, back }: { onNext: () => void; back?: () => void }) 
               {SALES_STYLES.map(style => (
                 <button key={style.id} type="button" onClick={() => setDraft({ ...draft, sales_style: style.id })}
                   className={cn('rounded-xl border p-3 text-left text-sm transition',
-                    draft.sales_style === style.id ? 'border-crimson bg-crimson/10 text-white' : 'border-ink-700 bg-ink-850 text-gray-300 hover:border-ink-500')}>
+                    draft.sales_style === style.id ? 'border-brand bg-brand/10 text-white' : 'border-ink-700 bg-ink-850 text-gray-300 hover:border-ink-500')}>
                   <div className="font-medium">{style.label}</div>
                   <div className="text-xs text-muted">{style.hint}</div>
                 </button>
@@ -287,13 +288,13 @@ function ProductsStep({ checklist, onChanged, onNext, back }: {
         {options.map(entry => {
           const body = (
             <>
-              <entry.icon className="h-5 w-5 text-crimson-bright" />
+              <entry.icon className="h-5 w-5 text-brand-bright" />
               <span className="text-sm font-semibold text-white">{entry.title}</span>
               <span className="text-xs text-muted">{entry.text}</span>
             </>
           );
           const style = cn('flex flex-col gap-1.5 rounded-xl border p-4 text-left transition',
-            option === entry.id ? 'border-crimson bg-crimson/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500');
+            option === entry.id ? 'border-brand bg-brand/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500');
           return (
             <button key={entry.id} type="button" className={style}
               onClick={() => (entry.id === 'excel' ? setExcel(true) : setOption(option === entry.id ? '' : entry.id))}>{body}</button>
@@ -304,7 +305,7 @@ function ProductsStep({ checklist, onChanged, onNext, back }: {
       {option === 'manual' && (
         <div className="mx-5 mt-4 flex items-center justify-between gap-3 rounded-xl border border-ink-700 bg-ink-850 p-4 text-sm text-gray-300">
           <span>No problem — finish setup first, then add products from Catalog in the sidebar any time.</span>
-          <Link href="/dashboard/catalog/new" target="_blank" className="shrink-0 font-medium text-crimson-bright hover:underline">Open Catalog ↗</Link>
+          <Link href="/dashboard/catalog/new" target="_blank" className="shrink-0 font-medium text-brand-bright hover:underline">Open Catalog ↗</Link>
         </div>
       )}
       {excel && <ImportModal onClose={() => setExcel(false)} onImported={onChanged} />}
@@ -410,13 +411,13 @@ function TelegramStep({ owner, onChanged, onNext, back }: { owner: boolean; onCh
             <ShieldCheck className="mt-0.5 h-5 w-5 text-green-400" />
             <div>
               <div className="font-semibold text-green-300">Connected: @{bot}</div>
-              <div className="text-xs text-gray-400">Buyers chat at <a className="text-crimson-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">t.me/{bot}</a>. Change it later in Settings › Telegram.</div>
+              <div className="text-xs text-gray-400">Buyers chat at <a className="text-brand-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">t.me/{bot}</a>. Change it later in Settings › Telegram.</div>
             </div>
           </div>
         ) : (
           <form onSubmit={connect} className="space-y-3">
             <ol className="list-decimal space-y-1 rounded-xl border border-ink-700 bg-ink-850 py-3 pl-9 pr-4 text-sm text-gray-300">
-              <li>In Telegram, open <a className="text-crimson-bright hover:underline" href="https://t.me/BotFather" target="_blank" rel="noreferrer">@BotFather</a> and send <code className="text-white">/newbot</code>.</li>
+              <li>In Telegram, open <a className="text-brand-bright hover:underline" href="https://t.me/BotFather" target="_blank" rel="noreferrer">@BotFather</a> and send <code className="text-white">/newbot</code>.</li>
               <li>Choose a name (e.g. your shop&apos;s name) and a username ending in <code className="text-white">bot</code>.</li>
               <li>BotFather replies with a token like <code className="text-white">123456789:AA…</code>. Copy it and paste it below.</li>
             </ol>
@@ -437,7 +438,7 @@ function TelegramStep({ owner, onChanged, onNext, back }: { owner: boolean; onCh
                 <p className="text-xs text-muted">Each new order and payment screenshot is sent to you with Approve / Reject buttons.</p>
                 {code && (
                   <div className="rounded-xl border border-ink-700 bg-ink-850 p-4 text-sm">
-                    <div className="text-gray-300">From your own Telegram, send this to <a className="text-crimson-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">@{bot}</a>:</div>
+                    <div className="text-gray-300">From your own Telegram, send this to <a className="text-brand-bright hover:underline" href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">@{bot}</a>:</div>
                     <div className="mt-2 flex items-center gap-2">
                       <code className="rounded-lg bg-ink-800 px-3 py-1.5 font-mono text-white">{command}</code>
                       <button type="button" onClick={() => void navigator.clipboard.writeText(command).then(() => toast.success('Command copied'))}
@@ -471,7 +472,7 @@ function DoneStep({ checklist, goTo, finish, busy }: { checklist: SetupChecklist
           <li key={item.label} className="flex items-center gap-3 px-5 py-3 text-sm">
             {item.done ? <CheckCircle2 className="h-5 w-5 shrink-0 text-green-400" /> : <Circle className="h-5 w-5 shrink-0 text-gray-600" />}
             <span className={cn('flex-1', item.done ? 'text-gray-300' : 'text-white')}>{item.label}</span>
-            {!item.done && <button type="button" onClick={() => goTo(item.step)} className="text-xs text-crimson-bright hover:underline">Fix</button>}
+            {!item.done && <button type="button" onClick={() => goTo(item.step)} className="text-xs text-brand-bright hover:underline">Fix</button>}
           </li>
         ))}
       </ul>

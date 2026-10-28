@@ -75,7 +75,7 @@ export function ResultsView() {
         {PERIODS.map(option => (
           <button key={option} type="button" onClick={() => setDays(option)} aria-pressed={days === option}
             className={cn('rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-              days === option ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
+              days === option ? 'border-brand/50 bg-brand/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
             {option} days
           </button>
         ))}
@@ -94,7 +94,7 @@ export function ResultsView() {
         <Card>
           <EmptyState icon={MessageSquare} tint="blue" title="No conversations yet — share your bot link to start"
             description={`Nothing in the last ${days} days. When buyers write to your Telegram bot, their chats, orders and your AI's reply times show up here.`}
-            action={<Link href="/dashboard/settings" className="text-sm font-medium text-crimson-bright">Telegram settings →</Link>} />
+            action={<Link href="/dashboard/settings" className="text-sm font-medium text-brand-bright">Telegram settings →</Link>} />
         </Card>
       </div>
     );
@@ -127,7 +127,7 @@ export function ResultsView() {
                 <div className="text-xs text-muted">{stage.label}</div>
                 <div className="mt-1 text-2xl font-bold text-white">{stage.count}</div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-700">
-                  <div className="h-full rounded-full bg-gradient-to-r from-crimson to-green-500"
+                  <div className="h-full rounded-full bg-gradient-to-r from-brand to-green-500"
                     style={{ width: funnel.conversations ? `${Math.round((stage.count / funnel.conversations) * 100)}%` : '0%' }} />
                 </div>
                 <div className="mt-2 text-xs text-gray-400">
@@ -170,7 +170,7 @@ export function ResultsView() {
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card className="pb-5">
-          <CardHeader icon={Package} tint="red" title="Top products sold through the AI" subtitle="Approved orders, by revenue" />
+          <CardHeader icon={Package} tint="brand" title="Top products sold through the AI" subtitle="Approved orders, by revenue" />
           {products.length ? (
             <ul className="mt-3 divide-y divide-ink-700">
               {products.map(product => (
@@ -214,7 +214,7 @@ export function ResultsView() {
         </Card>
         <Card className="pb-5">
           <CardHeader icon={Megaphone} tint="blue" title="Campaign results" subtitle="Orders confirmed within 7 days of a message"
-            action={<Link href="/dashboard/campaigns" className="flex items-center gap-1 text-xs font-medium text-crimson-bright">Campaigns <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+            action={<Link href="/dashboard/campaigns" className="flex items-center gap-1 text-xs font-medium text-brand-bright">Campaigns <ArrowRight className="h-3.5 w-3.5" /></Link>} />
           <div className="mt-4 grid grid-cols-2 gap-3 px-5">
             <div><div className="text-2xl font-bold text-white">{campaigns.sent}</div><div className="text-xs text-muted">Messages sent</div></div>
             <div><div className="text-2xl font-bold text-amber-400">{campaigns.orders}</div><div className="text-xs text-muted">Orders after a message</div></div>
@@ -255,7 +255,7 @@ export function ResultsSummaryCard() {
   return (
     <Card className="pb-5">
       <CardHeader icon={TrendingUp} tint="green" title="Your AI salesperson" subtitle="Last 30 days on Telegram"
-        action={<Link href="/dashboard/results" className="flex items-center gap-1 text-xs font-medium text-crimson-bright">See results <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+        action={<Link href="/dashboard/results" className="flex items-center gap-1 text-xs font-medium text-brand-bright">See results <ArrowRight className="h-3.5 w-3.5" /></Link>} />
       {headline.conversations === 0 && headline.sales.orders === 0 ? (
         <p className="mt-4 px-5 text-sm text-muted">No conversations yet — share your bot link to start.</p>
       ) : (

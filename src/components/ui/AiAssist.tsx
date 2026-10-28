@@ -77,9 +77,9 @@ export function AiAssist({ task, getInputs, onAccept, label, acceptLabel = 'Use 
         {!busy && <Sparkles className="h-3.5 w-3.5" />} {label}
       </Button>
       {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-field border border-crimson/40 bg-crimson/10 px-3 py-2 text-xs text-crimson-bright">
+        <div role="alert" className="flex items-start gap-2 rounded-field border border-brand/40 bg-brand/10 px-3 py-2 text-xs text-brand-bright">
           <span className="min-w-0 flex-1">{error}</span>
-          <button type="button" onClick={close} aria-label="Dismiss" className="shrink-0 text-crimson-bright/80 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={close} aria-label="Dismiss" className="shrink-0 text-brand-bright/80 hover:text-white"><X className="h-3.5 w-3.5" /></button>
         </div>
       )}
       {result && (

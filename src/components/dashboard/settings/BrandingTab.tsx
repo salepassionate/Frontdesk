@@ -192,7 +192,7 @@ export function BrandingTab() {
           <div>
             <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-gray-300">
               <span>Brand Accent Colour</span>
-              <span className="font-mono text-xs text-emerald-400 font-bold">{draft.accent}</span>
+              <span className="font-mono text-xs text-brand-bright font-bold">{draft.accent}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {ACCENT_PRESETS.map(color => (
@@ -226,7 +226,7 @@ export function BrandingTab() {
           {/* 5. Typography / Font */}
           <div>
             <div className="mb-1.5 text-xs font-medium text-gray-300 flex items-center gap-1.5">
-              <Type className="h-3.5 w-3.5 text-emerald-400" />
+              <Type className="h-3.5 w-3.5 text-brand-bright" />
               <span>Brand Font & Typography</span>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -238,7 +238,7 @@ export function BrandingTab() {
                   className={cn(
                     'rounded-xl border p-3 text-left transition',
                     draft.font === font.id
-                      ? 'border-emerald-500 bg-emerald-500/10 text-white shadow-sm'
+                      ? 'border-brand bg-brand/10 text-white shadow-sm'
                       : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-gray-200'
                   )}
                 >
@@ -263,7 +263,7 @@ export function BrandingTab() {
                   className={cn(
                     'rounded-field border px-3 py-2.5 text-left transition',
                     draft.theme === theme.id
-                      ? 'border-emerald-500/60 bg-emerald-500/15 text-white'
+                      ? 'border-brand/60 bg-brand/15 text-white'
                       : 'border-ink-700 text-gray-400 hover:text-gray-200'
                   )}
                 >
@@ -279,7 +279,7 @@ export function BrandingTab() {
           <Button type="button" variant="ghost" disabled={busy} onClick={() => void reset()}>
             <RotateCcw className="h-4 w-4" /> Reset to defaults
           </Button>
-          <Button type="submit" loading={busy} disabled={!changed} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
+          <Button type="submit" loading={busy} disabled={!changed} className="bg-brand hover:bg-brand-bright text-white font-bold">
             Save Brand Settings
           </Button>
         </div>
@@ -389,7 +389,7 @@ export function BrandingTab() {
             </div>
 
             <div className="mt-3 text-center text-[9px] text-gray-500">
-              Powered by <span className="font-bold text-emerald-400">{BRAND.name} ({BRAND.amharicName})</span>
+              Powered by <span className="font-bold text-brand-bright">{BRAND.name} ({BRAND.amharicName})</span>
             </div>
           </div>
         )}

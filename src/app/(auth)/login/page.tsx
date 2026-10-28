@@ -72,7 +72,7 @@ function LoginForm() {
           label={
             <div className="flex items-center justify-between">
               <span>Password</span>
-              <Link href="/forgot-password" className="text-xs text-muted hover:text-crimson-bright">
+              <Link href="/forgot-password" className="text-xs text-muted hover:text-brand-bright">
                 Forgot password?
               </Link>
             </div>
@@ -80,7 +80,7 @@ function LoginForm() {
         >
           <PasswordInput name="password" required autoComplete="current-password" disabled={busy} />
         </Field>
-        {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
         <Button type="submit" size="lg" loading={busy} className="w-full bg-gradient-to-r from-emerald-600 to-emerald-800 hover:from-emerald-500 hover:to-emerald-700 shadow-glow-sm">
           {!busy && <ArrowRight className="h-4 w-4" />} Sign In
         </Button>

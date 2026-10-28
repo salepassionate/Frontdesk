@@ -57,7 +57,7 @@ export function AdminAnalytics() {
           <div className="mt-4 space-y-3">{['free', 'pro', 'business'].map(plan => {
             const count = data.plans.find(row => row.plan === plan)?.count ?? 0;
             return (<div key={plan}><div className="flex justify-between text-sm capitalize text-gray-300"><span>{plan}</span><span>{count}</span></div>
-              <div className="mt-1 h-2 rounded-full bg-ink-700"><div className="h-full rounded-full bg-crimson" style={{ width: `${(count / totalPlans) * 100}%` }} /></div></div>);
+              <div className="mt-1 h-2 rounded-full bg-ink-700"><div className="h-full rounded-full bg-brand" style={{ width: `${(count / totalPlans) * 100}%` }} /></div></div>);
           })}</div>
         </Card>
         <Card className="p-5"><div className="font-semibold text-white">Top 5 Businesses</div><div className="text-xs text-muted">By appointment count</div>
@@ -68,7 +68,7 @@ export function AdminAnalytics() {
         </Card>
         <Card className="p-5"><div className="font-semibold text-white">Call Sentiment</div><div className="text-xs text-muted">Overall breakdown across all conversations</div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-            {[['Positive', 'positive', 'text-green-400'], ['Neutral', 'neutral', 'text-gray-300'], ['Negative', 'negative', 'text-crimson-bright']].map(([label, key, tone]) => (
+            {[['Positive', 'positive', 'text-green-400'], ['Neutral', 'neutral', 'text-gray-300'], ['Negative', 'negative', 'text-brand-bright']].map(([label, key, tone]) => (
               <div key={key} className="rounded-xl bg-ink-850 p-3"><div className={`text-2xl font-bold ${tone}`}>{sentiment(key)}</div><div className="text-xs text-muted">{label}</div></div>
             ))}
           </div>
@@ -166,7 +166,7 @@ export function AdminSystem() {
         <ul className="divide-y divide-ink-700">{data.services.map(service => (
           <li key={service.name} className="flex flex-wrap items-center gap-3 py-3 text-sm">
             <span className="flex-1 text-gray-200">{service.name} <code className="ml-1 text-xs text-gray-500">{service.variable}</code>{service.note && <span className="ml-2 text-xs text-amber-300">{service.note}</span>}</span>
-            {service.configured ? <span className="text-green-400">✓ Configured</span> : <span className="text-crimson-bright">Not configured</span>}
+            {service.configured ? <span className="text-green-400">✓ Configured</span> : <span className="text-brand-bright">Not configured</span>}
           </li>
         ))}</ul>
       </Card>
@@ -174,7 +174,7 @@ export function AdminSystem() {
       <Card className="p-5"><div className="mb-1 font-semibold text-white">Admin Email Management</div>
         <p className="text-sm text-muted">To add or remove admins, update the <code className="text-gray-300">ADMIN_EMAILS</code> variable in your <code className="text-gray-300">.env.development.local</code> file (comma-separated).</p>
         <ul className="mt-3 space-y-2">{data.admins.map(email => (
-          <li key={email} className="flex items-center gap-2 text-sm text-gray-200"><ShieldCheck className="h-4 w-4 text-crimson-bright" />{email}<span className="rounded-full bg-crimson/15 px-2 text-[10px] font-bold text-crimson-bright">SUPER ADMIN</span></li>
+          <li key={email} className="flex items-center gap-2 text-sm text-gray-200"><ShieldCheck className="h-4 w-4 text-brand-bright" />{email}<span className="rounded-full bg-brand/15 px-2 text-[10px] font-bold text-brand-bright">SUPER ADMIN</span></li>
         ))}</ul>
       </Card>
     </div>

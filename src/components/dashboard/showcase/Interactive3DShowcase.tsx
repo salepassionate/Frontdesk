@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/utils';
+import { BRAND } from '@/config/brand';
 import { useDashboard } from '../DashboardContext';
 
 type ShowcaseConfig = {
@@ -49,6 +50,9 @@ export function Interactive3DShowcase({
 }) {
   const toast = useToast();
   const { business } = useDashboard();
+  // Retail/shop businesses sell a catalog by chat, not by appointment — mirrors the same
+  // check in Topbar.tsx.
+  const isShop = business?.industry_id === 'fragrance' || business?.industry_id === 'retail';
 
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -58,8 +62,8 @@ export function Interactive3DShowcase({
 
   const [config, setConfig] = useState<ShowcaseConfig>({
     headline: initialHeadline || `${business?.name || 'Exclusive Studio'} Flagship Experience`,
-    tagline: initialTagline || 'Immersive 3D interactive showcase powered by Three.js & AI',
-    themeColor: '#06b6d4',
+    tagline: initialTagline || 'Spin, zoom and explore before you buy.',
+    themeColor: '#f59e0b',
     wireframe: true,
     rotationSpeed: 0.008,
     particles: true,
@@ -247,16 +251,16 @@ export function Interactive3DShowcase({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/20 text-cyan-400">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand/20 text-brand-bright">
               <Layers className="h-3.5 w-3.5" />
             </span>
-            <h2 className="text-xl font-bold text-white">Three.js 3D Interactive Showcase Studio</h2>
-            <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-cyan-400">
-              WebGL 3D Active
+            <h2 className="text-xl font-bold text-white">3D Showcase</h2>
+            <span className="rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-[10px] font-semibold text-brand-bright">
+              Live
             </span>
           </div>
           <p className="mt-1 text-xs text-gray-400">
-            Real-time interactive 3D landing page with WebGL particle physics, studio lighting, and high-conversion booking.
+            An interactive 3D page customers can spin and explore — a shareable showroom for your storefront.
           </p>
         </div>
 
@@ -301,7 +305,7 @@ export function Interactive3DShowcase({
               <span className="text-xs font-bold text-white tracking-wide uppercase">
                 {business?.name || 'Luxury Studio'}
               </span>
-              <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-brand-bright" />
             </div>
 
             {/* Orbit / Rotation Toggle */}
@@ -317,9 +321,9 @@ export function Interactive3DShowcase({
 
           {/* Central Hero Headlines */}
           <div className="max-w-xl space-y-3 pointer-events-auto mt-auto mb-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-1 text-xs font-semibold text-cyan-300 backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3.5 py-1 text-xs font-semibold text-brand-bright backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Next-Generation Client Experience</span>
+              <span>See it before you buy it</span>
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight text-white md:text-5xl drop-shadow-md">
               {config.headline}
@@ -335,7 +339,7 @@ export function Interactive3DShowcase({
                   <div className="text-xs font-bold text-white">{initialService.name}</div>
                   <div className="text-[11px] text-gray-400">{initialService.description || 'Premium Offering'}</div>
                 </div>
-                <div className="rounded-xl bg-cyan-500/20 px-3 py-1 text-xs font-bold text-cyan-300">
+                <div className="rounded-xl bg-brand/20 px-3 py-1 text-xs font-bold text-brand-bright">
                   {initialService.price} {business?.currency || 'ETB'}
                 </div>
               </div>
@@ -345,10 +349,12 @@ export function Interactive3DShowcase({
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Button
                 variant="primary"
-                onClick={() => toast.success('Booking modal triggered!')}
-                className="shadow-lg shadow-cyan-500/25"
+                onClick={() => toast.success(isShop ? 'Order modal triggered!' : 'Booking modal triggered!')}
+                className="shadow-lg shadow-brand/25"
               >
-                <Calendar className="h-4 w-4 mr-2" /> Book Appointment
+                {isShop
+                  ? <><MessageCircle className="h-4 w-4 mr-2" /> Order on Telegram</>
+                  : <><Calendar className="h-4 w-4 mr-2" /> Book Appointment</>}
               </Button>
               <Button
                 variant="secondary"
@@ -356,16 +362,16 @@ export function Interactive3DShowcase({
                   window.open('/dashboard/settings?tab=telegram', '_blank');
                 }}
               >
-                <MessageCircle className="h-4 w-4 mr-2" /> Talk with AI Receptionist
+                <MessageCircle className="h-4 w-4 mr-2" /> Talk with AI Salesperson
               </Button>
             </div>
           </div>
 
           {/* Bottom Bar Controls Info */}
           <div className="flex items-center justify-between text-[11px] text-gray-400">
-            <span>🖱️ Click & Drag or Move Cursor to inspect in 3D</span>
+            <span>🖱️ Click & drag, or move your cursor, to look around</span>
             <span className="flex items-center gap-1">
-              Rendered via Three.js WebGL Engine <ExternalLink className="h-3 w-3" />
+              Powered by {BRAND.name} <ExternalLink className="h-3 w-3" />
             </span>
           </div>
         </div>
@@ -407,7 +413,7 @@ export function Interactive3DShowcase({
                 className={cn(
                   'rounded-xl border px-3 py-1.5 text-xs font-semibold transition',
                   config.wireframe
-                    ? 'border-cyan-500 bg-cyan-500/20 text-cyan-300'
+                    ? 'border-brand bg-brand/20 text-brand-bright'
                     : 'border-ink-700 bg-ink-900 text-gray-400',
                 )}
               >
@@ -426,7 +432,7 @@ export function Interactive3DShowcase({
               step="0.002"
               value={config.rotationSpeed}
               onChange={(e) => setConfig({ ...config, rotationSpeed: parseFloat(e.target.value) })}
-              className="w-full accent-cyan-400"
+              className="w-full accent-brand"
             />
           </div>
         </div>

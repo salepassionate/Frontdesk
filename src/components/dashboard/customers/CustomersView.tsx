@@ -54,11 +54,11 @@ export function CustomersView() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard icon={Users} tint="red" value={stats.totalClients} label={`Total ${terms.customers}`} />
+        <KpiCard icon={Users} tint="brand" value={stats.totalClients} label={`Total ${terms.customers}`} />
         <KpiCard icon={UserCheck} tint="indigo" value={stats.portalAccounts} label="Portal Accounts" />
         <KpiCard icon={CalendarDays} tint="orange" value={stats.totalAppointments + stats.totalOrders}
           label={stats.totalOrders ? `${terms.appointments} & orders` : `Total ${terms.appointments}`} />
-        <KpiCard icon={DollarSign} tint="red" value={formatPrice(stats.totalRevenue, currency)} label="Total Revenue" />
+        <KpiCard icon={DollarSign} tint="brand" value={formatPrice(stats.totalRevenue, currency)} label="Total Revenue" />
       </div>
 
       <Card className="pb-3">
@@ -81,7 +81,7 @@ export function CustomersView() {
                 <li key={customer.key} className="overflow-hidden rounded-xl border border-ink-700 bg-ink-850">
                   <button onClick={() => setExpanded(isOpen ? null : customer.key)} aria-expanded={isOpen}
                     className="flex w-full flex-wrap items-center gap-4 p-4 text-left transition hover:bg-ink-750/50">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-crimson to-crimson-deeper text-sm font-bold text-white">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-deeper text-sm font-bold text-white">
                       {(customer.name[0] ?? '?').toUpperCase()}
                     </span>
                     <div className="min-w-[180px] flex-1">
@@ -136,7 +136,7 @@ export function CustomersView() {
                                   </span>
                                 )}
                               </Td>
-                              <Td><Link href={customer.orders ? '/dashboard/orders' : '/dashboard/appointments'} className="text-xs text-crimson-bright hover:underline">View</Link></Td>
+                              <Td><Link href={customer.orders ? '/dashboard/orders' : '/dashboard/appointments'} className="text-xs text-brand-bright hover:underline">View</Link></Td>
                             </Tr>
                           ))}
                         </tbody>

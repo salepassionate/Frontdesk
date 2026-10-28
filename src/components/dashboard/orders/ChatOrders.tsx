@@ -106,7 +106,7 @@ export function ChatOrders({ orders, currency, rating, onChanged }: {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <KpiCard icon={Package} tint="red" value={orders.length} label="Chat Orders" />
+        <KpiCard icon={Package} tint="brand" value={orders.length} label="Chat Orders" />
         <KpiCard icon={Clock} tint="orange" value={toReview} label="To Review" />
         <KpiCard icon={CheckCircle2} tint="green" value={orders.filter(order => order.status === 'approved').length} label="Approved" />
         <KpiCard icon={CreditCard} tint="blue" value={formatPrice(revenue, currency)} label="Revenue" hint="Approved to delivered" />
@@ -118,7 +118,7 @@ export function ChatOrders({ orders, currency, rating, onChanged }: {
         {FILTERS.map(status => (
           <button key={status} onClick={() => setFilter(status)}
             className={cn('rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-              filter === status ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
+              filter === status ? 'border-brand/50 bg-brand/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
             {statusLabel(status)} ({status === 'all' ? orders.length : orders.filter(order => order.status === status).length})
           </button>
         ))}
@@ -185,7 +185,7 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
           <div className="mt-1 text-xs text-muted">{new Date(order.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</div>
         </div>
         <div className="text-right">
-          <div className="text-lg font-bold text-crimson-bright">{money(order.total)}</div>
+          <div className="text-lg font-bold text-brand-bright">{money(order.total)}</div>
           <div className="text-xs text-muted">{itemCount} item{itemCount === 1 ? '' : 's'}</div>
         </div>
       </div>
@@ -194,7 +194,7 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
         <div className="rounded-lg bg-ink-850 p-3">
           <div className="text-[10px] uppercase tracking-wide text-gray-500">Customer</div>
           <div className="mt-0.5 text-sm text-gray-100">{order.customer_name || '—'}</div>
-          {order.customer_phone && <a href={`tel:${order.customer_phone}`} className="inline-flex items-center gap-1 text-xs text-crimson-bright hover:underline"><Phone className="h-3 w-3" />{order.customer_phone}</a>}
+          {order.customer_phone && <a href={`tel:${order.customer_phone}`} className="inline-flex items-center gap-1 text-xs text-brand-bright hover:underline"><Phone className="h-3 w-3" />{order.customer_phone}</a>}
         </div>
         <div className="rounded-lg bg-ink-850 p-3">
           <div className="text-[10px] uppercase tracking-wide text-gray-500">{pickup ? 'Pickup' : 'Delivery'}</div>
@@ -259,12 +259,12 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
           <div className="label-caps mb-2">Payment screenshots</div>
           <div className="flex flex-wrap gap-2">
             {order.proofs.map(proof => proof.kind === 'pdf' ? (
-              <a key={proof.id} href={proof.url} className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-lg border border-ink-700 bg-ink-850 text-xs text-gray-400 hover:border-crimson/40">
+              <a key={proof.id} href={proof.url} className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-lg border border-ink-700 bg-ink-850 text-xs text-gray-400 hover:border-brand/40">
                 <FileText className="h-6 w-6" /> PDF
               </a>
             ) : (
               <button key={proof.id} type="button" onClick={() => setViewing(proof)} aria-label={`Open screenshot from ${when(proof.created_at)}`}
-                className="h-20 w-20 overflow-hidden rounded-lg border border-ink-700 bg-ink-850 hover:border-crimson/40">
+                className="h-20 w-20 overflow-hidden rounded-lg border border-ink-700 bg-ink-850 hover:border-brand/40">
                 {/* eslint-disable-next-line @next/next/no-img-element -- private, auth-gated file */}
                 <img src={proof.url} alt="" className="h-full w-full object-cover" />
               </button>
@@ -301,7 +301,7 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
               <li key={event.id} className="flex items-start gap-3">
                 <span className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
                   event.kind === 'approved' || event.kind === 'fulfilled' || inProgress(event.kind) ? 'bg-green-500/20 text-green-400'
-                    : event.kind === 'rejected' || event.kind === 'cancelled' ? 'bg-crimson/20 text-crimson-bright' : 'bg-blue-500/20 text-blue-400')}>
+                    : event.kind === 'rejected' || event.kind === 'cancelled' ? 'bg-red-500/20 text-red-400' : 'bg-blue-500/20 text-blue-400')}>
                   {event.kind === 'fulfilled' || inProgress(event.kind) ? <Truck className="h-4 w-4" /> : event.kind === 'approved' ? <CheckCircle2 className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -337,7 +337,7 @@ function SalesOrderCard({ order, busy, canManage, onReview, onProgress, onCancel
 
       {viewing && (
         <Modal open onClose={() => setViewing(null)} size="xl" title={`Payment screenshot · ${order.order_number}`} subtitle={`Received ${when(viewing.created_at)}`}
-          footer={<a href={viewing.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-crimson-bright hover:underline"><ExternalLink className="h-4 w-4" /> Open in new tab</a>}>
+          footer={<a href={viewing.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-brand-bright hover:underline"><ExternalLink className="h-4 w-4" /> Open in new tab</a>}>
           {/* eslint-disable-next-line @next/next/no-img-element -- private, auth-gated file */}
           <img src={viewing.url} alt={`Payment screenshot for ${order.order_number}`} className="mx-auto max-h-[70vh] w-auto rounded-lg" />
         </Modal>

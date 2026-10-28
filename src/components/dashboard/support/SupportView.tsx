@@ -57,7 +57,7 @@ export function SupportView() {
           {tickets.length === 0 && <li className="p-6 text-center text-sm text-muted">No support tickets yet</li>}
           {tickets.map(ticket => (
             <li key={ticket.id}>
-              <button onClick={() => setSelected(ticket.id)} className={cn('w-full border-b border-ink-700/60 px-4 py-3 text-left hover:bg-ink-750/50', selected === ticket.id && 'bg-crimson/10')}>
+              <button onClick={() => setSelected(ticket.id)} className={cn('w-full border-b border-ink-700/60 px-4 py-3 text-left hover:bg-ink-750/50', selected === ticket.id && 'bg-brand/10')}>
                 <div className="truncate text-sm font-medium text-white">{ticket.subject}</div>
                 <div className="mt-1 flex items-center gap-2 text-xs text-muted">
                   <span className="truncate">{ticket.client_name || 'Client'}</span>
@@ -85,7 +85,7 @@ export function SupportView() {
                 <div role="radiogroup" aria-label="Ticket status" className="inline-flex rounded-xl border border-ink-700 bg-ink-850 p-1">
                   {STATUSES.map(status => (
                     <button key={status.id} role="radio" aria-checked={thread.ticket.status === status.id} onClick={() => void setStatus(status.id)}
-                      className={cn('rounded-lg px-3 py-1.5 text-xs font-medium', thread.ticket.status === status.id ? 'bg-crimson/15 text-white ring-1 ring-crimson/40' : 'text-gray-400 hover:text-white')}>
+                      className={cn('rounded-lg px-3 py-1.5 text-xs font-medium', thread.ticket.status === status.id ? 'bg-brand/15 text-white ring-1 ring-brand/40' : 'text-gray-400 hover:text-white')}>
                       {status.label}
                     </button>
                   ))}

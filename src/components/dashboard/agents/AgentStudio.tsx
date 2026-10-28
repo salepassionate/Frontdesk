@@ -59,7 +59,7 @@ export function AgentStudio({ agentId }: { agentId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link href="/dashboard/agents" className="inline-flex items-center gap-1 rounded-field border border-ink-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-ink-800"><ArrowLeft className="h-3.5 w-3.5" /> Back</Link>
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-crimson/15 text-crimson-bright"><Bot className="h-5 w-5" /></span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/15 text-brand-bright"><Bot className="h-5 w-5" /></span>
           <div>
             <div className="flex items-center gap-2 text-base font-semibold text-white">{agent.name}
               <span className={cn('text-xs font-medium', agent.is_active ? 'text-green-400' : 'text-muted')}>{agent.is_active ? 'Active' : 'Paused'}</span>

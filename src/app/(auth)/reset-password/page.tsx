@@ -50,7 +50,7 @@ function ResetPasswordForm() {
   if (!token) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-crimson-bright">Missing or invalid password reset link.</p>
+        <p className="text-sm text-red-400">Missing or invalid password reset link.</p>
         <Link href="/forgot-password" className="text-xs text-muted hover:text-white">
           Request a new password reset link →
         </Link>
@@ -93,7 +93,7 @@ function ResetPasswordForm() {
           disabled={busy}
         />
       </Field>
-      {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
       <Button type="submit" size="lg" loading={busy} className="w-full">
         {!busy && <ArrowRight className="h-4 w-4" />} Set New Password
       </Button>
@@ -104,7 +104,7 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <AuthSplit>
-      <div className="flex items-center gap-2 text-crimson-bright">
+      <div className="flex items-center gap-2 text-brand-bright">
         <KeyRound className="h-5 w-5" />
         <span className="label-caps">Security</span>
       </div>

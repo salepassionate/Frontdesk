@@ -46,12 +46,12 @@ export function StudioVoiceCall({ businessId, agent, term }: {
       <Card className="pb-6">
         <CardHeader icon={Mic} title="Live Test" subtitle="Talk to your agent in real time" />
         <div className="mx-5 mt-4 flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-crimson/15 text-crimson-bright"><Bot className="h-4 w-4" /></span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/15 text-brand-bright"><Bot className="h-4 w-4" /></span>
           <div className="flex-1"><div className="text-sm font-medium text-white">{agent.name}</div><div className="text-xs text-muted">{agent.voice} voice · {agent.personality}</div></div>
           <span className={cn('text-xs font-medium', agent.is_active ? 'text-green-400' : 'text-muted')}>{agent.is_active ? 'Active' : 'Paused'}</span>
         </div>
         {call.pendingConfirm ? (
-          <div className="mx-5 mt-5 rounded-xl border border-crimson/40 bg-ink-850 p-4">
+          <div className="mx-5 mt-5 rounded-xl border border-brand/40 bg-ink-850 p-4">
             <ConfirmDetailsForm details={call.pendingConfirm.details} term={term}
               onConfirm={details => call.pendingConfirm?.resolve({ confirmed: true, details })}
               onCancel={() => call.pendingConfirm?.resolve({ confirmed: false })} />
@@ -60,9 +60,9 @@ export function StudioVoiceCall({ businessId, agent, term }: {
           <div className="flex flex-col items-center px-5 pt-8 text-center">
             <button type="button" onClick={() => void (live || call.status === 'connecting' ? call.end() : call.start())}
               aria-label={live ? 'End call' : 'Start call'} disabled={!agent.is_active || call.status === 'connecting'}
-              className={cn('relative flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-crimson-bright to-crimson-deeper text-white transition disabled:opacity-50',
+              className={cn('relative flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-brand-bright to-brand-deeper text-white transition disabled:opacity-50',
                 live && 'shadow-[0_0_60px_-5px_rgba(220,38,38,0.8)]')}>
-              {(live || call.status === 'connecting') && <span className={cn('absolute inset-0 rounded-full bg-crimson/30', speaking ? 'animate-ping' : 'animate-pulse')} />}
+              {(live || call.status === 'connecting') && <span className={cn('absolute inset-0 rounded-full bg-brand/30', speaking ? 'animate-ping' : 'animate-pulse')} />}
               <Mic className="relative h-10 w-10" />
             </button>
             <div className="mt-5 text-base font-semibold text-white">{statusTitle}</div>
@@ -73,11 +73,11 @@ export function StudioVoiceCall({ businessId, agent, term }: {
                 <button onClick={() => void call.toggleMic()} className="inline-flex items-center gap-2 rounded-field border border-ink-600 px-4 py-2 text-sm font-medium text-gray-200 hover:border-ink-500">
                   {call.micOn ? <><MicOff className="h-4 w-4" /> Mute Mic</> : <><Mic className="h-4 w-4" /> Use Mic</>}
                 </button>
-                <button onClick={() => void call.end()} className="inline-flex items-center gap-2 rounded-field bg-crimson px-4 py-2 text-sm font-semibold text-white"><PhoneOff className="h-4 w-4" /> End Call</button>
+                <button onClick={() => void call.end()} className="inline-flex items-center gap-2 rounded-field bg-brand px-4 py-2 text-sm font-semibold text-white"><PhoneOff className="h-4 w-4" /> End Call</button>
               </div>
             )}
             {call.status === 'ended' && <button onClick={call.clear} className="mt-4 inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white"><RotateCcw className="h-3.5 w-3.5" /> Clear</button>}
-            {call.error && <p className="mt-4 max-w-sm text-sm text-crimson-bright">{call.error}</p>}
+            {call.error && <p className="mt-4 max-w-sm text-sm text-red-400">{call.error}</p>}
           </div>
         )}
         <div className="mx-5 mt-8 rounded-xl border border-ink-700 bg-ink-850 p-4 text-xs text-gray-400">

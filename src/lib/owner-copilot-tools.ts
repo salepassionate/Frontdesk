@@ -62,7 +62,7 @@ export const COPILOT_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'propose_receptionist_update',
     description:
-      'Propose changes to the AI Receptionist/Sales persona (name, greeting, personality, role, style, goal, or prompt). The owner must approve the action card before it applies.',
+      'Propose changes to the AI Salesperson persona (name, greeting, personality, role, style, goal, or prompt). The owner must approve the action card before it applies.',
     parameters: {
       type: 'OBJECT',
       properties: {

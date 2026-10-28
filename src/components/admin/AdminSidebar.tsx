@@ -37,8 +37,8 @@ export function AdminSidebar() {
   return (
     <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col border-r border-ink-700 bg-ink-850">
       <div className="flex items-center gap-3 px-5 py-5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-crimson/20 text-crimson-bright"><ShieldCheck className="h-5 w-5" /></span>
-        <div><div className="text-sm font-bold text-white">{BRAND.adminTitle} ({BRAND.amharicName})</div><div className="text-[10px] font-semibold tracking-[0.18em] text-emerald-400">PLATFORM CONTROL</div></div>
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/20 text-brand-bright"><ShieldCheck className="h-5 w-5" /></span>
+        <div><div className="text-sm font-bold text-white">{BRAND.adminTitle} ({BRAND.amharicName})</div><div className="text-[10px] font-semibold tracking-[0.18em] text-brand-bright">PLATFORM CONTROL</div></div>
       </div>
       <div className="label-caps px-6 pb-2 text-[10px]">NAVIGATION</div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
@@ -47,8 +47,8 @@ export function AdminSidebar() {
           return (
             <Link key={href} href={href}
               className={cn('flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13px] transition',
-                active ? 'bg-crimson/15 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200')}>
-              <Icon className={cn('h-4 w-4', active ? 'text-crimson-bright' : 'text-gray-500')} />{label}
+                active ? 'bg-brand/15 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-gray-200')}>
+              <Icon className={cn('h-4 w-4', active ? 'text-brand-bright' : 'text-gray-500')} />{label}
             </Link>
           );
         })}

@@ -50,7 +50,7 @@ function ProductField({ attribute, value, onChange }: { attribute: AttributeDefi
         {[...new Set([...attribute.options, ...selected])].map(option => (
           <button key={option} type="button" onClick={() => toggle(option)} aria-pressed={selected.includes(option)}
             className={cn('rounded-full border px-3 py-1 text-xs transition',
-              selected.includes(option) ? 'border-crimson bg-crimson/15 text-white' : 'border-ink-700 text-gray-400 hover:text-white')}>
+              selected.includes(option) ? 'border-brand bg-brand/15 text-white' : 'border-ink-700 text-gray-400 hover:text-white')}>
             {option}
           </button>
         ))}
@@ -189,7 +189,7 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
   if (working) {
     return (
       <div className="flex items-start gap-3 rounded-xl border border-ink-700 bg-ink-850 px-4 py-4">
-        <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-crimson-bright" />
+        <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-brand-bright" />
         <div className="text-sm">
           <div className="font-semibold text-white">{job.status === 'reading' ? `Reading ${job.channel}…` : 'Finding your products…'}</div>
           <div className="text-xs text-muted">{job.message || 'This can take a minute.'}{job.posts_read ? ` · ${job.posts_read} posts read` : ''}</div>
@@ -201,10 +201,10 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
   if (job.status === 'failed') {
     return (
       <div className="space-y-3">
-        <div className="flex items-start gap-3 rounded-xl border border-crimson/30 bg-crimson/10 px-4 py-3 text-sm">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-crimson-bright" />
+        <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/10 px-4 py-3 text-sm">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-brand-bright" />
           <div>
-            <div className="font-semibold text-crimson-bright">The import didn&apos;t work</div>
+            <div className="font-semibold text-brand-bright">The import didn&apos;t work</div>
             <div className="text-xs text-gray-300">{job.message || 'Please try again.'}</div>
           </div>
         </div>
@@ -243,7 +243,7 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-gray-300">Found <b className="text-white">{products.length}</b> product{products.length === 1 ? '' : 's'} in {job.channel}{job.posts_read ? ` (${job.posts_read} posts)` : ''}</span>
-        <button type="button" className="text-xs text-crimson-bright hover:underline"
+        <button type="button" className="text-xs text-brand-bright hover:underline"
           onClick={() => setSelected(products.map(() => chosen < products.length))}>{chosen < products.length ? 'Select all' : 'Select none'}</button>
       </div>
       <ul className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
@@ -257,7 +257,7 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
               <div className="flex gap-3">
                 <input type="checkbox" checked={Boolean(selected[index])} aria-label={`Import ${edit.title || `product ${index + 1}`}`}
                   onChange={event => setSelected(list => list.map((value, position) => (position === index ? event.target.checked : value)))}
-                  className="mt-1 h-4 w-4 shrink-0 accent-crimson" />
+                  className="mt-1 h-4 w-4 shrink-0 accent-brand" />
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-ink-700 bg-ink-800">
                   {product.photos?.[0]
                     // eslint-disable-next-line @next/next/no-img-element -- remote Telegram photo, shown as is before import
@@ -280,11 +280,11 @@ export function ChannelImport({ onApplied }: { onApplied?: (created: number) => 
                         <Input type="number" min={0} max={999999} step={1} value={size.stock} onChange={event => setSize(index, sizeIndex, { stock: event.target.value })}
                           placeholder="Stock" aria-label={`${size.label || 'Size'} stock`} className="h-8 w-20 text-xs" title="Leave blank to use the stock per size below" />
                         <button type="button" aria-label="Remove size" onClick={() => setEdit(index, { sizes: edit.sizes.filter((_, position) => position !== sizeIndex) })}
-                          className="rounded p-1.5 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><Trash2 className="h-3.5 w-3.5" /></button>
+                          className="rounded p-1.5 text-brand/80 hover:bg-brand/10 hover:text-brand-bright"><Trash2 className="h-3.5 w-3.5" /></button>
                       </div>
                     ))}
                     <button type="button" onClick={() => setEdit(index, { sizes: [...edit.sizes, { label: '', price: '', stock: '' }] })}
-                      className="inline-flex items-center gap-1 text-xs text-crimson-bright hover:underline"><Plus className="h-3 w-3" /> Add size</button>
+                      className="inline-flex items-center gap-1 text-xs text-brand-bright hover:underline"><Plus className="h-3 w-3" /> Add size</button>
                   </div>
                   {attributes.length > 0 && (
                     <div className="rounded-xl border border-ink-700 bg-ink-800/60 p-2">

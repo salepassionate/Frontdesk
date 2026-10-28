@@ -30,7 +30,7 @@ export function Topbar() {
           className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-field text-gray-300 transition hover:bg-ink-800 hover:text-white lg:hidden">
           <Menu className="h-5 w-5" />
         </button>
-        <IconTile icon={page.icon} tint="red" className="max-sm:hidden" />
+        <IconTile icon={page.icon} tint="brand" className="max-sm:hidden" />
         <div className="min-w-0">
           <h1 className="truncate text-[15px] font-semibold text-white">{page.title(terms)}</h1>
           <p className="hidden truncate text-xs text-muted sm:block">{page.subtitle(terms)}</p>
@@ -52,14 +52,14 @@ export function Topbar() {
           className="relative flex h-10 w-10 items-center justify-center rounded-field text-gray-400 sm:h-auto sm:w-auto sm:p-2 transition hover:bg-ink-800 hover:text-white">
           <Bell className="h-[18px] w-[18px]" />
           {unreadNotifications > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-crimson px-1 text-center text-[10px] font-bold leading-4 text-white">
+            <span className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-brand px-1 text-center text-[10px] font-bold leading-4 text-white">
               {unreadNotifications}
             </span>
           )}
         </Link>
-        <button className="flex items-center gap-2 rounded-full bg-gradient-to-r from-crimson-dark/60 to-crimson-night/80 py-1 pl-1 pr-1 text-xs font-medium text-white sm:pr-3"
+        <button className="flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-dark/60 to-brand-night/80 py-1 pl-1 pr-1 text-xs font-medium text-white sm:pr-3"
           title={user.email}>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-crimson text-[10px] font-bold">{initials(name)}</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-[10px] font-bold">{initials(name)}</span>
           <span className="hidden max-w-[120px] truncate sm:inline">{name}</span>
           <ChevronDown className="hidden h-3.5 w-3.5 text-gray-300 sm:block" />
         </button>

@@ -28,20 +28,20 @@ export function ItemVoiceWidget({ businessId, businessName, agentId, itemId, ite
 
   const status = call.status === 'connecting' ? 'Connecting...' : live
     ? (call.agentState === 'speaking' ? 'Speaking...' : call.agentState === 'thinking' ? 'Thinking...' : 'Listening...')
-    : 'AI Receptionist';
+    : 'AI Salesperson';
 
   return (
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 font-sans">
       {open && (
         <div className="flex h-[480px] w-[350px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white text-gray-900 shadow-2xl">
           <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-crimson"><Mic className="h-4 w-4" /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-brand"><Mic className="h-4 w-4" /></span>
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold">{businessName}</div>
-              <div className="flex items-center gap-1.5 text-[11px] text-crimson"><span className="h-1.5 w-1.5 rounded-full bg-crimson" />{status}</div>
+              <div className="flex items-center gap-1.5 text-[11px] text-brand"><span className="h-1.5 w-1.5 rounded-full bg-brand" />{status}</div>
             </div>
             <span className="flex gap-0.5" aria-hidden>
-              {[0, 1, 2].map(dot => <span key={dot} className={cn('h-1.5 w-1.5 rounded-full bg-gray-300', live && call.agentState === 'speaking' && 'animate-pulse bg-crimson')} style={{ animationDelay: `${dot * 150}ms` }} />)}
+              {[0, 1, 2].map(dot => <span key={dot} className={cn('h-1.5 w-1.5 rounded-full bg-gray-300', live && call.agentState === 'speaking' && 'animate-pulse bg-brand')} style={{ animationDelay: `${dot * 150}ms` }} />)}
             </span>
             <button onClick={() => setOpen(false)} aria-label="Close" className="rounded-lg p-1 text-gray-400 hover:text-gray-700"><X className="h-4 w-4" /></button>
           </div>
@@ -70,27 +70,27 @@ export function ItemVoiceWidget({ businessId, businessName, agentId, itemId, ite
                     onApproveAction={actionId => void call.sendText(`Jarvis, approve action ${actionId}`)} />
                 ) : (
                   <div key={line.id} className={cn('flex', line.role === 'user' && 'justify-end')}>
-                    <div className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-[13px]', line.role === 'user' ? 'bg-gray-100 text-gray-800' : 'bg-[#fdf0f0] text-crimson-dark')}>
+                    <div className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-[13px]', line.role === 'user' ? 'bg-gray-100 text-gray-800' : 'bg-[#fdf0f0] text-brand-dark')}>
                       {line.text || (line.final ? '(no speech detected)' : '...')}
                     </div>
                   </div>
                 ))}
-                {call.error && <p className="text-xs text-crimson">{call.error}</p>}
+                {call.error && <p className="text-xs text-brand">{call.error}</p>}
               </div>
               <div className="flex flex-col items-center gap-2 border-t border-gray-100 px-4 py-4">
                 {live ? (
                   <div className="flex w-full items-center justify-between gap-2">
-                    <span className="flex flex-1 items-center gap-1.5 text-xs text-gray-600"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-crimson" />{call.agentState === 'speaking' ? 'AI Speaking' : call.agentState === 'thinking' ? 'Thinking...' : 'Listening...'}</span>
+                    <span className="flex flex-1 items-center gap-1.5 text-xs text-gray-600"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" />{call.agentState === 'speaking' ? 'AI Speaking' : call.agentState === 'thinking' ? 'Thinking...' : 'Listening...'}</span>
                     <button onClick={() => void call.toggleMic()} aria-label={call.micOn ? 'Mute microphone' : 'Talk with microphone'} title={call.micOn ? 'Mute microphone' : 'Talk with microphone'}
-                      className={cn('flex h-8 w-8 items-center justify-center rounded-full border border-gray-200', call.micOn ? 'text-crimson' : 'text-gray-400')}>
+                      className={cn('flex h-8 w-8 items-center justify-center rounded-full border border-gray-200', call.micOn ? 'text-brand' : 'text-gray-400')}>
                       {call.micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
                     </button>
-                    <button onClick={() => void call.end()} className="rounded-lg border border-red-200 px-4 py-1.5 text-xs font-semibold text-crimson hover:bg-red-50">End</button>
+                    <button onClick={() => void call.end()} className="rounded-lg border border-red-200 px-4 py-1.5 text-xs font-semibold text-brand hover:bg-red-50">End</button>
                   </div>
                 ) : (
                   <>
                     <button onClick={() => { setConfirmed(false); void call.start(); }} disabled={call.status === 'connecting'} aria-label="Start call"
-                      className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-crimson-bright to-crimson-deeper text-white shadow-lg transition hover:brightness-110 disabled:opacity-50">
+                      className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand-bright to-brand-deeper text-white shadow-lg transition hover:brightness-110 disabled:opacity-50">
                       <Mic className="h-6 w-6" />
                     </button>
                     <span className="text-xs text-gray-500">{call.status === 'connecting' ? 'Connecting...' : 'Tap to talk — or type below'}</span>
@@ -107,8 +107,8 @@ export function ItemVoiceWidget({ businessId, businessName, agentId, itemId, ite
       )}
       {call.presenting && <Presenter transcript={call.transcript} lineId={call.presenting} onClose={() => call.setPresenting(null)} />}
       <button onClick={() => setOpen(!open)} aria-label="Talk to AI" title="Talk to AI"
-        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-crimson to-crimson-deeper text-white shadow-glow">
-        {!open && <span className="absolute inset-0 animate-ping rounded-full bg-crimson/30" />}
+        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-deeper text-white shadow-glow">
+        {!open && <span className="absolute inset-0 animate-ping rounded-full bg-brand/30" />}
         {open ? <X className="relative h-6 w-6" /> : <Phone className="relative h-6 w-6" />}
       </button>
     </div>

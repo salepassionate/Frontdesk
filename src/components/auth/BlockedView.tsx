@@ -70,12 +70,12 @@ export function BlockedView() {
     <main className="flex min-h-screen items-start justify-center bg-ink-900 px-4 py-12">
       <div className="w-full max-w-xl space-y-5">
         <div className="text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-crimson/15 text-crimson-bright"><ShieldAlert className="h-7 w-7" /></span>
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/15 text-brand-bright"><ShieldAlert className="h-7 w-7" /></span>
           <h1 className="mt-4 text-2xl font-bold text-white">Account Suspended</h1>
           <p className="mt-1 text-sm text-muted">{data?.email}{data?.since && ` · since ${new Date(data.since).toLocaleDateString('en-US', { dateStyle: 'medium' })}`}</p>
         </div>
 
-        <section className="rounded-2xl border border-crimson/30 bg-crimson/5 p-5">
+        <section className="rounded-2xl border border-brand/30 bg-brand/5 p-5">
           <div className="label-caps mb-2">Message from the {APP_NAME} team</div>
           <p className="whitespace-pre-wrap text-sm text-gray-200">{data ? data.message || 'Your account has been suspended.' : 'Loading…'}</p>
           <p className="mt-3 text-xs text-muted">While suspended, your business, AI agents, catalog, widgets and website are offline.</p>

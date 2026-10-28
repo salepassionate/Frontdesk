@@ -37,7 +37,7 @@ export function NewItemView() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-sm">
-        <Link href="/dashboard/catalog" className="inline-flex items-center gap-1 text-crimson-bright hover:underline"><ArrowLeft className="h-4 w-4" /> Catalog</Link>
+        <Link href="/dashboard/catalog" className="inline-flex items-center gap-1 text-brand-bright hover:underline"><ArrowLeft className="h-4 w-4" /> Catalog</Link>
         <span className="text-gray-600">/</span><span className="text-gray-300">New Item</span>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">

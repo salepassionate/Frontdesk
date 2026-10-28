@@ -65,7 +65,7 @@ function MockSite({ color, position, theme, greeting, open = false }: { color: s
       <div className={cn('absolute bottom-3 flex flex-col gap-2', position === 'bottom-left' ? 'left-3 items-start' : 'right-3 items-end')}>
         {open && (
           <div className={cn('w-44 rounded-lg p-2.5 text-[10px] shadow-lg', theme === 'light' ? 'bg-[#fff] text-gray-700' : 'bg-[#111216] text-gray-200')}>
-            <div className="mb-1 flex items-center gap-1 font-semibold" style={{ color }}><Mic className="h-3 w-3" /> AI Receptionist</div>
+            <div className="mb-1 flex items-center gap-1 font-semibold" style={{ color }}><Mic className="h-3 w-3" /> AI Salesperson</div>
             <p className="italic">{greeting || 'Hi! How can I help you today?'}</p>
           </div>
         )}
@@ -138,7 +138,7 @@ export function WidgetsView() {
                 <button onClick={() => setPreviewing(widget)} aria-label={`Preview ${widget.name}`} className="rounded-lg p-2 text-gray-400 hover:bg-ink-700 hover:text-white"><Eye className="h-4 w-4" /></button>
                 <button onClick={() => setEditing({ id: widget.id, draft: { name: widget.name, agent_id: widget.agent_id, position: widget.position, color: widget.color, greeting: widget.greeting, theme: widget.theme, is_active: widget.is_active } })}
                   aria-label={`Edit ${widget.name}`} className="rounded-lg p-2 text-gray-400 hover:bg-ink-700 hover:text-white"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => void remove(widget)} aria-label={`Delete ${widget.name}`} className="rounded-lg p-2 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => void remove(widget)} aria-label={`Delete ${widget.name}`} className="rounded-lg p-2 text-brand/80 hover:bg-brand/10 hover:text-brand-bright"><Trash2 className="h-4 w-4" /></button>
               </li>
             ))}
           </ul>
@@ -153,7 +153,7 @@ export function WidgetsView() {
               </Button>
             </div>
             <pre className="max-h-72 overflow-auto bg-[#0b0b0e] p-4 text-xs leading-relaxed text-gray-300"><code>{embedCode(codeTab, origin, data.businessId, first)}</code></pre>
-            <p className="border-t border-ink-700 px-4 py-2 text-xs text-muted">Shown for “{first.name}”. Try it on the <a href={`/widget-demo?w=${first.id}`} target="_blank" rel="noreferrer" className="text-crimson-bright hover:underline">demo website</a>.</p>
+            <p className="border-t border-ink-700 px-4 py-2 text-xs text-muted">Shown for “{first.name}”. Try it on the <a href={`/widget-demo?w=${first.id}`} target="_blank" rel="noreferrer" className="text-brand-bright hover:underline">demo website</a>.</p>
           </div>
         )}
       </Card>
@@ -166,10 +166,10 @@ export function WidgetsView() {
             const created = data.widgets.some(widget => widget.agent_id === agent.id);
             return (
               <div key={agent.id} className="rounded-xl border border-ink-700 bg-ink-850 p-4">
-                <div className="flex items-center gap-2"><Bot className="h-4 w-4 text-crimson-bright" /><span className="truncate text-sm font-semibold text-white">{agent.name}</span></div>
+                <div className="flex items-center gap-2"><Bot className="h-4 w-4 text-brand-bright" /><span className="truncate text-sm font-semibold text-white">{agent.name}</span></div>
                 <div className="text-xs capitalize text-muted">{agent.voice} · {agent.personality}</div>
                 <div className="mt-3"><MockSite color="#991b1b" position="bottom-right" theme="dark" greeting={agent.greeting} /></div>
-                <div className="mt-2 text-xs text-muted"><span className="text-crimson-bright">●</span> Dark Red · Bottom-right · {agent.service_count} services</div>
+                <div className="mt-2 text-xs text-muted"><span className="text-brand-bright">●</span> Dark Red · Bottom-right · {agent.service_count} services</div>
                 <div className="label-caps mt-3">Greeting</div>
                 <p className="line-clamp-2 text-xs italic text-gray-400">{agent.greeting || '—'}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5 text-[10px]">
@@ -190,7 +190,7 @@ export function WidgetsView() {
         <Modal open onClose={() => setPreviewing(null)} title="Widget Preview" subtitle={`${previewing.name} · ${positionLabel(previewing.position)} · ${previewing.color}`}>
           <MockSite color={previewing.color} position={previewing.position} theme={previewing.theme} greeting={previewing.greeting} open />
           <p className="mt-3 text-sm italic text-gray-400">“{previewing.greeting || 'Hi! How can I help you today?'}”</p>
-          <a href={`/widget-demo?w=${previewing.id}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-crimson-bright hover:underline">Open the live demo website →</a>
+          <a href={`/widget-demo?w=${previewing.id}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-brand-bright hover:underline">Open the live demo website →</a>
         </Modal>
       )}
 
@@ -234,7 +234,7 @@ export function WidgetsView() {
               <div className="flex gap-2">
                 {([['dark', Moon, 'Dark'], ['light', Sun, 'Light']] as const).map(([id, Icon, label]) => (
                   <button key={id} type="button" onClick={() => set('theme', id)}
-                    className={cn('inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm', editing.draft.theme === id ? 'border-crimson bg-crimson/15 text-white' : 'border-ink-700 text-gray-400')}>
+                    className={cn('inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm', editing.draft.theme === id ? 'border-brand bg-brand/15 text-white' : 'border-ink-700 text-gray-400')}>
                     <Icon className="h-4 w-4" /> {label}
                   </button>
                 ))}

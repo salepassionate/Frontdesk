@@ -70,12 +70,12 @@ export function CustomRequests({ requests, currency, onChanged }: { requests: Cu
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted">
                 {new Date(request.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
-                {request.customer_phone && <a href={`tel:${request.customer_phone}`} className="inline-flex items-center gap-1 text-crimson-bright hover:underline"><Phone className="h-3 w-3" />{request.customer_phone}</a>}
+                {request.customer_phone && <a href={`tel:${request.customer_phone}`} className="inline-flex items-center gap-1 text-brand-bright hover:underline"><Phone className="h-3 w-3" />{request.customer_phone}</a>}
               </div>
             </div>
             {request.quote_price !== null && (
               <div className="text-right">
-                <div className="text-lg font-bold text-crimson-bright">{formatPrice(request.quote_price, currency)}</div>
+                <div className="text-lg font-bold text-brand-bright">{formatPrice(request.quote_price, currency)}</div>
                 <div className="text-xs text-muted">Quote</div>
               </div>
             )}

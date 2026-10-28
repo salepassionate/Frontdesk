@@ -138,7 +138,7 @@ export function VariantsCard({ itemId, currency }: { itemId: string; currency: s
                   <div className="flex w-[88px] items-center justify-end gap-1">
                     {dirty && <Button type="submit" size="sm" loading={busy === variant.id} aria-label={`Save ${variant.label}`}>{busy !== variant.id && <Check className="h-3.5 w-3.5" />}</Button>}
                     <button type="button" onClick={() => setDeleting(variant)} aria-label={`Delete ${variant.label}`}
-                      className="rounded-lg p-2 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><Trash2 className="h-4 w-4" /></button>
+                      className="rounded-lg p-2 text-brand/80 hover:bg-brand/10 hover:text-brand-bright"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>
                 {hasOptions && (
@@ -221,7 +221,7 @@ function SizeOptions({ draft, name, units, samples, onChange, children }: {
       )}
       {samples && (
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={draft.is_sample} onChange={event => onChange({ is_sample: event.target.checked })} className="accent-crimson" />
+          <input type="checkbox" checked={draft.is_sample} onChange={event => onChange({ is_sample: event.target.checked })} className="accent-brand" />
           Sample / decant
         </label>
       )}
@@ -289,7 +289,7 @@ function TiersEditor({ itemId, variant, currency, onSaved }: { itemId: string; v
                 aria-label="Price per unit" placeholder="0.00" className="h-8 w-28 py-0 text-xs" />
               <span>{currency} each</span>
               <button type="button" onClick={() => setTiers(tiers.filter((_, at) => at !== index))} aria-label="Remove wholesale price"
-                className="rounded p-1 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><X className="h-3.5 w-3.5" /></button>
+                className="rounded p-1 text-brand/80 hover:bg-brand/10 hover:text-brand-bright"><X className="h-3.5 w-3.5" /></button>
             </div>
           ))}
           {tiers.length === 0 && <p className="text-muted">No wholesale prices yet.</p>}

@@ -102,13 +102,13 @@ export function AppointmentsView() {
                           <>
                             <button title="Mark as pending" aria-label="Mark as pending" disabled={item.status === 'pending'}
                               onClick={() => void act(item, { action: 'status', status: 'pending' }, 'Status updated to pending')}
-                              className="rounded-lg p-1.5 text-crimson-bright hover:bg-crimson/10 disabled:opacity-30"><Clock className="h-4 w-4" /></button>
+                              className="rounded-lg p-1.5 text-brand-bright hover:bg-brand/10 disabled:opacity-30"><Clock className="h-4 w-4" /></button>
                             <button title="Reschedule" aria-label="Reschedule" onClick={() => setRescheduling({ id: item.id, value: toLocalInput(item.scheduled_at, timezone) })}
                               className="rounded-lg p-1.5 text-blue-400 hover:bg-blue-500/10"><CalendarClock className="h-4 w-4" /></button>
                           </>
                         )}
                         <button title="View details" aria-label="View details" onClick={() => setViewing(item.id)}
-                          className="rounded-lg p-1.5 text-crimson-bright hover:bg-crimson/10"><Eye className="h-4 w-4" /></button>
+                          className="rounded-lg p-1.5 text-brand-bright hover:bg-brand/10"><Eye className="h-4 w-4" /></button>
                         {final ? (
                           <span className="w-[120px] pl-2 text-xs capitalize text-gray-400">{item.status}</span>
                         ) : (

@@ -31,7 +31,7 @@ export function AdminDashboard() {
       <AdminHeader icon={LayoutDashboard} title="Platform Overview" subtitle="Real-time stats across all businesses"
         action={<div className="flex items-center gap-3 text-xs text-muted">Last updated: {new Date(data.updatedAt).toLocaleTimeString()}<Button size="sm" variant="secondary" onClick={() => void load()}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button></div>} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <Stat label="Total Users" value={s.users} tint="red" hint="↗ Live" />
+        <Stat label="Total Users" value={s.users} tint="brand" hint="↗ Live" />
         <Stat label="Total Businesses" value={s.businesses} tint="blue" hint="↗ Live" />
         <Stat label="Est. Monthly Revenue" value={money(s.monthlyRevenue)} tint="green" hint="From active paid plans" />
         <Stat label="Active Subscriptions" value={s.activeSubscriptions} tint="purple" hint="↗ Live" />
@@ -97,13 +97,13 @@ export function AdminUsers() {
         <Pills value={filter} onChange={setFilter} options={(['all', 'active', 'suspended', 'agents', 'clients'] as UserFilter[]).map(id => ({ id, label: id[0].toUpperCase() + id.slice(1), count: data.users.filter(test[id]).length }))} />
       </div>
       <DataTable rows={rows} empty="No users match" onRow={user => router.push(`/admin/users/${user.id}`)} columns={[
-        { label: 'Email', render: user => <span className="text-white">{user.email}{user.is_admin && <ShieldCheck className="ml-1.5 inline h-3.5 w-3.5 text-crimson-bright" />}</span> },
+        { label: 'Email', render: user => <span className="text-white">{user.email}{user.is_admin && <ShieldCheck className="ml-1.5 inline h-3.5 w-3.5 text-brand-bright" />}</span> },
         { label: 'Joined', render: user => day(user.created_at) },
         { label: 'Last Sign In', render: user => dateTime(user.last_sign_in_at) },
         { label: 'Role', render: user => <span className="text-[11px] font-bold uppercase tracking-wide">{user.business_id ? 'Agent' : 'Client'}</span> },
         { label: 'Business', render: user => user.business_name ?? '—' },
         { label: 'Status', render: user => <StatusPill status={user.status} dot /> },
-        { label: 'Actions', render: user => <Link href={`/admin/users/${user.id}`} className="inline-flex items-center gap-1 text-crimson-bright"><ExternalLink className="h-3.5 w-3.5" /> View</Link> },
+        { label: 'Actions', render: user => <Link href={`/admin/users/${user.id}`} className="inline-flex items-center gap-1 text-brand-bright"><ExternalLink className="h-3.5 w-3.5" /> View</Link> },
       ]} />
     </div>
   );
@@ -139,7 +139,7 @@ export function AdminUserDetail({ id }: { id: string }) {
 
   return (
     <div className="space-y-5">
-      <Link href="/admin/users" className="inline-flex items-center gap-1 text-sm text-crimson-bright"><ArrowLeft className="h-4 w-4" /> Back</Link>
+      <Link href="/admin/users" className="inline-flex items-center gap-1 text-sm text-brand-bright"><ArrowLeft className="h-4 w-4" /> Back</Link>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-bold text-white">{user.email}</h1>
         {business && <StatusPill tone={business.plan === 'business' ? 'purple' : business.plan === 'pro' ? 'red' : 'gray'}>{business.plan}</StatusPill>}
@@ -161,7 +161,7 @@ export function AdminUserDetail({ id }: { id: string }) {
           <Row label="Joined" value={day(user.created_at)} /><Row label="Last Sign In" value={dateTime(user.last_sign_in_at)} /><Row label="Status" value={<StatusPill status={user.status} />} />
         </Card>
         <Card className="p-5"><div className="mb-2 flex items-center justify-between font-semibold text-white">Business
-          {business && <Link href={`/admin/businesses/${business.id}`} className="text-xs font-normal text-crimson-bright">Open →</Link>}</div>
+          {business && <Link href={`/admin/businesses/${business.id}`} className="text-xs font-normal text-brand-bright">Open →</Link>}</div>
           {business ? <>
             <Row label="Name" value={business.name} /><Row label="Email" value={business.email || '—'} /><Row label="Phone" value={business.phone || '—'} />
             <Row label="Location" value={[business.city, business.state].filter(Boolean).join(', ') || '—'} /><Row label="Active" value={business.is_active ? 'Yes' : 'No'} />
@@ -169,7 +169,7 @@ export function AdminUserDetail({ id }: { id: string }) {
         </Card>
       </div>
 
-      <Card className="border-crimson/30 p-5">
+      <Card className="border-brand/30 p-5">
         <div className="mb-3 flex items-center justify-between">
           <div className="font-semibold text-white">Account Suspension</div>
           {!suspended && <Button size="sm" variant={form ? 'ghost' : 'danger'} onClick={() => setForm(form ? null : { internalReason: '', userMessage: '', sendEmail: true })}>
@@ -233,12 +233,12 @@ export function AdminBusinesses() {
         { label: 'Email / Phone', render: business => <span className="text-xs">{business.email || business.owner_email}<br />{business.phone}</span> },
         { label: 'City / State', render: business => [business.city, business.state].filter(Boolean).join(', ') || '—' },
         { label: 'Plan', render: business => <StatusPill tone={business.plan === 'business' ? 'purple' : business.plan === 'pro' ? 'red' : 'gray'}>{business.plan}</StatusPill> },
-        { label: 'Status', render: business => (business.is_active ? <span className="text-green-400">✓ Active</span> : <span className="text-crimson-bright">Inactive</span>) },
+        { label: 'Status', render: business => (business.is_active ? <span className="text-green-400">✓ Active</span> : <span className="text-brand-bright">Inactive</span>) },
         { label: 'AI usage (30 days)', render: business => (business.ai_replies_30d
           ? <span className="text-xs">{business.ai_replies_30d} replies<br />{new Intl.NumberFormat('en-US', { notation: 'compact' }).format(business.ai_tokens_30d ?? 0)} tokens</span>
           : <span className="text-muted">—</span>) },
         { label: 'Created', render: business => day(business.created_at) },
-        { label: 'Actions', render: business => <Link href={`/admin/businesses/${business.id}`} className="text-crimson-bright">View</Link> },
+        { label: 'Actions', render: business => <Link href={`/admin/businesses/${business.id}`} className="text-brand-bright">View</Link> },
       ]} />
     </div>
   );
@@ -267,7 +267,7 @@ export function AdminBusinessDetail({ id }: { id: string }) {
   const Row = ({ label, value }: { label: string; value: React.ReactNode }) => <div className="flex justify-between gap-3 py-1.5 text-sm"><span className="text-muted">{label}</span><span className="text-right text-gray-100">{value || '—'}</span></div>;
   return (
     <div className="space-y-5">
-      <Link href="/admin/businesses" className="inline-flex items-center gap-1 text-sm text-crimson-bright"><ArrowLeft className="h-4 w-4" /> Back</Link>
+      <Link href="/admin/businesses" className="inline-flex items-center gap-1 text-sm text-brand-bright"><ArrowLeft className="h-4 w-4" /> Back</Link>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-bold text-white">{b.name}</h1><span className="text-sm text-muted">/{b.slug}</span>
         <StatusPill tone={b.plan === 'business' ? 'purple' : b.plan === 'pro' ? 'red' : 'gray'}>{b.plan}</StatusPill>
@@ -275,7 +275,7 @@ export function AdminBusinessDetail({ id }: { id: string }) {
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="p-5"><div className="mb-2 font-semibold text-white">Business Info</div>
-          <Row label="Owner" value={<Link href={`/admin/users/${b.owner_id}`} className="text-crimson-bright">{b.owner_email}</Link>} />
+          <Row label="Owner" value={<Link href={`/admin/users/${b.owner_id}`} className="text-brand-bright">{b.owner_email}</Link>} />
           <Row label="Email" value={b.email} /><Row label="Phone" value={b.phone} /><Row label="Location" value={[b.address, b.city, b.state].filter(Boolean).join(', ')} />
           <Row label="Website" value={b.website} /><Row label="Timezone" value={b.timezone} /><Row label="Created" value={day(b.created_at)} />
           <Button className="mt-4" variant={b.is_active ? 'danger' : 'primary'} loading={busy} disabled={b.owner_status === 'suspended'} onClick={() => void toggle()}>

@@ -59,7 +59,7 @@ export function SupportView() {
         <aside className={cn('flex flex-col border-r border-ink-700', selected && 'hidden md:flex')}>
           <div className="flex items-center justify-between border-b border-ink-700 p-4">
             <span className="font-semibold text-white">My Tickets</span>
-            <button onClick={() => setCreating(true)} className="inline-flex items-center gap-1 rounded-lg bg-crimson/15 px-2.5 py-1 text-xs font-semibold text-crimson-bright"><Plus className="h-3.5 w-3.5" /> New</button>
+            <button onClick={() => setCreating(true)} className="inline-flex items-center gap-1 rounded-lg bg-brand/15 px-2.5 py-1 text-xs font-semibold text-brand-bright"><Plus className="h-3.5 w-3.5" /> New</button>
           </div>
           {creating && (
             <form onSubmit={create} className="space-y-2 border-b border-ink-700 p-4">
@@ -84,7 +84,7 @@ export function SupportView() {
             {data.tickets.length === 0 && <li className="p-6 text-center text-sm text-muted">No tickets yet</li>}
             {data.tickets.map(ticket => (
               <li key={ticket.id}>
-                <button onClick={() => setSelected(ticket.id)} className={cn('w-full border-b border-ink-700/60 px-4 py-3 text-left hover:bg-ink-750/50', selected === ticket.id && 'bg-crimson/10')}>
+                <button onClick={() => setSelected(ticket.id)} className={cn('w-full border-b border-ink-700/60 px-4 py-3 text-left hover:bg-ink-750/50', selected === ticket.id && 'bg-brand/10')}>
                   <div className="truncate text-sm font-medium text-white">{ticket.subject}</div>
                   <div className="mt-1 flex items-center gap-2 text-xs text-muted"><StatusPill status={ticket.status} /> {date(ticket.created_at)}</div>
                   {data.businesses.length > 1 && <div className="mt-0.5 truncate text-[11px] text-gray-500">{ticket.business_name}</div>}

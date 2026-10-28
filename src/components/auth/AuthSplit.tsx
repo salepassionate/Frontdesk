@@ -13,29 +13,29 @@ export function AuthSplit({ children }: { children: React.ReactNode }) {
   return (
     <main className="grid min-h-screen bg-ink-950 lg:grid-cols-2">
       <section className="relative hidden flex-col justify-between overflow-hidden border-r border-ink-700 p-12 lg:flex">
-        <div className="pointer-events-none absolute -bottom-40 left-1/2 h-96 w-[130%] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-500/20 via-teal-500/20 to-emerald-900/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 left-1/2 h-96 w-[130%] -translate-x-1/2 rounded-full bg-gradient-to-r from-brand/20 via-brand-bright/15 to-brand-night/10 blur-3xl" />
         <BrandMark />
         <div className="relative max-w-lg">
           <h1 className="text-5xl font-bold leading-tight text-white">
             Your business&apos;s<br />
-            <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">24/7 partner ({BRAND.amharicName})</span><br />
+            <span className="bg-gradient-to-r from-brand-bright to-brand bg-clip-text text-transparent">24/7 partner ({BRAND.amharicName})</span><br />
             never sleeps.
           </h1>
           <p className="mt-5 text-base text-gray-400">{BRAND.heroSubheadline}</p>
           <ul className="mt-10 space-y-5">
             {POINTS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex items-start gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ink-700 bg-ink-800 text-emerald-400"><Icon className="h-4 w-4" /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ink-700 bg-ink-800 text-brand-bright"><Icon className="h-4 w-4" /></span>
                 <div><div className="text-sm font-semibold text-white">{title}</div><div className="text-sm text-muted">{text}</div></div>
               </li>
             ))}
           </ul>
         </div>
-        <div className="relative flex items-center gap-2 text-xs text-muted"><Lock className="h-3.5 w-3.5" /> SSL Secured · 99.9% Uptime</div>
+        <div className="relative flex items-center gap-2 text-xs text-muted"><Lock className="h-3.5 w-3.5" /> Encrypted credentials · Isolated per business</div>
       </section>
       <section className="flex items-center justify-center p-6">
         <div className="relative w-full max-w-md overflow-hidden rounded-card border border-ink-700 bg-ink-800 p-8 shadow-2xl">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600" />
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-brand-bright to-brand" />
           {children}
         </div>
       </section>

@@ -1,10 +1,11 @@
 import { cn } from '@/lib/utils';
 
-type Tone = 'green' | 'red' | 'orange' | 'purple' | 'blue' | 'amber' | 'indigo' | 'gray' | 'outline';
+type Tone = 'brand' | 'green' | 'red' | 'orange' | 'purple' | 'blue' | 'amber' | 'indigo' | 'gray' | 'outline';
 
 const tones: Record<Tone, string> = {
+  brand: 'bg-brand/15 text-brand-bright',
   green: 'bg-green-500/15 text-green-400',
-  red: 'bg-crimson/15 text-crimson-bright',
+  red: 'bg-red-500/15 text-red-400',
   orange: 'bg-orange-500/15 text-orange-400',
   purple: 'bg-purple-500/15 text-purple-400',
   blue: 'bg-blue-500/15 text-blue-400',

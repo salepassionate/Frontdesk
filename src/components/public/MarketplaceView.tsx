@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Boxes, Home, LayoutGrid, Search, Star, Tag, Wrench, X, XCircle } from 'lucide-react';
+import { ArrowUpRight, Boxes, Globe, Home, LayoutGrid, Search, Star, Tag, Wrench, X, XCircle } from 'lucide-react';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { cn, formatServicePrice } from '@/lib/utils';
 import { INDUSTRIES, APP_NAME } from '@/constants';
+import { IndustryIcon } from '@/components/ui/IndustryIcon';
 
 type Item = {
   id: string; item_type: 'service' | 'product' | 'listing'; title: string; description: string; category: string; price: number;
@@ -38,7 +39,7 @@ export function MarketplaceView() {
   const industry = INDUSTRIES.find(entry => entry.id === applied.industry);
   const chips: [keyof Filters, string][] = [
     ...(applied.search ? [['search', `"${applied.search}"`] as [keyof Filters, string]] : []),
-    ...(industry ? [['industry', `${industry.emoji} ${industry.label}`] as [keyof Filters, string]] : []),
+    ...(industry ? [['industry', industry.label] as [keyof Filters, string]] : []),
     ...(applied.category ? [['category', applied.category] as [keyof Filters, string]] : []),
     ...(applied.type ? [['type', TYPES.find(type => type.id === applied.type)?.label.replace(/s$/, '') ?? applied.type] as [keyof Filters, string]] : []),
     ...(applied.min ? [['min', `Min ${applied.min}`] as [keyof Filters, string]] : []),
@@ -49,7 +50,7 @@ export function MarketplaceView() {
     <div className="min-h-screen bg-ink-900">
       <header className="sticky top-0 z-30 border-b border-ink-700 bg-ink-900/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-white"><Home className="h-4 w-4 text-crimson-bright" /> {APP_NAME}</Link>
+          <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-white"><Home className="h-4 w-4 text-brand-bright" /> {APP_NAME}</Link>
           <Link href="/dashboard" className="rounded-field bg-primary-gradient px-4 py-1.5 text-sm font-semibold text-white">Agent Login</Link>
         </div>
       </header>
@@ -68,10 +69,10 @@ export function MarketplaceView() {
             <div>
               <span className="label-caps">Industry</span>
               <div className="mt-1.5 max-h-56 space-y-0.5 overflow-y-auto">
-                {[{ id: '', emoji: '🌐', label: 'All Industries' }, ...INDUSTRIES.map(({ id, emoji, label }) => ({ id: id as string, emoji, label }))].map(option => (
+                {[{ id: '', label: 'All Industries' }, ...INDUSTRIES.map(({ id, label }) => ({ id: id as string, label }))].map(option => (
                   <button key={option.id} type="button" onClick={() => setDraft({ ...draft, industry: option.id })}
-                    className={cn('flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm', draft.industry === option.id ? 'bg-crimson/15 text-white' : 'text-gray-400 hover:bg-ink-750')}>
-                    <span>{option.emoji}</span>{option.label}
+                    className={cn('flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm', draft.industry === option.id ? 'bg-brand/15 text-white' : 'text-gray-400 hover:bg-ink-750')}>
+                    {option.id ? <IndustryIcon id={option.id} className="h-3.5 w-3.5 shrink-0" /> : <Globe className="h-3.5 w-3.5 shrink-0" />}{option.label}
                   </button>
                 ))}
               </div>
@@ -87,7 +88,7 @@ export function MarketplaceView() {
               <div className="mt-1.5 space-y-0.5">
                 {TYPES.map(option => (
                   <button key={option.id} type="button" onClick={() => setDraft({ ...draft, type: option.id })}
-                    className={cn('w-full rounded-lg px-2.5 py-1.5 text-left text-sm', draft.type === option.id ? 'bg-crimson/15 text-white' : 'text-gray-400 hover:bg-ink-750')}>{option.label}</button>
+                    className={cn('w-full rounded-lg px-2.5 py-1.5 text-left text-sm', draft.type === option.id ? 'bg-brand/15 text-white' : 'text-gray-400 hover:bg-ink-750')}>{option.label}</button>
                 ))}
               </div>
             </div>
@@ -104,17 +105,17 @@ export function MarketplaceView() {
             {chips.length > 0 && (
               <div className="mb-4 flex flex-wrap gap-2">
                 {chips.map(([key, label]) => (
-                  <button key={key} onClick={() => clear(key)} className="inline-flex items-center gap-1 rounded-full border border-crimson/40 bg-crimson/10 px-3 py-1 text-xs text-gray-200">
+                  <button key={key} onClick={() => clear(key)} className="inline-flex items-center gap-1 rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-xs text-gray-200">
                     {label} <X className="h-3 w-3" />
                   </button>
                 ))}
               </div>
             )}
-            {error ? <p className="text-sm text-crimson-bright">{error}</p> : !data ? (
+            {error ? <p className="text-sm text-red-400">{error}</p> : !data ? (
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, index) => <div key={index} className="h-80 animate-pulse rounded-2xl bg-ink-800" />)}</div>
             ) : data.items.length === 0 ? (
               <div className="flex flex-col items-center rounded-2xl border border-ink-700 bg-ink-800 px-6 py-16 text-center">
-                <XCircle className="h-12 w-12 text-crimson-bright" />
+                <XCircle className="h-12 w-12 text-brand-bright" />
                 <h2 className="mt-3 text-lg font-semibold text-white">No items found</h2>
                 <p className="mt-1 max-w-sm text-sm text-muted">There are no services, products, or listings that match your current filters.</p>
                 <button onClick={() => { setDraft(EMPTY); setApplied(EMPTY); }} className="mt-5 rounded-field bg-primary-gradient px-5 py-2 text-sm font-semibold text-white">Clear All Filters</button>
@@ -122,7 +123,7 @@ export function MarketplaceView() {
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {data.items.map(item => (
-                  <article key={item.id} className="flex flex-col overflow-hidden rounded-2xl border border-ink-700 bg-ink-800 transition hover:border-crimson/40">
+                  <article key={item.id} className="flex flex-col overflow-hidden rounded-2xl border border-ink-700 bg-ink-800 transition hover:border-brand/40">
                     <div className="relative aspect-[16/10] bg-ink-850">
                       {/* eslint-disable-next-line @next/next/no-img-element -- local uploads */}
                       {item.image ? <img src={item.image} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-gray-600"><LayoutGrid className="h-10 w-10" /></span>}
@@ -137,9 +138,9 @@ export function MarketplaceView() {
                       {item.category && <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500"><Tag className="h-3 w-3" />{item.category}</div>}
                       <h2 className="mt-1 line-clamp-1 font-bold text-white">{item.title}</h2>
                       <p className="mt-1 line-clamp-2 text-sm text-gray-400">{item.description}</p>
-                      <div className="mt-3 text-lg font-bold text-crimson-bright">{formatServicePrice(item.price_type, item.price, item.price_max, item.currency)}</div>
+                      <div className="mt-3 text-lg font-bold text-brand-bright">{formatServicePrice(item.price_type, item.price, item.price_max, item.currency)}</div>
                       <div className="mt-2 flex items-center gap-2 text-xs text-muted">
-                        <span className="flex h-5 w-5 items-center justify-center rounded bg-crimson text-[10px] font-bold text-white">{item.business_name[0]}</span>
+                        <span className="flex h-5 w-5 items-center justify-center rounded bg-brand text-[10px] font-bold text-white">{item.business_name[0]}</span>
                         {item.business_name}{item.city && ` · ${item.city}`}
                       </div>
                       <Link href={`/catalog/${item.id}`} className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-field bg-primary-gradient py-2 text-sm font-semibold text-white">

@@ -24,7 +24,7 @@ const FILTERS: { id: LeadStatus | 'all'; label: string; tone: string }[] = [
   { id: 'contacted', label: 'Contacted', tone: 'text-orange-400' },
   { id: 'qualified', label: 'Qualified', tone: 'text-purple-400' },
   { id: 'converted', label: 'Converted', tone: 'text-green-400' },
-  { id: 'lost', label: 'Lost', tone: 'text-crimson-bright' },
+  { id: 'lost', label: 'Lost', tone: 'text-brand-bright' },
 ];
 
 /**
@@ -65,7 +65,7 @@ export function LeadsView() {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3">
-        <IconTile icon={UserPlus} tint="red" size="lg" />
+        <IconTile icon={UserPlus} tint="brand" size="lg" />
         <div>
           <h2 className="text-lg font-semibold text-white">Leads</h2>
           <p className="text-sm text-muted">AI-captured leads from call conversations</p>
@@ -77,7 +77,7 @@ export function LeadsView() {
         {FILTERS.map(item => (
           <button key={item.id} onClick={() => setFilter(item.id)}
             className={cn('rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-              filter === item.id ? 'border-crimson/50 bg-crimson/15 text-white' : `border-ink-700 bg-ink-800 hover:border-ink-600 ${item.tone}`)}>
+              filter === item.id ? 'border-brand/50 bg-brand/15 text-white' : `border-ink-700 bg-ink-800 hover:border-ink-600 ${item.tone}`)}>
             {item.label} ({count(item.id)})
           </button>
         ))}
@@ -99,7 +99,7 @@ export function LeadsView() {
           {visible.map(lead => (
             <Card key={lead.id} className="group p-5">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-crimson to-crimson-deeper text-xs font-bold text-white">{initials(lead.name || '?')}</span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-deeper text-xs font-bold text-white">{initials(lead.name || '?')}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="truncate text-sm font-semibold text-white">{lead.name || 'Unknown caller'}</span>
@@ -111,7 +111,7 @@ export function LeadsView() {
                   </div>
                 </div>
                 <button onClick={() => void remove(lead)} aria-label={`Delete lead ${lead.name}`}
-                  className="rounded-lg p-1.5 text-gray-500 opacity-0 transition hover:bg-crimson/10 hover:text-crimson-bright group-hover:opacity-100 focus:opacity-100">
+                  className="rounded-lg p-1.5 text-gray-500 opacity-0 transition hover:bg-brand/10 hover:text-brand-bright group-hover:opacity-100 focus:opacity-100">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>

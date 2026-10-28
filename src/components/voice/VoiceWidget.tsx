@@ -82,7 +82,7 @@ export function VoiceWidget({
   const term = data?.terms.appointment ?? 'Appointment';
   const statusText = call.status === 'connecting' ? 'Connecting...' : live
     ? (call.agentState === 'speaking' ? 'AI Speaking' : call.agentState === 'thinking' ? 'Thinking...' : 'Listening...')
-    : data?.agent?.name ?? 'AI Receptionist';
+    : data?.agent?.name ?? 'AI Salesperson';
   const accent = { color };
 
   return (
@@ -110,7 +110,7 @@ export function VoiceWidget({
           </div>
 
           <div className="flex-1 overflow-hidden">
-            {loadError ? <p className="p-5 text-sm text-crimson-bright">{loadError}</p> : tab === 'call' ? (
+            {loadError ? <p className="p-5 text-sm text-red-400">{loadError}</p> : tab === 'call' ? (
               <div className="flex h-full flex-col">
                 <div ref={transcriptRef} className="flex-1 space-y-2 overflow-y-auto p-4">
                   {confirmed && (
@@ -138,7 +138,7 @@ export function VoiceWidget({
                       </div>
                     </div>
                   ))}
-                  {call.error && <p className="text-xs text-crimson-bright">{call.error}</p>}
+                  {call.error && <p className="text-xs text-red-400">{call.error}</p>}
                 </div>
                 <div className={cn('flex flex-col items-center gap-2 border-t px-4 py-4', t.line)}>
                   {live ? (

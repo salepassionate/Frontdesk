@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/Feedback';
  */
 export function ComingSoon({ phase, what, light = false }: { phase: number; what: string; light?: boolean }) {
   const body = (
-    <EmptyState icon={Hammer} tint="red" title={`Coming in Phase ${phase}`}
+    <EmptyState icon={Hammer} tint="brand" title={`Coming in Phase ${phase}`}
       description={`${what} — see docs/APP_SPEC.md for the full design.`} />
   );
   if (light) return <div className="flex min-h-screen items-center justify-center bg-[#fdf0ef] text-gray-900">{body}</div>;

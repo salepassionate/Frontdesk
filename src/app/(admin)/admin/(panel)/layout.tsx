@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <AdminSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-end gap-3 border-b border-ink-700 bg-ink-900/90 px-6 backdrop-blur">
-          <span className="flex items-center gap-2 text-xs text-gray-400"><span className="h-1.5 w-1.5 rounded-full bg-crimson-bright" />Platform Admin</span>
+          <span className="flex items-center gap-2 text-xs text-gray-400"><span className="h-1.5 w-1.5 rounded-full bg-brand-bright" />Platform Admin</span>
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-700 text-[11px] font-bold text-white">{initials(user.email.split('@')[0])}</span>
           <span className="text-xs text-gray-300">{user.email}</span>
         </header>

@@ -89,7 +89,7 @@ export function ServicesView() {
                   {service.description && <div className="truncate text-xs text-gray-500">{service.description}</div>}
                 </div>
                 <button onClick={() => setEditing(service)} aria-label={`Edit ${service.name}`} className="rounded-lg p-2 text-gray-500 hover:bg-ink-700 hover:text-white"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => void remove(service)} aria-label={`Delete ${service.name}`} className="rounded-lg p-2 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => void remove(service)} aria-label={`Delete ${service.name}`} className="rounded-lg p-2 text-brand/80 hover:bg-brand/10 hover:text-brand-bright"><Trash2 className="h-4 w-4" /></button>
               </li>
             ))}
           </ul>
@@ -180,7 +180,7 @@ function ServiceCatalog({ industry, added, currency, onAdded }: {
             {[[null, templates.length] as const, ...specialties].map(([name, count]) => (
               <button key={name ?? 'all'} onClick={() => setSpecialty(name)}
                 className={cn('rounded-full px-3 py-1.5 text-xs font-medium transition',
-                  specialty === name ? 'bg-crimson text-white' : 'bg-ink-750 text-gray-400 hover:text-gray-200')}>
+                  specialty === name ? 'bg-brand text-white' : 'bg-ink-750 text-gray-400 hover:text-gray-200')}>
                 {name ?? 'All Specialties'} · {count}
               </button>
             ))}
@@ -193,12 +193,12 @@ function ServiceCatalog({ industry, added, currency, onAdded }: {
               <div key={group.name}>
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <ClipboardList className="h-4 w-4 text-crimson-bright" /> {group.name}
-                    <span className="text-xs font-bold text-crimson-bright">{group.items.length}</span>
+                    <ClipboardList className="h-4 w-4 text-brand-bright" /> {group.name}
+                    <span className="text-xs font-bold text-brand-bright">{group.items.length}</span>
                   </div>
                   {available.length > 0 && (
                     <button onClick={() => toggleGroup(keys)}
-                      className={cn('rounded-full px-2.5 py-1 text-xs', allSelected ? 'bg-crimson/15 text-crimson-bright' : 'text-gray-400 hover:text-white')}>
+                      className={cn('rounded-full px-2.5 py-1 text-xs', allSelected ? 'bg-brand/15 text-brand-bright' : 'text-gray-400 hover:text-white')}>
                       {allSelected ? 'Deselect all' : 'Select all'}
                     </button>
                   )}
@@ -210,20 +210,20 @@ function ServiceCatalog({ industry, added, currency, onAdded }: {
                     return (
                       <button key={template.key} type="button" onClick={() => toggle(template.key)} disabled={isAdded}
                         className={cn('relative flex flex-col rounded-xl border p-4 text-left transition',
-                          isSelected ? 'border-crimson bg-crimson/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500',
+                          isSelected ? 'border-brand bg-brand/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500',
                           isAdded && 'cursor-default opacity-90')}>
                         <span className="absolute right-3 top-3">
-                          {isSelected ? <CheckCircle2 className="h-5 w-5 fill-crimson text-ink-900" />
-                            : isAdded ? <CheckCircle2 className="h-5 w-5 text-crimson-bright" />
+                          {isSelected ? <CheckCircle2 className="h-5 w-5 fill-brand text-ink-900" />
+                            : isAdded ? <CheckCircle2 className="h-5 w-5 text-brand-bright" />
                             : <span className="block h-5 w-5 rounded-full border border-ink-600" />}
                         </span>
                         <span className="pr-7 text-sm font-semibold text-white">{template.name}</span>
                         <span className="mt-1 line-clamp-2 text-xs text-muted">{template.description}</span>
                         <span className="mt-3 flex items-center justify-between">
-                          <span className="text-xs font-semibold text-crimson-bright">{formatServicePrice(template.priceType, template.price, null, currency)}</span>
-                          <span className="rounded-full bg-crimson/10 px-2 py-0.5 text-[10px] text-crimson-bright/80">{template.duration} min</span>
+                          <span className="text-xs font-semibold text-brand-bright">{formatServicePrice(template.priceType, template.price, null, currency)}</span>
+                          <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] text-brand-bright/80">{template.duration} min</span>
                         </span>
-                        {isAdded && <span className="mt-2 flex items-center gap-1 text-[11px] text-crimson-bright"><Check className="h-3 w-3" /> Added to your catalog</span>}
+                        {isAdded && <span className="mt-2 flex items-center gap-1 text-[11px] text-brand-bright"><Check className="h-3 w-3" /> Added to your catalog</span>}
                       </button>
                     );
                   })}

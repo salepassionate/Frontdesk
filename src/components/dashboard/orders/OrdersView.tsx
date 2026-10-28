@@ -65,14 +65,14 @@ export function OrdersView() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-crimson/15 text-crimson-bright"><ShoppingBag className="h-5 w-5" /></span>
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/15 text-brand-bright"><ShoppingBag className="h-5 w-5" /></span>
         <div><h2 className="text-lg font-semibold text-white">Orders</h2><p className="text-sm text-muted">Orders from your Telegram chats and your storefront</p></div>
         <Tabs<View> className="ml-auto" value={view} onChange={setView} tabs={[
-          { id: 'chat', label: <>💬 Chat orders{toReview > 0 && <span className="ml-1.5 rounded-full bg-crimson px-1.5 text-[10px] font-bold text-white">{toReview}</span>}</> },
+          { id: 'chat', label: <>💬 Chat orders{toReview > 0 && <span className="ml-1.5 rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{toReview}</span>}</> },
           { id: 'store', label: '🛍 Store orders' },
           ...(blends?.enabled ? [{
             id: 'blends' as const,
-            label: <>⚗️ Custom blends{newBlends > 0 && <span className="ml-1.5 rounded-full bg-crimson px-1.5 text-[10px] font-bold text-white">{newBlends}</span>}</>,
+            label: <>⚗️ Custom blends{newBlends > 0 && <span className="ml-1.5 rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{newBlends}</span>}</>,
           }] : []),
         ]} />
       </div>
@@ -111,7 +111,7 @@ function StoreOrders() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard icon={Package} tint="red" value={orders.length} label="Total Orders" />
+        <KpiCard icon={Package} tint="brand" value={orders.length} label="Total Orders" />
         <KpiCard icon={CheckCircle2} tint="green" value={orders.filter(order => order.payment_status === 'paid').length} label="Paid" />
         <KpiCard icon={Clock} tint="orange" value={orders.filter(order => order.status === 'pending').length} label="Pending" />
         <KpiCard icon={CreditCard} tint="blue" value={formatPrice(revenue, currency)} label="Revenue" />
@@ -121,7 +121,7 @@ function StoreOrders() {
         {(['all', ...STATUSES] as Filter[]).map(status => (
           <button key={status} onClick={() => setFilter(status)}
             className={cn('rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-              filter === status ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
+              filter === status ? 'border-brand/50 bg-brand/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
             {label(status)} ({status === 'all' ? orders.length : orders.filter(order => order.status === status).length})
           </button>
         ))}
@@ -174,7 +174,7 @@ function OrderCard({ order, currency, onStatus, onChanged }: {
           <div className="font-semibold text-white">{order.item_title}</div>
           {(order.item_city || order.item_state) && <div className="flex items-center gap-1 text-xs text-muted"><MapPin className="h-3 w-3" />{[order.item_city, order.item_state].filter(Boolean).join(', ')}</div>}
           <div className="mt-1 text-sm text-gray-200">{order.buyer_name}</div>
-          <div className="text-xs"><a href={`mailto:${order.buyer_email}`} className="text-crimson-bright hover:underline">{order.buyer_email}</a>{order.buyer_phone && <span className="text-muted"> · {order.buyer_phone}</span>}</div>
+          <div className="text-xs"><a href={`mailto:${order.buyer_email}`} className="text-brand-bright hover:underline">{order.buyer_email}</a>{order.buyer_phone && <span className="text-muted"> · {order.buyer_phone}</span>}</div>
         </div>
         <StatusPill tone={order.status === 'completed' ? 'green' : order.status === 'confirmed' ? 'blue' : undefined} status={order.status}>{label(order.status)}</StatusPill>
       </div>
@@ -217,7 +217,7 @@ function OrderCard({ order, currency, onStatus, onChanged }: {
                       <span>{new Date(event.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
                     </div>
                   </div>
-                  <button onClick={() => void removeEvent(event.id)} aria-label={`Delete ${event.title}`} className="rounded p-1 text-gray-500 opacity-0 hover:text-crimson-bright group-hover:opacity-100 focus:opacity-100"><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => void removeEvent(event.id)} aria-label={`Delete ${event.title}`} className="rounded p-1 text-gray-500 opacity-0 hover:text-brand-bright group-hover:opacity-100 focus:opacity-100"><Trash2 className="h-3.5 w-3.5" /></button>
                 </li>
               ))}
             </ol>

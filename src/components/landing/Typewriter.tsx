@@ -24,7 +24,7 @@ export function Typewriter({ phrases, className }: { phrases: string[]; classNam
   return (
     <span className={className}>
       {text}
-      <span className="ml-1 inline-block h-[0.9em] w-[3px] translate-y-[0.1em] animate-pulse bg-crimson-rose" aria-hidden />
+      <span className="ml-1 inline-block h-[0.9em] w-[3px] translate-y-[0.1em] animate-pulse bg-brand-rose" aria-hidden />
     </span>
   );
 }

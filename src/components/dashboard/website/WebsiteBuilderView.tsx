@@ -83,7 +83,7 @@ export function WebsiteBuilderView() {
   return (
     <div className="-m-6 flex h-[calc(100vh-64px)] flex-col">
       <div className="flex flex-wrap items-center gap-3 border-b border-ink-700 bg-ink-850 px-5 py-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-crimson/15 text-crimson-bright"><Globe className="h-4 w-4" /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/15 text-brand-bright"><Globe className="h-4 w-4" /></span>
         <div className="min-w-0">
           <div className="text-sm font-semibold text-white">Website Builder</div>
           <div className={cn('text-xs', live ? 'text-green-400' : 'text-muted')}>
@@ -114,7 +114,7 @@ export function WebsiteBuilderView() {
                 <div className="grid grid-cols-3 gap-2">
                   {TEMPLATES.map(template => (
                     <button key={template.id} type="button" onClick={() => set('template', template.id)}
-                      className={cn('overflow-hidden rounded-xl border-2 text-left', site.template === template.id ? 'border-crimson' : 'border-ink-700 hover:border-ink-600')}>
+                      className={cn('overflow-hidden rounded-xl border-2 text-left', site.template === template.id ? 'border-brand' : 'border-ink-700 hover:border-ink-600')}>
                       <div className={cn('h-12', THUMBS[template.id])} />
                       <div className="p-1.5"><div className="text-[11px] font-semibold text-white">{template.name}</div><div className="text-[9px] leading-tight text-muted">{template.descriptor}</div></div>
                     </button>
@@ -138,7 +138,7 @@ export function WebsiteBuilderView() {
                 <div className="flex items-center rounded-field bg-field pl-3 text-[13px] text-gray-500">/sites/
                   <input className="w-full bg-transparent px-1 py-2.5 text-gray-100 outline-none" value={site.slug} onChange={event => set('slug', event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} />
                 </div>
-                <div className={cn('mt-1 text-[11px]', slugState === 'ok' ? 'text-green-400' : slugState === 'checking' ? 'text-muted' : 'text-crimson-bright')}>
+                <div className={cn('mt-1 text-[11px]', slugState === 'ok' ? 'text-green-400' : slugState === 'checking' ? 'text-muted' : 'text-brand-bright')}>
                   {slugState === 'ok' ? '✓ Available' : slugState === 'checking' ? 'Checking…' : slugState === 'taken' ? 'Already taken' : '3–48 lowercase letters, numbers or dashes'}
                 </div>
               </label>
@@ -216,10 +216,10 @@ export function WebsiteBuilderView() {
               {c.partners.map((partner, index) => (
                 <div key={index} className="flex gap-2">
                   <input className="field text-[13px]" value={partner} aria-label={`Partner ${index + 1}`} onChange={event => setContent('partners', c.partners.map((entry, at) => (at === index ? event.target.value : entry)))} />
-                  <button type="button" onClick={() => setContent('partners', c.partners.filter((_, at) => at !== index))} aria-label={`Remove ${partner}`} className="px-1 text-crimson/80 hover:text-crimson-bright"><X className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => setContent('partners', c.partners.filter((_, at) => at !== index))} aria-label={`Remove ${partner}`} className="px-1 text-brand/80 hover:text-brand-bright"><X className="h-4 w-4" /></button>
                 </div>
               ))}
-              <button type="button" onClick={() => setContent('partners', [...c.partners, ''])} className="text-xs font-semibold text-crimson-bright hover:underline">+ Add Partner</button>
+              <button type="button" onClick={() => setContent('partners', [...c.partners, ''])} className="text-xs font-semibold text-brand-bright hover:underline">+ Add Partner</button>
             </Section>
             <Section title="FAQ" open={open === 'FAQ'} onToggle={() => toggle('FAQ')}>
               <ListEditor items={c.faqs} onChange={items => setContent('faqs', items)} title="Q" addLabel="Add FAQ" blank={{ question: '', answer: '' }}
@@ -286,7 +286,7 @@ function PublishModal({ checkout, onClose, onPublished }: { checkout: Data['chec
         <div className="mt-5">
           {checkout.mode === 'chapa' ? (
             <div className="space-y-3">
-              {error && <p className="text-sm text-crimson-bright">{error}</p>}
+              {error && <p className="text-sm text-red-400">{error}</p>}
               <Button className="w-full" loading={busy} onClick={() => void start()}>Pay {formatPlanPrice(checkout.price)} with Chapa</Button>
               <p className="flex items-center justify-center gap-1.5 text-xs text-muted"><Shield className="h-3.5 w-3.5" /> telebirr, CBE Birr, bank or card</p>
             </div>
@@ -295,11 +295,11 @@ function PublishModal({ checkout, onClose, onPublished }: { checkout: Data['chec
               <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
                 <Shield className="mt-0.5 h-4 w-4 shrink-0" />Local test checkout: no platform Chapa key is set, so publishing here is free and nothing is charged (DEV_FREE_CHECKOUT=1).
               </p>
-              {error && <p className="text-sm text-crimson-bright">{error}</p>}
+              {error && <p className="text-sm text-red-400">{error}</p>}
               <Button className="w-full" loading={busy} onClick={() => void start().catch(issue => toast.error(errorMessage(issue)))}>Publish (test checkout — free)</Button>
             </div>
           ) : (
-            <p className="text-sm text-crimson-bright">Payments are not set up yet. Add the platform Chapa key (see docs/SETUP.md) to publish.</p>
+            <p className="text-sm text-brand-bright">Payments are not set up yet. Add the platform Chapa key (see docs/SETUP.md) to publish.</p>
           )}
         </div>
       </div>

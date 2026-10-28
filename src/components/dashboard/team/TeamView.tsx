@@ -66,7 +66,7 @@ export function TeamView() {
 
   const copy = (text: string, what: string) => void navigator.clipboard.writeText(text).then(() => toast.success(`${what} copied`));
 
-  if (error) return <Card className="p-6 text-sm text-crimson-bright">{error}</Card>;
+  if (error) return <Card className="p-6 text-sm text-red-400">{error}</Card>;
   if (!team) return <PageSkeleton />;
   const staff = team.members.filter(member => member.role !== 'owner' && member.is_active).length;
 
@@ -193,7 +193,7 @@ export function TeamView() {
         footer={<Button onClick={() => setCode(null)}>Done</Button>}>
         {code && (
           <div className="space-y-3 text-sm text-gray-300">
-            <p>Ask them to send this to <a className="text-crimson-bright hover:underline" href={`https://t.me/${code.bot}`} target="_blank" rel="noreferrer">@{code.bot}</a> from their own Telegram:</p>
+            <p>Ask them to send this to <a className="text-brand-bright hover:underline" href={`https://t.me/${code.bot}`} target="_blank" rel="noreferrer">@{code.bot}</a> from their own Telegram:</p>
             <div className="flex items-center gap-2">
               <code className="rounded-lg bg-ink-850 px-3 py-1.5 font-mono text-white">/staff {code.code}</code>
               <button type="button" onClick={() => copy(`/staff ${code.code}`, 'Command')} aria-label="Copy command"

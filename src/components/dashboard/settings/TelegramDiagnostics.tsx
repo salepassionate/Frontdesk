@@ -109,7 +109,7 @@ export function TelegramDiagnostics({ botUsername }: { botUsername: string }) {
 
           <div className="rounded-xl border border-ink-800 bg-ink-850 p-3.5">
             <div className="flex items-center gap-1.5 text-xs text-muted">
-              <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
+              <MessageSquare className="h-3.5 w-3.5 text-brand-bright" />
               <span>Today Messages</span>
             </div>
             <div className="mt-1.5 text-2xl font-bold text-white">
@@ -159,7 +159,7 @@ export function TelegramDiagnostics({ botUsername }: { botUsername: string }) {
         )}
 
         {error && (
-          <div className="flex items-start gap-3 rounded-xl border border-crimson/30 bg-crimson/10 p-4 text-xs text-crimson-bright">
+          <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/10 p-4 text-xs text-brand-bright">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
               <div className="font-semibold">Telegram API Connection Error</div>

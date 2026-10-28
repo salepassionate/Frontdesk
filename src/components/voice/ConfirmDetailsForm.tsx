@@ -43,7 +43,7 @@ export function ConfirmDetailsForm({ details, term, light = false, onConfirm, on
     onConfirm(draft);
   }
 
-  const input = cn('w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:border-crimson',
+  const input = cn('w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:border-brand',
     light ? 'border-gray-200 bg-white text-gray-900' : 'border-ink-600 bg-field text-gray-100');
 
   return (
@@ -53,9 +53,9 @@ export function ConfirmDetailsForm({ details, term, light = false, onConfirm, on
           <div className={cn('text-sm font-semibold', light ? 'text-gray-900' : 'text-white')}>Confirm Your Details</div>
           <div className="text-xs text-muted">Please verify before we book your {term.toLowerCase()}</div>
         </div>
-        <button type="button" onClick={onCancel} aria-label="Cancel booking" className="rounded-lg p-1 text-gray-400 hover:text-crimson"><X className="h-4 w-4" /></button>
+        <button type="button" onClick={onCancel} aria-label="Cancel booking" className="rounded-lg p-1 text-gray-400 hover:text-brand"><X className="h-4 w-4" /></button>
       </div>
-      <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium', light ? 'bg-red-50 text-crimson-dark' : 'bg-crimson/15 text-crimson-bright')}>
+      <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium', light ? 'bg-red-50 text-brand-dark' : 'bg-brand/15 text-brand-bright')}>
         <Calendar className="h-3.5 w-3.5" /> {formatSlot(details)}
       </span>
       <Row light={light} icon={User} label="Full Name"><input className={input} value={draft.name} onChange={set('name')} required /></Row>

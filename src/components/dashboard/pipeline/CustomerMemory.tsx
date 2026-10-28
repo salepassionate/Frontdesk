@@ -55,10 +55,10 @@ export function CustomerMemory({ memory, telegramLinked, currency, onForget }: {
     <div className="mb-4 rounded-xl border border-violet-500/30 bg-violet-500/5 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-violet-300"><Brain className="h-3.5 w-3.5" /> What the AI remembers</div>
-        {!confirming && <button type="button" onClick={() => setConfirming(true)} className="text-xs text-gray-400 hover:text-crimson-bright">Forget</button>}
+        {!confirming && <button type="button" onClick={() => setConfirming(true)} className="text-xs text-gray-400 hover:text-brand-bright">Forget</button>}
       </div>
       {confirming && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-crimson/30 bg-crimson/5 p-2 text-xs text-gray-300">
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-brand/30 bg-brand/5 p-2 text-xs text-gray-300">
           <span className="flex-1">Forget everything the AI learned about this buyer? The chat history stays.</span>
           <Button size="sm" variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>Cancel</Button>
           <Button size="sm" variant="danger" loading={busy} onClick={() => void forget()}>Forget</Button>
@@ -83,7 +83,7 @@ export function CustomerMemory({ memory, telegramLinked, currency, onForget }: {
             </ul>
           </div>
         )}
-        <Chips label="Bought" items={list(profile.purchased)} tone="bg-crimson/15 text-crimson-bright" />
+        <Chips label="Bought" items={list(profile.purchased)} tone="bg-brand/15 text-brand-bright" />
         <Chips label="Concerns" items={list(profile.concerns)} />
         {list(profile.personal_notes).length > 0 && (
           <div>

@@ -37,7 +37,7 @@ export default function AdminLoginPage() {
       <form onSubmit={submit} className="space-y-4">
         <Field label="Email Address"><Input name="email" type="email" required autoComplete="email" disabled={busy} /></Field>
         <Field label="Password"><PasswordInput name="password" required autoComplete="current-password" disabled={busy} /></Field>
-        {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
         <Button type="submit" size="lg" loading={busy} className="w-full">Sign In</Button>
       </form>
     </CenteredAuth>

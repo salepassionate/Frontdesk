@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowUp, Check, MapPin, Plus, Puzzle, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Beaker, Check, Droplet, FlaskConical, Gift, MapPin, Package, Plus, Puzzle, Store, Trash2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Field, Input } from '@/components/ui/Field';
@@ -18,6 +18,15 @@ import { MAX_BRANCHES, MODULE_INFO, SHOP_MODULES, type ShopModule } from '@/cons
 // module while it is on; switching one off keeps its data (branches, tiers…).
 
 type ModuleSettings = { modules: ShopModule[]; gift_wrap_fee: number };
+
+const MODULE_ICONS: Record<ShopModule, LucideIcon> = {
+  measured_oils: FlaskConical,
+  samples: Droplet,
+  gift_wrap: Gift,
+  branches: Store,
+  wholesale: Package,
+  custom_blends: Beaker,
+};
 
 export function ModulesTab({ currency }: { currency: string }) {
   const toast = useToast();
@@ -65,10 +74,11 @@ export function ModulesTab({ currency }: { currency: string }) {
       {SHOP_MODULES.map(module => {
         const on = settings.modules.includes(module);
         const info = MODULE_INFO[module];
+        const Icon = MODULE_ICONS[module];
         return (
           <Card key={module} className={cn('p-5', !on && 'opacity-90')}>
             <div className="flex items-start gap-3">
-              <span className="text-2xl leading-none" aria-hidden>{info.emoji}</span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-brand-bright"><Icon className="h-4 w-4" /></span>
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-semibold text-white">{info.name}</div>
                 <p className="mt-0.5 text-xs text-muted">{info.description}</p>
@@ -181,7 +191,7 @@ function BranchesEditor() {
               className="rounded-lg p-1.5 text-gray-400 hover:bg-ink-700 hover:text-white disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setEditing({ id: branch.id, draft: toDraft(branch) })}>Edit</Button>
             <button type="button" onClick={() => setDeleting(branch)} aria-label={`Delete ${branch.name}`}
-              className="rounded-lg p-1.5 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><Trash2 className="h-4 w-4" /></button>
+              className="rounded-lg p-1.5 text-brand/80 hover:bg-brand/10 hover:text-brand-bright"><Trash2 className="h-4 w-4" /></button>
           </div>
         </div>
       ))}

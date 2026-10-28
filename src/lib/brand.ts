@@ -13,7 +13,7 @@ export type Brand = {
   welcome_greeting?: string;
 };
 
-export const DEFAULT_ACCENT = '#10b981'; // Agar Emerald
+export const DEFAULT_ACCENT = '#f59e0b'; // Agar Royal Amber
 export const DEFAULT_BRAND: Brand = {
   display_name: '',
   logo_url: '',
@@ -25,11 +25,11 @@ export const DEFAULT_BRAND: Brand = {
 };
 
 export const ACCENT_PRESETS = [
-  '#10b981', // Emerald (Default)
+  '#f59e0b', // Royal Amber (Default)
+  '#e11d48', // Crimson Rose
+  '#10b981', // Emerald
   '#06b6d4', // Cyan
   '#6366f1', // Indigo
-  '#f59e0b', // Amber / Gold
-  '#e11d48', // Crimson Rose
   '#8b5cf6', // Violet
   '#2563eb', // Royal Blue
   '#ec4899', // Hot Pink

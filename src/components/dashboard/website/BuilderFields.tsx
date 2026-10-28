@@ -71,7 +71,7 @@ export function ImageField({ label, value, onChange }: { label: string; value: s
       ) : (
         <button type="button" onClick={() => input.current?.click()} disabled={busy}
           onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); void upload(event.dataTransfer.files[0]); }}
-          className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-ink-600 text-xs text-gray-400 hover:border-crimson/60">
+          className="flex h-24 w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-ink-600 text-xs text-gray-400 hover:border-brand/60">
           {busy ? <><Loader2 className="h-5 w-5 animate-spin" /> Uploading...</> : <><ImagePlus className="h-5 w-5" /> Click or drag to upload<span className="text-[10px] text-gray-500">PNG, JPG, WebP · max 5 MB</span></>}
         </button>
       )}
@@ -91,12 +91,12 @@ export function ListEditor<T>({ items, onChange, title, addLabel, blank, render 
         <div key={index} className="space-y-2 rounded-xl border border-ink-700 bg-ink-850 p-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-gray-300">{title} {index + 1}</span>
-            <button type="button" onClick={() => onChange(items.filter((_, at) => at !== index))} aria-label={`Remove ${title} ${index + 1}`} className="text-crimson/80 hover:text-crimson-bright"><Trash2 className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => onChange(items.filter((_, at) => at !== index))} aria-label={`Remove ${title} ${index + 1}`} className="text-brand/80 hover:text-brand-bright"><Trash2 className="h-3.5 w-3.5" /></button>
           </div>
           {render(item, patch => onChange(items.map((entry, at) => (at === index ? { ...entry, ...patch } : entry))))}
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...items, blank])} className="inline-flex items-center gap-1 text-xs font-semibold text-crimson-bright hover:underline"><Plus className="h-3.5 w-3.5" /> {addLabel}</button>
+      <button type="button" onClick={() => onChange([...items, blank])} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-bright hover:underline"><Plus className="h-3.5 w-3.5" /> {addLabel}</button>
     </div>
   );
 }

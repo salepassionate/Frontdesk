@@ -53,9 +53,9 @@ export function OverviewView() {
   if (noBusiness) {
     return (
       <Card>
-        <EmptyState icon={Building2} tint="red" title="No business on this account yet"
+        <EmptyState icon={Building2} tint="brand" title="No business on this account yet"
           description="This account is a client account. Business setup from the client portal arrives in a later phase."
-          action={<Link href="/portal/appointments" className="text-sm font-medium text-crimson-bright">Open Client Portal →</Link>} />
+          action={<Link href="/portal/appointments" className="text-sm font-medium text-brand-bright">Open Client Portal →</Link>} />
       </Card>
     );
   }
@@ -90,10 +90,10 @@ export function OverviewView() {
       {business?.industry_id === 'fragrance' && business.role !== 'sales' && <ResultsSummaryCard />}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <KpiCard icon={Box} tint="red" value={kpis.catalogItems} label="Catalog Items" />
+        <KpiCard icon={Box} tint="brand" value={kpis.catalogItems} label="Catalog Items" />
         <KpiCard icon={MessageSquare} tint="green" value={kpis.conversations} label="Total Conversations" />
         <KpiCard icon={Calendar} tint="orange" value={kpis.bookings} label="Bookings" />
-        <KpiCard icon={TrendingUp} tint="red" gradient="from-crimson to-green-500" value={`${kpis.conversionRate}%`} label="Conversion Rate" />
+        <KpiCard icon={TrendingUp} tint="brand" gradient="from-red-500 to-green-500" value={`${kpis.conversionRate}%`} label="Conversion Rate" />
         <KpiCard icon={Clock} tint="purple" value={duration} label="Avg. Call Duration" />
       </div>
 
@@ -135,7 +135,7 @@ export function OverviewView() {
 
       <Card className="pb-5">
         <CardHeader icon={Package} title="Catalog Items" subtitle={`${data.catalog.total} total · ${data.catalog.active} active`}
-          action={<Link href="/dashboard/catalog" className="flex items-center gap-1 text-xs font-medium text-crimson-bright">Manage <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+          action={<Link href="/dashboard/catalog" className="flex items-center gap-1 text-xs font-medium text-brand-bright">Manage <ArrowRight className="h-3.5 w-3.5" /></Link>} />
         {data.catalog.items.length ? (
           <div className="mt-4 flex gap-4 overflow-x-auto px-5 pb-1">
             {data.catalog.items.map(item => (
@@ -147,12 +147,12 @@ export function OverviewView() {
                     : <div className="flex h-full items-center justify-center text-gray-600"><Box className="h-8 w-8" /></div>}
                   <div className="absolute left-2 top-2 flex gap-1">
                     {item.is_featured && <span className="rounded-full bg-amber-500 px-2 text-[10px] font-semibold text-black">Featured</span>}
-                    {item.status === 'active' && <span className="rounded-full bg-crimson px-2 text-[10px] font-semibold text-white">Active</span>}
+                    {item.status === 'active' && <span className="rounded-full bg-brand px-2 text-[10px] font-semibold text-white">Active</span>}
                   </div>
                 </div>
                 <div className="p-3">
                   <div className="truncate text-sm font-medium text-white">{item.title}</div>
-                  <div className="text-xs font-semibold text-crimson-bright">{formatServicePrice(item.price_type, item.price, null, data.business.currency)}</div>
+                  <div className="text-xs font-semibold text-brand-bright">{formatServicePrice(item.price_type, item.price, null, data.business.currency)}</div>
                 </div>
               </Link>
             ))}
@@ -163,12 +163,12 @@ export function OverviewView() {
       <div className="grid gap-5 xl:grid-cols-2">
         <Card className="pb-3">
           <CardHeader icon={Calendar} tint="orange" title="Recent Bookings"
-            action={<Link href="/dashboard/appointments" className="flex items-center gap-1 text-xs font-medium text-crimson-bright">View All <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+            action={<Link href="/dashboard/appointments" className="flex items-center gap-1 text-xs font-medium text-brand-bright">View All <ArrowRight className="h-3.5 w-3.5" /></Link>} />
           {data.recentBookings.length ? (
             <ul className="mt-3 divide-y divide-ink-700">
               {data.recentBookings.map(booking => (
                 <li key={booking.id} className="flex items-center gap-3 px-5 py-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-crimson/15 text-xs font-bold text-crimson-bright">{initials(booking.customer_name)}</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand/15 text-xs font-bold text-brand-bright">{initials(booking.customer_name)}</span>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium text-white">{booking.customer_name}</div>
                     <div className="truncate text-xs text-muted">{booking.customer_phone}{booking.budget && ` · Budget: ${booking.budget}`}</div>
@@ -184,7 +184,7 @@ export function OverviewView() {
         </Card>
         <Card className="pb-3">
           <CardHeader icon={Bot} title="AI Agents" subtitle={`${data.agents.active} of ${data.agents.total} active`}
-            action={<Link href="/dashboard/agents" className="flex items-center gap-1 text-xs font-medium text-crimson-bright">Manage <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+            action={<Link href="/dashboard/agents" className="flex items-center gap-1 text-xs font-medium text-brand-bright">Manage <ArrowRight className="h-3.5 w-3.5" /></Link>} />
           {data.agents.list.length ? (
             <ul className="mt-3 space-y-2 px-5">
               {data.agents.list.map(agent => (
@@ -209,7 +209,7 @@ export function OverviewView() {
 
 const STEPS = [
   { key: 'details', tint: 'green', icon: Building2, title: 'Complete Your Business Details', link: 'Go to Settings', href: '/dashboard/settings' },
-  { key: 'catalog', tint: 'red', icon: Box, title: 'Add Your Catalog Items', link: 'Add Catalog Items', href: '/dashboard/catalog',
+  { key: 'catalog', tint: 'brand', icon: Box, title: 'Add Your Catalog Items', link: 'Add Catalog Items', href: '/dashboard/catalog',
     text: 'Upload your available catalog items with photos, pricing, and features. The AI uses this data to answer client enquiries accurately.' },
   { key: 'agent', tint: 'purple', icon: Mic, title: 'Create an AI Voice Agent', link: 'Create Agent', href: '/dashboard/agents',
     text: 'Choose a voice, personality, and greeting. Assign it to a specific catalog item or set it up as your general receptionist.' },
@@ -241,7 +241,7 @@ function SetupRequired({ data }: { data: Overview }) {
     <div className="space-y-6">
       <ShopSetupCard />
       <div className="relative overflow-hidden rounded-card border border-ink-700 bg-ink-800 p-8">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gradient-to-br from-green-500/20 to-crimson/25 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gradient-to-br from-green-500/20 to-brand/25 blur-3xl" />
         <div className="relative">
           <IconTile icon={Building2} tint="green" size="lg" />
           <span className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-green-500/40 bg-green-500/10 px-2.5 py-1 text-[11px] font-bold tracking-wider text-green-400">
@@ -273,7 +273,7 @@ function SetupRequired({ data }: { data: Overview }) {
               <p className="mt-2 text-xs leading-relaxed text-gray-400">
                 {'text' in step ? step.text : `Your business details are missing: ${missing}. Add them in Settings so the AI and your customers have the right contact information.`}
               </p>
-              <Link href={step.href} className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-crimson-bright">{step.link} <ChevronRight className="h-3.5 w-3.5" /></Link>
+              <Link href={step.href} className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-brand-bright">{step.link} <ChevronRight className="h-3.5 w-3.5" /></Link>
             </Card>
           ))}
         </div>

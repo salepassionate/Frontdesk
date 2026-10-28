@@ -59,8 +59,8 @@ export function UpgradeModal({ currentPlan, alert, onClose, onUpgraded }: {
           return (
             <button key={id} type="button" disabled={!selectable} onClick={() => selectable && setChoice(id as 'pro' | 'business')}
               className={cn('flex w-full items-center gap-4 rounded-xl border p-4 text-left transition disabled:cursor-default',
-                choice === id && selectable ? 'border-crimson bg-crimson/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500')}>
-              <span className={cn('flex h-5 w-5 items-center justify-center rounded-full border', choice === id && selectable ? 'border-crimson bg-crimson' : 'border-ink-500')}>
+                choice === id && selectable ? 'border-brand bg-brand/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500')}>
+              <span className={cn('flex h-5 w-5 items-center justify-center rounded-full border', choice === id && selectable ? 'border-brand bg-brand' : 'border-ink-500')}>
                 {choice === id && selectable && <Check className="h-3 w-3 text-white" />}
               </span>
               <span className="flex-1">

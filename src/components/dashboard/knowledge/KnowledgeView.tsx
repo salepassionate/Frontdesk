@@ -65,11 +65,11 @@ export function KnowledgeView() {
             {faqs.map(faq => (
               <li key={faq.id} className="px-5 py-3.5">
                 <div className="flex items-center gap-3">
-                  <CircleHelp className="h-4 w-4 shrink-0 text-crimson-bright" />
+                  <CircleHelp className="h-4 w-4 shrink-0 text-brand-bright" />
                   <button onClick={() => setExpanded(expanded === faq.id ? null : faq.id)} className="min-w-0 flex-1 truncate text-left text-sm font-medium text-white">{faq.question}</button>
-                  {faq.category && <span className="hidden rounded-full bg-crimson/10 px-2.5 py-0.5 text-[11px] text-crimson-bright/90 sm:inline">{faq.category}</span>}
+                  {faq.category && <span className="hidden rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] text-brand-bright/90 sm:inline">{faq.category}</span>}
                   <button onClick={() => setEditing(faq)} aria-label="Edit FAQ" className="rounded-lg p-2 text-gray-500 hover:bg-ink-700 hover:text-white"><Pencil className="h-4 w-4" /></button>
-                  <button onClick={() => void remove(faq)} aria-label="Delete FAQ" className="rounded-lg p-2 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><Trash2 className="h-4 w-4" /></button>
+                  <button onClick={() => void remove(faq)} aria-label="Delete FAQ" className="rounded-lg p-2 text-brand/80 hover:bg-brand/10 hover:text-brand-bright"><Trash2 className="h-4 w-4" /></button>
                   <button onClick={() => setExpanded(expanded === faq.id ? null : faq.id)} aria-label={expanded === faq.id ? 'Collapse' : 'Expand'} className="rounded-lg p-2 text-gray-500 hover:bg-ink-700">
                     <ChevronDown className={cn('h-4 w-4 transition', expanded === faq.id && 'rotate-180')} />
                   </button>
@@ -102,10 +102,10 @@ function FaqModal({ faq, onClose, onSave }: { faq: Faq | 'new'; onClose: () => v
         <Button type="submit" form="faq-form" loading={busy}>Save</Button>
       </>}>
       <form id="faq-form" onSubmit={submit} className="space-y-4">
-        <Field label={<>Question <span className="text-crimson-bright">*</span></>}>
+        <Field label={<>Question <span className="text-brand-bright">*</span></>}>
           <Input value={draft.question} onChange={event => setDraft({ ...draft, question: event.target.value })} required maxLength={300} autoFocus />
         </Field>
-        <Field label={<>Answer <span className="text-crimson-bright">*</span></>}>
+        <Field label={<>Answer <span className="text-brand-bright">*</span></>}>
           <Textarea rows={4} value={draft.answer} onChange={event => setDraft({ ...draft, answer: event.target.value })} required maxLength={2000} />
         </Field>
         <div className="-mt-2 flex flex-wrap gap-2">
@@ -190,7 +190,7 @@ function FaqTemplates({ industry, added, onAdded }: { industry: IndustryId; adde
             {[[null, templates.length] as const, ...topics].map(([name, count]) => (
               <button key={name ?? 'all'} onClick={() => setTopic(name)}
                 className={cn('rounded-full px-3 py-1.5 text-xs font-medium transition',
-                  topic === name ? 'bg-crimson text-white' : 'bg-ink-750 text-gray-400 hover:text-gray-200')}>
+                  topic === name ? 'bg-brand text-white' : 'bg-ink-750 text-gray-400 hover:text-gray-200')}>
                 {name ?? 'All Topics'} · {count}
               </button>
             ))}
@@ -203,12 +203,12 @@ function FaqTemplates({ industry, added, onAdded }: { industry: IndustryId; adde
               <div key={group.name}>
                 <div className="mb-2 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <Lightbulb className="h-4 w-4 text-crimson-bright" /> {group.name}
-                    <span className="text-xs font-bold text-crimson-bright">{group.items.length}</span>
+                    <Lightbulb className="h-4 w-4 text-brand-bright" /> {group.name}
+                    <span className="text-xs font-bold text-brand-bright">{group.items.length}</span>
                   </div>
                   {available.length > 0 && (
                     <button onClick={() => toggleGroup(keys)}
-                      className={cn('rounded-full px-2.5 py-1 text-xs', allSelected ? 'bg-crimson/15 text-crimson-bright' : 'text-gray-400 hover:text-white')}>
+                      className={cn('rounded-full px-2.5 py-1 text-xs', allSelected ? 'bg-brand/15 text-brand-bright' : 'text-gray-400 hover:text-white')}>
                       {allSelected ? 'Deselect all' : 'Select all'}
                     </button>
                   )}
@@ -218,20 +218,20 @@ function FaqTemplates({ industry, added, onAdded }: { industry: IndustryId; adde
                     const isAdded = added.has(template.key);
                     const isSelected = selected.has(template.key);
                     return (
-                      <li key={template.key} className={cn('flex items-center gap-3 px-4 py-3', isSelected && 'bg-crimson/10')}>
+                      <li key={template.key} className={cn('flex items-center gap-3 px-4 py-3', isSelected && 'bg-brand/10')}>
                         <button type="button" disabled={isAdded} aria-label={isSelected ? 'Unselect' : 'Select'}
                           onClick={() => setSelected(current => {
                             const next = new Set(current);
                             if (next.has(template.key)) next.delete(template.key); else next.add(template.key);
                             return next;
                           })}>
-                          {isSelected ? <CheckCircle2 className="h-5 w-5 fill-crimson text-ink-900" />
-                            : isAdded ? <CheckCircle2 className="h-5 w-5 text-crimson-bright" />
+                          {isSelected ? <CheckCircle2 className="h-5 w-5 fill-brand text-ink-900" />
+                            : isAdded ? <CheckCircle2 className="h-5 w-5 text-brand-bright" />
                             : <span className="block h-5 w-5 rounded-full border border-ink-600" />}
                         </button>
                         <div className="min-w-0 flex-1">
                           <div className="text-sm text-white">{template.question}</div>
-                          {isAdded && <div className="mt-0.5 flex items-center gap-1 text-[11px] text-crimson-bright"><Check className="h-3 w-3" /> In your knowledge base</div>}
+                          {isAdded && <div className="mt-0.5 flex items-center gap-1 text-[11px] text-brand-bright"><Check className="h-3 w-3" /> In your knowledge base</div>}
                         </div>
                         <Button size="sm" variant="ghost" onClick={() => setPreview(template)}>Preview</Button>
                         {!isAdded && (

@@ -148,7 +148,7 @@ export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => 
             </label>
           </div>
           <input type="range" min={0} max={1} step={0.05} value={temperature ?? 0.4} disabled={temperature === null} aria-label="Creativity"
-            onChange={event => setTemperature(Number(event.target.value))} className={cn('w-full accent-crimson', temperature === null && 'opacity-40')} />
+            onChange={event => setTemperature(Number(event.target.value))} className={cn('w-full accent-brand', temperature === null && 'opacity-40')} />
           <div className="flex justify-between text-[11px] text-muted"><span>Precise</span><span>Creative</span></div>
         </div>
 
@@ -178,7 +178,7 @@ export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => 
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" onClick={() => void save()} loading={busy === 'save'}>{busy !== 'save' && <Check className="h-4 w-4" />} Save model & key</Button>
           <Button type="button" variant="secondary" onClick={() => void test()} loading={busy === 'test'}>{busy !== 'test' && <Zap className="h-4 w-4" />} Test</Button>
-          {result && <span className={cn('text-xs', result.ok ? 'text-green-400' : 'text-crimson-bright')}>{result.text}</span>}
+          {result && <span className={cn('text-xs', result.ok ? 'text-green-400' : 'text-brand-bright')}>{result.text}</span>}
         </div>
       </div>
     </Card>

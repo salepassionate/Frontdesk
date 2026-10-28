@@ -39,7 +39,7 @@ export function ServiceModal({ service, onClose, onSave }: {
         <Button type="submit" form="service-form" loading={busy}>{isNew ? 'Add Service' : 'Save'}</Button>
       </>}>
       <form id="service-form" onSubmit={submit} className="space-y-4">
-        <Field label={<>Service Name <span className="text-crimson-bright">*</span></>}>
+        <Field label={<>Service Name <span className="text-brand-bright">*</span></>}>
           <Input value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} required maxLength={120} autoFocus />
         </Field>
         <Field label="Description">

@@ -212,7 +212,7 @@ export async function runCopilotTurn({
       actionCard = {
         id: randomUUID(),
         type: 'propose_receptionist_update',
-        title: 'Update AI Receptionist Persona',
+        title: 'Update AI Salesperson Persona',
         description: 'Apply conversational style, greeting, and system prompt improvements to your Telegram AI bot.',
         summaryLines: lines,
         payload: args,

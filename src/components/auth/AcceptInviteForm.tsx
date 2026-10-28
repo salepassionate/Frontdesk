@@ -35,9 +35,9 @@ export function AcceptInviteForm({ token, email, fullName }: { token: string; em
         <PasswordInput name="password" required minLength={8} maxLength={128} autoComplete="new-password" disabled={busy} />
       </Field>
       <Field label="Confirm password"><PasswordInput name="confirm" required minLength={8} maxLength={128} autoComplete="new-password" disabled={busy} /></Field>
-      {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
       <Button type="submit" size="lg" loading={busy} className="w-full">{!busy && <ArrowRight className="h-4 w-4" />} Join the team</Button>
-      <p className="text-center text-xs text-muted">Already have an account? <Link href="/login" className="text-crimson-bright hover:underline">Sign in</Link></p>
+      <p className="text-center text-xs text-muted">Already have an account? <Link href="/login" className="text-brand-bright hover:underline">Sign in</Link></p>
     </form>
   );
 }

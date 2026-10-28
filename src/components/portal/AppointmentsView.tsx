@@ -37,7 +37,7 @@ export function AppointmentsView() {
     <div className="max-w-4xl">
       <PortalHeader title="My Appointments" subtitle={data.email} onRefresh={() => void load()} />
       {!data.ownsBusiness && <ActivateBanner />}
-      <Section title="Upcoming" count={upcoming.length} tone="text-crimson-bright">
+      <Section title="Upcoming" count={upcoming.length} tone="text-brand-bright">
         {upcoming.length === 0 ? <p className="rounded-xl border border-ink-700 bg-ink-800 p-6 text-center text-sm text-muted">No upcoming appointments.</p>
           : upcoming.map(item => <AppointmentCard key={item.id} appointment={item} upcoming onChanged={load} />)}
       </Section>
@@ -68,8 +68,8 @@ function ActivateBanner() {
     catch (issue) { toast.error(errorMessage(issue)); setBusy(false); }
   }
   return (
-    <div className="mb-8 flex flex-wrap items-center gap-4 rounded-2xl border border-crimson/30 bg-gradient-to-r from-crimson-night/80 to-ink-800 p-5">
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-crimson/20 text-crimson-bright"><Briefcase className="h-5 w-5" /></span>
+    <div className="mb-8 flex flex-wrap items-center gap-4 rounded-2xl border border-brand/30 bg-gradient-to-r from-brand-night/80 to-ink-800 p-5">
+      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/20 text-brand-bright"><Briefcase className="h-5 w-5" /></span>
       <div className="min-w-[220px] flex-1">
         <div className="font-semibold text-white">Want to manage your business?</div>
         <div className="text-sm text-gray-400">Activate your free Agent Dashboard — manage catalog, AI receptionist &amp; client bookings.</div>
@@ -95,7 +95,7 @@ function AppointmentCard({ appointment: item, upcoming = false, onChanged }: { a
   const [busy, setBusy] = useState(false);
   const zone = item.timezone;
   const tile = item.status === 'completed' ? 'bg-green-500/15 text-green-400' : item.status === 'pending' ? 'bg-amber-500/15 text-amber-400'
-    : item.status === 'cancelled' ? 'bg-gray-500/15 text-gray-400' : 'bg-crimson/15 text-crimson-bright';
+    : item.status === 'cancelled' ? 'bg-gray-500/15 text-gray-400' : 'bg-brand/15 text-brand-bright';
   const paid = paymentText(item);
 
   async function act(body: Record<string, unknown>, success: string) {
@@ -148,16 +148,16 @@ function AppointmentCard({ appointment: item, upcoming = false, onChanged }: { a
             <button onClick={() => setMode('pay')} className="inline-flex items-center gap-1.5 rounded-field bg-primary-gradient px-3.5 py-2 text-sm font-semibold text-white"><CreditCard className="h-4 w-4" /> Pay Now</button>
           )}
           <button onClick={() => setMode('reschedule')} className="inline-flex items-center gap-1.5 rounded-field border border-indigo-500/40 bg-indigo-500/10 px-3.5 py-2 text-sm font-semibold text-indigo-300"><CalendarClock className="h-4 w-4" /> Reschedule</button>
-          <button onClick={() => setMode('cancel')} className="inline-flex items-center gap-1.5 rounded-field border border-ink-600 px-3.5 py-2 text-sm text-gray-300 hover:text-crimson-bright"><XCircle className="h-4 w-4" /> Cancel</button>
+          <button onClick={() => setMode('cancel')} className="inline-flex items-center gap-1.5 rounded-field border border-ink-600 px-3.5 py-2 text-sm text-gray-300 hover:text-brand-bright"><XCircle className="h-4 w-4" /> Cancel</button>
         </div>
       )}
 
       {mode === 'cancel' && (
-        <div className="border-t border-ink-700 bg-crimson/5 p-4">
-          <div className="flex items-center gap-2 font-semibold text-white"><AlertTriangle className="h-4 w-4 text-crimson-bright" /> Cancel this appointment?</div>
+        <div className="border-t border-ink-700 bg-brand/5 p-4">
+          <div className="flex items-center gap-2 font-semibold text-white"><AlertTriangle className="h-4 w-4 text-brand-bright" /> Cancel this appointment?</div>
           <p className="mt-1 text-sm text-gray-400">This cannot be undone. You&apos;ll receive a confirmation email.</p>
           <div className="mt-3 flex gap-2">
-            <button disabled={busy} onClick={() => void act({ action: 'cancel' }, 'Appointment cancelled')} className="inline-flex items-center gap-1.5 rounded-field bg-crimson px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+            <button disabled={busy} onClick={() => void act({ action: 'cancel' }, 'Appointment cancelled')} className="inline-flex items-center gap-1.5 rounded-field bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
               {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Cancelling…</> : <><XCircle className="h-4 w-4" /> Yes, Cancel</>}
             </button>
             <button onClick={() => setMode(null)} className="rounded-field border border-ink-600 px-4 py-2 text-sm text-gray-300">Keep It</button>
@@ -241,13 +241,13 @@ function PayModal({ appointment, onClose, onPaid }: { appointment: PortalAppoint
             </div>
             <div className="text-sm font-medium text-gray-200">How would you like to pay?</div>
             <button disabled={!money || !appointment.payments_enabled || busy !== null} onClick={() => void choose('online')}
-              className="flex w-full items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-4 text-left transition hover:border-crimson/50 disabled:opacity-50">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-crimson/15 text-crimson-bright">{busy === 'online' ? <Loader2 className="h-5 w-5 animate-spin" /> : <DollarSign className="h-5 w-5" />}</span>
+              className="flex w-full items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-4 text-left transition hover:border-brand/50 disabled:opacity-50">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand/15 text-brand-bright">{busy === 'online' ? <Loader2 className="h-5 w-5 animate-spin" /> : <DollarSign className="h-5 w-5" />}</span>
               <span><span className="block font-semibold text-white">Pay Online</span>
                 <span className="block text-xs text-muted">{appointment.payments_enabled ? 'Pay with telebirr, CBE Birr, bank or card via Chapa' : `${appointment.business_name} doesn't take online payments yet`}</span></span>
             </button>
             <button disabled={busy !== null} onClick={() => void choose('cash')}
-              className="flex w-full items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-4 text-left transition hover:border-crimson/50 disabled:opacity-50">
+              className="flex w-full items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-4 text-left transition hover:border-brand/50 disabled:opacity-50">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/15 text-green-400">{busy === 'cash' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Banknote className="h-5 w-5" />}</span>
               <span><span className="block font-semibold text-white">Pay in Person (Cash)</span><span className="block text-xs text-muted">I will pay cash when I visit</span></span>
             </button>

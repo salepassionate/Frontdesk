@@ -31,13 +31,13 @@ function NavLink({ item, nested = false }: { item: NavItem; nested?: boolean }) 
       className={cn(
         'group relative flex items-center gap-3 rounded-[10px] border px-3 py-2.5 text-[13px] transition lg:py-2',
         nested && 'ml-6 py-2 lg:py-1.5',
-        active ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-transparent text-gray-400 hover:bg-white/5 hover:text-gray-200',
+        active ? 'border-brand/50 bg-brand/15 text-white' : 'border-transparent text-gray-400 hover:bg-white/5 hover:text-gray-200',
       )}>
-      {active && <span className="absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r bg-crimson-bright" />}
-      <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-crimson-bright' : 'text-gray-500 group-hover:text-gray-300')} />
+      {active && <span className="absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r bg-brand-bright" />}
+      <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-brand-bright' : 'text-gray-500 group-hover:text-gray-300')} />
       <span className="flex-1 truncate">{item.label(terms)}</span>
       {item.children && <ChevronRight className="h-3.5 w-3.5 text-gray-500" />}
-      {badge > 0 && <span className="rounded-full bg-crimson px-1.5 text-[10px] font-bold text-white">{badge}</span>}
+      {badge > 0 && <span className="rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{badge}</span>}
     </Link>
   );
 }
@@ -71,14 +71,14 @@ export function Sidebar() {
       </div>
       {business && (
         <div className="mx-4 mb-3 flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-800/80 p-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-crimson to-crimson-night text-xs font-bold text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-night text-xs font-bold text-white">
             {initials(business.name)}
           </span>
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold text-white">{business.name}</div>
             <div className="mt-0.5 flex items-center gap-1.5">
               <span className={cn('rounded border px-1.5 text-[9px] font-bold tracking-wider',
-                business.plan === 'free' ? 'border-gray-500 text-gray-400' : 'border-crimson text-crimson-bright')}>
+                business.plan === 'free' ? 'border-gray-500 text-gray-400' : 'border-brand text-brand-bright')}>
                 {business.plan.toUpperCase()}
               </span>
               {business.role !== 'owner' && <span className="text-[10px] text-muted">{ROLE_LABELS[business.role]}</span>}

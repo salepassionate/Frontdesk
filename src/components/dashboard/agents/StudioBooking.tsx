@@ -57,7 +57,7 @@ export function StudioBooking({ businessId, agentId = null, term, services, clos
   if (booked) {
     return (
       <Card className="flex flex-col items-center px-6 py-16 text-center">
-        <CheckCircle2 className="h-14 w-14 text-crimson-bright" />
+        <CheckCircle2 className="h-14 w-14 text-brand-bright" />
         <h3 className="mt-4 text-xl font-bold text-white">{term} Booked!</h3>
         <p className="mt-1 text-sm text-muted">{booked.name} · {booked.when}</p>
         <Button className="mt-6" variant="secondary" onClick={() => { setBooked(null); setSlot(null); setDate(null); setFormKey(key => key + 1); }}>Book Another</Button>

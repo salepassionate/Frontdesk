@@ -10,7 +10,7 @@ export function Field({ label, hint, error, children, className }: {
       {label && <span className="text-xs font-medium text-gray-300">{label}</span>}
       {children}
       {hint && !error && <span className="text-xs text-muted">{hint}</span>}
-      {error && <span className="text-xs text-crimson-bright">{error}</span>}
+      {error && <span className="text-xs text-red-400">{error}</span>}
     </label>
   );
 }

@@ -13,6 +13,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
 import { INDUSTRIES, type IndustryId } from '@/constants';
+import { IndustryIcon } from '@/components/ui/IndustryIcon';
 
 // Business sign-up — not shown in the video; designed from the narration
 // (CLONE_SPEC §8.2): business name, email, password, confirm → pick industry.
@@ -61,7 +62,7 @@ export default function SignupPage() {
 
   return (
     <AuthSplit>
-      <div className="label-caps text-crimson-bright">STEP {step} OF 2</div>
+      <div className="label-caps text-brand-bright">STEP {step} OF 2</div>
       <h2 className="mt-1 text-2xl font-bold text-white">{step === 1 ? 'Create your account' : 'What industry are you in?'}</h2>
       <p className="mt-1 text-sm text-muted">{step === 1 ? 'Start free — no card needed.' : 'We tailor services, FAQs and AI agents to your industry.'}</p>
       {step === 1 ? (
@@ -80,7 +81,7 @@ export default function SignupPage() {
             <Field label="Email address"><Input name="email" type="email" required autoComplete="email" defaultValue={account.email} /></Field>
             <Field label="Password"><Input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>
             <Field label="Confirm password"><Input name="confirm" type="password" required minLength={8} autoComplete="new-password" /></Field>
-            {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
             <Button type="submit" size="lg" className="w-full">Continue <ArrowRight className="h-4 w-4" /></Button>
           </form>
         </div>
@@ -90,13 +91,13 @@ export default function SignupPage() {
             {INDUSTRIES.map(entry => (
               <button key={entry.id} type="button" onClick={() => setIndustry(entry.id)}
                 className={cn('flex items-center gap-2 rounded-field border px-3 py-2.5 text-left text-sm transition',
-                  industry === entry.id ? 'border-crimson bg-crimson/15 text-white' : 'border-ink-700 bg-ink-750 text-gray-300 hover:border-ink-500')}>
-                <span>{entry.emoji}</span>{entry.label}
+                  industry === entry.id ? 'border-brand bg-brand/15 text-white' : 'border-ink-700 bg-ink-750 text-gray-300 hover:border-ink-500')}>
+                <IndustryIcon id={entry.id} className="h-4 w-4 shrink-0" />{entry.label}
               </button>
             ))}
           </div>
           <div className="mt-6 rounded-xl border border-ink-700 bg-ink-850 p-4">
-            <Field label={<span className="flex items-center gap-1.5"><Globe className="h-4 w-4 text-crimson-bright" /> Your website (optional)</span>}
+            <Field label={<span className="flex items-center gap-1.5"><Globe className="h-4 w-4 text-brand-bright" /> Your website (optional)</span>}
               hint="We'll read it and set up your listings, photos, FAQs and AI for you — you review everything first.">
               <Input value={website} onChange={event => setWebsite(event.target.value)} placeholder="www.yourcompany.com" inputMode="url" autoComplete="url" />
             </Field>
@@ -107,14 +108,14 @@ export default function SignupPage() {
               </label>
             )}
           </div>
-          {error && <p role="alert" className="mt-4 text-sm text-crimson-bright">{error}</p>}
+          {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
           <div className="mt-6 flex gap-3">
             <Button variant="secondary" size="lg" onClick={() => setStep(1)} disabled={busy}><ArrowLeft className="h-4 w-4" /> Back</Button>
             <Button size="lg" className="flex-1" loading={busy} onClick={() => void create()}>{website.trim() ? 'Create Account & Import' : 'Create Account'}</Button>
           </div>
         </div>
       )}
-      <p className="mt-6 text-center text-sm text-muted">Already have an account? <Link href="/login" className="font-medium text-crimson-bright">Sign in</Link></p>
+      <p className="mt-6 text-center text-sm text-muted">Already have an account? <Link href="/login" className="font-medium text-brand-bright">Sign in</Link></p>
     </AuthSplit>
   );
 }

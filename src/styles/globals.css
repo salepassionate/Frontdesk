@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * Theme tokens. :root is the original dark CallFlow look with the crimson accent, so pages
+ * Theme tokens. :root is Agar's default Royal Amber look (src/config/brand.ts activeTheme), so pages
  * without a brand (landing, public pages, widgets) are unchanged. The dashboard wrapper
  * (data-theme on its root div, layout.tsx) can switch to light and carries the shop's accent
  * as inline --accent* variables (validated, numeric only). All values are space-separated
@@ -21,19 +21,19 @@
   --ink-500: 58 58 69;
   --field: 27 31 43;
   --muted: 107 114 128;
-  --accent: 16 185 129;
-  --accent-bright: 52 211 153;
-  --accent-rose: 5 150 105;
-  --accent-dark: 4 120 87;
-  --accent-deeper: 6 95 70;
-  --accent-night: 6 78 59;
-  --sb-3: 10 32 25;
-  --sb-4: 12 44 34;
-  --c-bright: 52 211 153;
+  --accent: 245 158 11;
+  --accent-bright: 251 191 36;
+  --accent-rose: 217 119 6;
+  --accent-dark: 217 119 6;
+  --accent-deeper: 180 83 9;
+  --accent-night: 120 53 15;
+  --sb-3: 40 28 10;
+  --sb-4: 55 38 12;
+  --c-bright: 251 191 36;
   --c-sb-1: 9 13 18;
   --c-sb-2: 12 16 23;
-  --c-sb-3: 10 32 25;
-  --c-sb-4: 12 44 34;
+  --c-sb-3: 40 28 10;
+  --c-sb-4: 55 38 12;
   --scroll-thumb: #2a2a33;
   --gray-50: 249 250 251;
   --gray-100: 243 244 246;
@@ -238,7 +238,7 @@
   .field {
     @apply w-full rounded-field border border-transparent bg-field px-3.5 py-2.5 text-sm text-gray-100
       placeholder:text-gray-500 outline-none transition
-      focus:border-crimson focus:shadow-glow-sm disabled:opacity-60;
+      focus:border-brand focus:shadow-glow-sm disabled:opacity-60;
   }
   /* Phone-first tap targets: inputs are at least 40px tall below the sm breakpoint. */
   @media (max-width: 639px) {
@@ -248,7 +248,7 @@
 
 /* Coloured surfaces keep white text/icons in every theme (the white token turns dark in light mode).
    Outside @layer on purpose: Tailwind drops layered rules whose classes it cannot find in the source. */
-:is([class~='bg-crimson'], [class~='bg-primary-gradient'], [class*='bg-gradient-to'], [class~='bg-green-500'], [class~='bg-green-600'],
+:is([class~='bg-brand'], [class~='bg-primary-gradient'], [class*='bg-gradient-to'], [class~='bg-green-500'], [class~='bg-green-600'],
   [class~='bg-blue-500'], [class~='bg-blue-600'], [class~='bg-red-500'], [class~='bg-red-600'], [class~='bg-purple-600'], [class~='bg-orange-500'],
   [class~='bg-amber-500'], [class~='bg-indigo-500'], [class~='bg-teal-500'], [class~='bg-black'], [class~='bg-ink-950'], .keep-white, .brand-accent-bg) { --white: 255 255 255; }
 

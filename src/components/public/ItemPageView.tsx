@@ -36,8 +36,8 @@ export function ItemPageView({ item }: { item: PublicItem }) {
     <div className="min-h-screen bg-ink-900 pb-24">
       <header className="sticky top-0 z-30 border-b border-ink-700 bg-ink-900/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/catalog" className="inline-flex items-center gap-1.5 text-sm font-medium text-crimson-bright hover:underline"><ArrowLeft className="h-4 w-4" /> Back to Catalog</Link>
-          <span className="flex items-center gap-2 text-sm font-semibold text-white"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-crimson"><Tag className="h-3.5 w-3.5" /></span>{APP_NAME}</span>
+          <Link href="/catalog" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-bright hover:underline"><ArrowLeft className="h-4 w-4" /> Back to Catalog</Link>
+          <span className="flex items-center gap-2 text-sm font-semibold text-white"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand"><Tag className="h-3.5 w-3.5" /></span>{APP_NAME}</span>
         </div>
       </header>
 
@@ -59,7 +59,7 @@ export function ItemPageView({ item }: { item: PublicItem }) {
               <div className="mt-3 flex gap-3">
                 {item.images.map((url, index) => (
                   <button key={url} onClick={() => setPhoto(index)} aria-label={`Photo ${index + 1}`}
-                    className={cn('h-20 w-24 overflow-hidden rounded-xl border-2', index === photo ? 'border-crimson' : 'border-transparent opacity-70 hover:opacity-100')}>
+                    className={cn('h-20 w-24 overflow-hidden rounded-xl border-2', index === photo ? 'border-brand' : 'border-transparent opacity-70 hover:opacity-100')}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- local uploads */}
                     <img src={url} alt="" className="h-full w-full object-cover" />
                   </button>
@@ -69,15 +69,15 @@ export function ItemPageView({ item }: { item: PublicItem }) {
           </div>
 
           <section className="rounded-2xl border border-ink-700 bg-ink-800 p-6">
-            <div className="text-3xl font-bold text-crimson-bright">{price}</div>
+            <div className="text-3xl font-bold text-brand-bright">{price}</div>
             <h1 className="mt-2 text-2xl font-bold text-white">{item.title}</h1>
             <div className="mt-3 flex flex-wrap gap-2">
-              {item.category && <span className="rounded-full bg-crimson/15 px-3 py-1 text-xs text-crimson-bright">{item.category}</span>}
+              {item.category && <span className="rounded-full bg-brand/15 px-3 py-1 text-xs text-brand-bright">{item.category}</span>}
               <span className="rounded-full bg-blue-500/15 px-3 py-1 text-xs text-blue-400">{TYPE_LABEL[item.item_type]}</span>
             </div>
             {item.features.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
-                {item.features.map(feature => <span key={feature} className="inline-flex items-center gap-1 rounded-full bg-crimson/10 px-3 py-1 text-xs text-gray-200"><Check className="h-3 w-3 text-crimson-bright" />{feature}</span>)}
+                {item.features.map(feature => <span key={feature} className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-3 py-1 text-xs text-gray-200"><Check className="h-3 w-3 text-brand-bright" />{feature}</span>)}
               </div>
             )}
             <h2 className="label-caps mb-2 mt-6">About this item</h2>
@@ -102,11 +102,11 @@ export function ItemPageView({ item }: { item: PublicItem }) {
                 </button>
               )}
               {canDeposit && (
-                <button onClick={() => setAction('deposit')} className="flex w-full items-center justify-center gap-2 rounded-field border border-crimson/40 bg-crimson/15 py-3 text-sm font-semibold text-crimson-bright hover:bg-crimson/25">
+                <button onClick={() => setAction('deposit')} className="flex w-full items-center justify-center gap-2 rounded-field border border-brand/40 bg-brand/15 py-3 text-sm font-semibold text-brand-bright hover:bg-brand/25">
                   <CreditCard className="h-4 w-4" /> Book &amp; Pay Deposit · {formatPrice(item.deposit_amount ?? 0, item.currency)}
                 </button>
               )}
-              <button onClick={() => setAction('schedule')} className="flex w-full items-center justify-center gap-2 rounded-field border border-crimson/40 bg-crimson/15 py-3 text-sm font-semibold text-crimson-bright hover:bg-crimson/25">
+              <button onClick={() => setAction('schedule')} className="flex w-full items-center justify-center gap-2 rounded-field border border-brand/40 bg-brand/15 py-3 text-sm font-semibold text-brand-bright hover:bg-brand/25">
                 <CalendarDays className="h-4 w-4" /> Schedule
               </button>
               <button onClick={() => setAction('ask')} className="flex w-full items-center justify-center gap-2 rounded-field bg-ink-700 py-3 text-sm font-semibold text-gray-200 hover:bg-ink-600">
@@ -114,9 +114,9 @@ export function ItemPageView({ item }: { item: PublicItem }) {
               </button>
             </div>
             <ul className="mt-5 space-y-3 text-xs text-gray-400">
-              <li className="flex gap-2"><Bot className="mt-0.5 h-4 w-4 shrink-0 text-crimson-bright" /><span><b className="text-gray-200">AI Agent available</b> — use the phone button at the bottom-right</span></li>
-              {canDeposit && <li className="flex gap-2"><CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-crimson-bright" /><span><b className="text-gray-200">Secure Deposit via Chapa</b> — Pay {formatPrice(item.deposit_amount ?? 0, item.currency)} to reserve your spot. Confirmed within 1–2 business days.</span></li>}
-              <li className="flex gap-2"><CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-crimson-bright" /><span><b className="text-gray-200">Book an Appointment</b> — Select a date that works for you. Confirmation sent by email.</span></li>
+              <li className="flex gap-2"><Bot className="mt-0.5 h-4 w-4 shrink-0 text-brand-bright" /><span><b className="text-gray-200">AI Agent available</b> — use the phone button at the bottom-right</span></li>
+              {canDeposit && <li className="flex gap-2"><CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-brand-bright" /><span><b className="text-gray-200">Secure Deposit via Chapa</b> — Pay {formatPrice(item.deposit_amount ?? 0, item.currency)} to reserve your spot. Confirmed within 1–2 business days.</span></li>}
+              <li className="flex gap-2"><CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-brand-bright" /><span><b className="text-gray-200">Book an Appointment</b> — Select a date that works for you. Confirmation sent by email.</span></li>
             </ul>
             {(canBuy || canDeposit) && !item.payments_enabled && <p className="mt-4 rounded-lg bg-orange-500/10 p-2.5 text-xs text-orange-300">Online payments are not set up for this business yet.</p>}
           </section>
@@ -124,7 +124,7 @@ export function ItemPageView({ item }: { item: PublicItem }) {
           <section className="rounded-2xl border border-ink-700 bg-ink-800 p-5">
             <h2 className="label-caps mb-3">Offered by</h2>
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-crimson text-lg font-bold text-white">
+              <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-brand text-lg font-bold text-white">
                 {/* eslint-disable-next-line @next/next/no-img-element -- business logo */}
                 {item.logo_url ? <img src={item.logo_url} alt="" className="h-full w-full object-cover" /> : item.business_name[0]}
               </span>
@@ -134,8 +134,8 @@ export function ItemPageView({ item }: { item: PublicItem }) {
               </div>
             </div>
             <div className="mt-3 space-y-1 text-sm">
-              {item.business_phone && <a href={`tel:${item.business_phone}`} className="flex items-center gap-2 text-crimson-bright hover:underline"><Phone className="h-3.5 w-3.5" />{item.business_phone}</a>}
-              {item.business_email && <a href={`mailto:${item.business_email}`} className="flex items-center gap-2 text-crimson-bright hover:underline"><Mail className="h-3.5 w-3.5" />{item.business_email}</a>}
+              {item.business_phone && <a href={`tel:${item.business_phone}`} className="flex items-center gap-2 text-brand-bright hover:underline"><Phone className="h-3.5 w-3.5" />{item.business_phone}</a>}
+              {item.business_email && <a href={`mailto:${item.business_email}`} className="flex items-center gap-2 text-brand-bright hover:underline"><Mail className="h-3.5 w-3.5" />{item.business_email}</a>}
             </div>
           </section>
         </aside>

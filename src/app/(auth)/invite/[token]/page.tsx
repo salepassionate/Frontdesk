@@ -22,7 +22,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
       {problem || !invite ? (
         <div className="space-y-4 text-center">
           <p role="alert" className="text-sm text-gray-300">{problem}</p>
-          <Link href="/login" className="text-sm font-medium text-crimson-bright hover:underline">Go to sign in</Link>
+          <Link href="/login" className="text-sm font-medium text-brand-bright hover:underline">Go to sign in</Link>
         </div>
       ) : (
         <AcceptInviteForm token={token} email={invite.email} fullName={invite.full_name} />

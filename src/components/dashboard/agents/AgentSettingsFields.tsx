@@ -10,7 +10,7 @@ export function AgentSettingsFields({ value, onChange }: { value: AgentSettings;
   const set = (field: keyof AgentSettings) => (event: { target: { value: string } }) => onChange({ ...value, [field]: event.target.value });
   return (
     <div className="space-y-4">
-      <Field label={<>Agent Name <span className="text-crimson-bright">*</span></>} hint="The AI introduces itself by the first part, e.g. “Hana” in “Hana – Sales Agent”">
+      <Field label={<>Agent Name <span className="text-brand-bright">*</span></>} hint="The AI introduces itself by the first part, e.g. “Hana” in “Hana – Sales Agent”">
         <Input value={value.name} onChange={set('name')} required maxLength={80} placeholder="e.g. Hana – Sales Agent" />
       </Field>
       <Field label="Role" hint={AGENT_ROLES.find(role => role.id === value.agent_role)?.hint}>

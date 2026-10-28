@@ -13,6 +13,7 @@ import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { AdminHeader, DataTable, Loading, Pills, SearchBox, Stat, matches, money, useAdmin } from './AdminKit';
+import { IndustryIcon } from '@/components/ui/IndustryIcon';
 
 export type TemplateSummary = {
   id: string;
@@ -191,7 +192,7 @@ export function AdminTemplates() {
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Total Industry Verticals" value={data.stats.total_templates} tint="red" hint="PostgreSQL blueprints" />
+        <Stat label="Total Industry Verticals" value={data.stats.total_templates} tint="brand" hint="PostgreSQL blueprints" />
         <Stat label="Active in Onboarding" value={data.stats.active_templates} tint="green" hint="Available to signups" />
         <Stat label="Starter Services Catalog" value={data.stats.total_services} tint="purple" hint="Default offerings" />
         <Stat label="Starter FAQs Knowledge" value={data.stats.total_faqs} tint="blue" hint="AI grounded answers" />
@@ -224,11 +225,11 @@ export function AdminTemplates() {
                 onClick={() => void openDetail(t.id)}
                 className="group flex cursor-pointer items-center gap-3 hover:opacity-90"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-750 text-xl border border-ink-700">
-                  {t.emoji}
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand-bright border border-ink-700">
+                  <IndustryIcon id={t.id} className="h-5 w-5" />
                 </span>
                 <div>
-                  <div className="font-semibold text-white group-hover:text-crimson-bright flex items-center gap-2">
+                  <div className="font-semibold text-white group-hover:text-brand-bright flex items-center gap-2">
                     {t.name}
                     <span className="text-[11px] font-mono font-normal text-muted">({t.id})</span>
                   </div>
@@ -310,7 +311,7 @@ export function AdminTemplates() {
         title={
           detailData ? (
             <div className="flex items-center gap-3">
-              <span className="text-2xl">{detailData.template.emoji}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/15 text-brand-bright"><IndustryIcon id={detailData.template.id} className="h-5 w-5" /></span>
               <div>
                 <div className="flex items-center gap-2">
                   <span>{detailData.template.name}</span>
@@ -429,7 +430,7 @@ export function AdminTemplates() {
                       <div className="rounded-lg border border-ink-700 bg-ink-750/70 p-4 space-y-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Bot className="h-5 w-5 text-crimson-bright" />
+                            <Bot className="h-5 w-5 text-brand-bright" />
                             <span className="font-semibold text-white text-base">{agent.name}</span>
                             <span className="text-xs text-muted">(Voice: {agent.voice})</span>
                           </div>

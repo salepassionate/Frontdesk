@@ -67,7 +67,7 @@ export function PipelineView() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard icon={Users} tint="red" value={customers.length} label="Buyers" />
+        <KpiCard icon={Users} tint="brand" value={customers.length} label="Buyers" />
         <KpiCard icon={AlarmClock} tint="orange" value={followUps} label="Need a follow-up" />
         <KpiCard icon={Target} tint="indigo" value={inProgress} label="In progress" />
         <KpiCard icon={Handshake} tint="green" value={hasWon && customers.length ? `${Math.round((won / customers.length) * 100)}%` : '—'} label={`Won (${won})`} />
@@ -101,7 +101,7 @@ export function PipelineView() {
               <div className="space-y-2">
                 {cards.map(customer => (
                   <button key={customer.id} onClick={() => setOpenId(customer.id)}
-                    className="w-full rounded-xl border border-ink-700 bg-ink-850 p-3 text-left transition hover:border-crimson/50">
+                    className="w-full rounded-xl border border-ink-700 bg-ink-850 p-3 text-left transition hover:border-brand/50">
                     <div className="flex items-start justify-between gap-2">
                       <span className="truncate text-sm font-semibold text-white">{customer.name || customer.phone || customer.email}</span>
                       {customer.needs_follow_up && <span title="Needs a follow-up"><AlarmClock className="h-4 w-4 shrink-0 text-amber-400" /></span>}
@@ -245,7 +245,7 @@ function CustomerModal({ id, stages, onClose, onChanged }: { id: string; stages:
               </form>
             )}
             <CustomerMemory memory={data.memory} telegramLinked={data.customer.telegram_linked} currency={business?.currency ?? 'USD'} onForget={forgetMemory} />
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-white"><Target className="h-4 w-4 text-crimson-bright" /> Journey</div>
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-white"><Target className="h-4 w-4 text-brand-bright" /> Journey</div>
             <form onSubmit={addNote} className="mb-3 flex gap-2">
               <Input value={note} onChange={event => setNote(event.target.value)} placeholder="Add a note — e.g. called, will visit Saturday" aria-label="New note" />
               <Button type="submit" variant="secondary" disabled={!note.trim()}><MessageSquare className="h-4 w-4" /></Button>
@@ -255,7 +255,7 @@ function CustomerModal({ id, stages, onClose, onChanged }: { id: string; stages:
                 <li key={event.id} className="relative">
                   <span className={cn('absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full',
                     event.kind === 'note' ? 'bg-blue-400' : event.kind === 'stage' ? 'bg-gray-400'
-                      : event.kind.startsWith('telegram') || event.kind === 'follow_up' ? 'bg-sky-400' : 'bg-crimson-bright')} />
+                      : event.kind.startsWith('telegram') || event.kind === 'follow_up' ? 'bg-sky-400' : 'bg-brand-bright')} />
                   <div className="text-sm text-white">{event.title}</div>
                   {event.detail && <div className="whitespace-pre-line text-xs text-gray-400">{event.detail}</div>}
                   <div className="text-[11px] text-muted">{when(event.at)}</div>

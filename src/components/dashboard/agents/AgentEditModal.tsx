@@ -29,7 +29,7 @@ export function AgentEditModal({ agent, services, currency, onClose, onSave }: {
 
   const steps = (
     <span className="flex items-center gap-1.5">
-      {[1, 2].map(dot => <span key={dot} className={cn('h-1.5 rounded-full transition-all', dot === step ? 'w-5 bg-crimson' : 'w-1.5 bg-ink-500')} />)}
+      {[1, 2].map(dot => <span key={dot} className={cn('h-1.5 rounded-full transition-all', dot === step ? 'w-5 bg-brand' : 'w-1.5 bg-ink-500')} />)}
     </span>
   );
 
@@ -40,7 +40,7 @@ export function AgentEditModal({ agent, services, currency, onClose, onSave }: {
         <Button variant="ghost" onClick={onClose}>Cancel</Button>
         <Button onClick={() => setStep(2)} disabled={!settings.name.trim()}>Next: Assign Services <ArrowRight className="h-4 w-4" /></Button>
       </> : <>
-        <span className="mr-auto self-center text-xs font-semibold text-crimson-bright">{selected.size} services assigned</span>
+        <span className="mr-auto self-center text-xs font-semibold text-brand-bright">{selected.size} services assigned</span>
         <Button variant="ghost" onClick={() => setStep(1)} disabled={busy}><ArrowLeft className="h-4 w-4" /> Back</Button>
         <Button onClick={() => void save()} loading={busy}>{isNew ? 'Create Agent' : 'Save Changes'}</Button>
       </>}>
@@ -72,14 +72,14 @@ export function AgentEditModal({ agent, services, currency, onClose, onSave }: {
                     return next;
                   })}
                     className={cn('flex w-full items-center gap-3 rounded-xl border p-3 text-left transition',
-                      on ? 'border-crimson bg-crimson/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500')}>
-                    {on ? <CheckCircle2 className="h-5 w-5 shrink-0 fill-crimson text-ink-900" /> : <span className="h-5 w-5 shrink-0 rounded-full border border-ink-500" />}
+                      on ? 'border-brand bg-brand/10' : 'border-ink-700 bg-ink-850 hover:border-ink-500')}>
+                    {on ? <CheckCircle2 className="h-5 w-5 shrink-0 fill-brand text-ink-900" /> : <span className="h-5 w-5 shrink-0 rounded-full border border-ink-500" />}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-white">{service.name}</span>
                       {service.description && <span className="block truncate text-xs text-muted">{service.description}</span>}
                     </span>
                     <span className="rounded-full bg-ink-700 px-2 py-0.5 text-[10px] text-gray-400">{service.duration_minutes} min</span>
-                    <span className="w-28 text-right text-xs font-semibold text-crimson-bright">{formatServicePrice(service.price_type, service.price, service.price_max, currency)}</span>
+                    <span className="w-28 text-right text-xs font-semibold text-brand-bright">{formatServicePrice(service.price_type, service.price, service.price_max, currency)}</span>
                   </button>
                 </li>
               );

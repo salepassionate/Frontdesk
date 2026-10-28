@@ -43,13 +43,13 @@ export default function RegisterPage() {
           <ol className="space-y-2 text-sm text-gray-300">
             {['Check your inbox (and spam folder)', 'Click the "Confirm your email" link', "You'll be taken directly to your appointments dashboard"].map((step, index) => (
               <li key={step} className="flex items-center gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-crimson/20 text-xs font-bold text-crimson-bright">{index + 1}</span>{step}
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-bold text-brand-bright">{index + 1}</span>{step}
               </li>
             ))}
           </ol>
         </div>
         <div className="mt-5 flex items-center justify-between text-sm">
-          <Link href="/portal/login" className="font-medium text-crimson-bright">Back to login</Link>
+          <Link href="/portal/login" className="font-medium text-brand-bright">Back to login</Link>
           <button type="button" disabled={resent} className="text-muted hover:text-white disabled:opacity-60"
             onClick={() => void api('/api/auth/resend-verification', { method: 'POST', body: { email: sentTo } }).then(() => setResent(true))}>
             {resent ? 'Link sent again' : 'Resend link'}
@@ -65,10 +65,10 @@ export default function RegisterPage() {
         <Field label="Full Name"><Input name="fullName" required minLength={2} maxLength={80} placeholder="Jane Smith" disabled={busy} /></Field>
         <Field label="Email Address"><Input name="email" type="email" required autoComplete="email" placeholder="you@example.com" disabled={busy} /></Field>
         <Field label="Password" hint="At least 8 characters."><PasswordInput name="password" required minLength={8} autoComplete="new-password" disabled={busy} /></Field>
-        {error && <p role="alert" className="text-sm text-crimson-bright">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
         <Button type="submit" size="lg" loading={busy} className="w-full">Create Account</Button>
       </form>
-      <p className="mt-5 text-center text-sm text-muted">Already have an account? <Link href="/portal/login" className="font-medium text-crimson-bright">Sign in</Link></p>
+      <p className="mt-5 text-center text-sm text-muted">Already have an account? <Link href="/portal/login" className="font-medium text-brand-bright">Sign in</Link></p>
     </CenteredAuth>
   );
 }

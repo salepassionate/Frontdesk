@@ -8,7 +8,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
 }
 
 /** Card heading row: optional icon tile, title, subtitle and right-side action. */
-export function CardHeader({ icon, tint = 'red', title, subtitle, action, className }: {
+export function CardHeader({ icon, tint = 'brand', title, subtitle, action, className }: {
   icon?: LucideIcon; tint?: Tint; title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string;
 }) {
   return (

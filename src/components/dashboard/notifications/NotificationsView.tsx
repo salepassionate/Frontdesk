@@ -20,9 +20,9 @@ type Tab = 'all' | 'unread' | 'appointments';
 
 /** Icon, tint and type badge per notification type (APP_SPEC §6). */
 const KINDS: Record<string, { icon: LucideIcon; tint: Tint; badge: string; appointment?: boolean }> = {
-  new_booking: { icon: CalendarPlus, tint: 'red', badge: 'Appointment', appointment: true },
-  new_appointment: { icon: CalendarPlus, tint: 'red', badge: 'Appointment', appointment: true },
-  appointment_updated: { icon: CalendarPlus, tint: 'red', badge: 'Appointment', appointment: true },
+  new_booking: { icon: CalendarPlus, tint: 'brand', badge: 'Appointment', appointment: true },
+  new_appointment: { icon: CalendarPlus, tint: 'brand', badge: 'Appointment', appointment: true },
+  appointment_updated: { icon: CalendarPlus, tint: 'brand', badge: 'Appointment', appointment: true },
   appointment_cancelled: { icon: CalendarX, tint: 'gray', badge: 'Cancelled', appointment: true },
   payment_updated: { icon: CreditCard, tint: 'amber', badge: 'Payment Updated', appointment: true },
   new_order: { icon: ShoppingBag, tint: 'blue', badge: 'New Order' },
@@ -77,7 +77,7 @@ export function NotificationsView() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <IconTile icon={Bell} tint="red" size="lg" />
+        <IconTile icon={Bell} tint="brand" size="lg" />
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-semibold text-white">Notifications</h2>
@@ -116,21 +116,21 @@ export function NotificationsView() {
               return (
                 <li key={item.id}
                   className={cn('group flex items-start gap-3 rounded-xl border bg-ink-800 p-4 transition hover:bg-ink-750/60',
-                    item.is_read ? 'border-ink-700' : 'border-crimson/40 bg-crimson/[0.04]')}>
+                    item.is_read ? 'border-ink-700' : 'border-brand/40 bg-brand/[0.04]')}>
                   <button onClick={() => open(item)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
                     <IconTile icon={kind.icon} tint={kind.tint} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold text-white">{item.title}</span>
-                        <StatusPill tone={kind.tint === 'teal' ? 'green' : kind.tint}>{kind.badge}</StatusPill>
+                        <StatusPill tone={kind.tint === 'teal' ? 'green' : (kind.tint as Exclude<Tint, 'teal'>)}>{kind.badge}</StatusPill>
                       </div>
                       {item.description && <p className="mt-0.5 text-sm text-gray-400">{item.description}</p>}
                       <p className="mt-1 text-xs text-gray-500">{timeAgo(item.created_at)}</p>
                     </div>
                   </button>
-                  {!item.is_read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-crimson" aria-label="Unread" />}
+                  {!item.is_read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="Unread" />}
                   <button onClick={() => void change(() => api(`/api/notifications/${item.id}`, { method: 'DELETE' }))} aria-label={`Delete ${item.title}`}
-                    className="rounded-lg p-1.5 text-gray-500 opacity-0 transition hover:bg-crimson/10 hover:text-crimson-bright group-hover:opacity-100 focus:opacity-100">
+                    className="rounded-lg p-1.5 text-gray-500 opacity-0 transition hover:bg-brand/10 hover:text-brand-bright group-hover:opacity-100 focus:opacity-100">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </li>

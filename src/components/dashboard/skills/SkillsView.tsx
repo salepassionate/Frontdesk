@@ -107,7 +107,7 @@ export function SkillsView() {
                   <p className="mt-0.5 line-clamp-2 text-xs text-muted">{topic.content}</p>
                 </div>
                 <button onClick={() => setEditing(topic)} aria-label="Edit topic" className="rounded-lg p-2 text-gray-500 hover:bg-ink-700 hover:text-white"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => void removeTopic(topic)} aria-label="Delete topic" className="rounded-lg p-2 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => void removeTopic(topic)} aria-label="Delete topic" className="rounded-lg p-2 text-brand/80 hover:bg-brand/10 hover:text-brand-bright"><Trash2 className="h-4 w-4" /></button>
                 <Toggle checked={topic.enabled} label={`${topic.title} on or off`}
                   onChange={enabled => void saveTopic({ title: topic.title, content: topic.content, enabled }, topic)} />
               </li>
@@ -193,10 +193,10 @@ function TopicModal({ topic, onClose, onSave }: {
         <Button type="submit" form="topic-form" loading={busy}>Save</Button>
       </>}>
       <form id="topic-form" onSubmit={submit} className="space-y-4">
-        <Field label={<>Topic <span className="text-crimson-bright">*</span></>}>
+        <Field label={<>Topic <span className="text-brand-bright">*</span></>}>
           <Input value={draft.title} onChange={event => setDraft({ ...draft, title: event.target.value })} required maxLength={120} autoFocus placeholder="e.g. Visitor parking" />
         </Field>
-        <Field label={<>What the AI should tell callers <span className="text-crimson-bright">*</span></>}>
+        <Field label={<>What the AI should tell callers <span className="text-brand-bright">*</span></>}>
           <Textarea rows={5} value={draft.content} onChange={event => setDraft({ ...draft, content: event.target.value })} required maxLength={4000}
             placeholder="e.g. Free visitor parking is available in the basement of Noah Centrum. Tell the guard you are visiting the sales office." />
         </Field>

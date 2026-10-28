@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Bot, Sparkles, ArrowRight, ShieldCheck, HeartPulse, Wrench, Scissors, Home } from 'lucide-react';
+import { Bot, Sparkles, ArrowRight, ShieldCheck, HeartPulse, Wrench, Scissors, Home, Flower2 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
@@ -19,6 +19,29 @@ interface IndustryDemo {
 }
 
 const DEMOS: IndustryDemo[] = [
+  {
+    id: 'fragrance',
+    name: 'Perfume & Fragrance Retail',
+    emoji: '🌸',
+    icon: Flower2,
+    tagline: 'Instant product lookup, size & price info, and order-taking entirely on Telegram',
+    agentName: 'Selam · Shop Assistant',
+    agentRole: 'AI Fragrance Consultant',
+    terminology: 'Telegram Orders & Delivery',
+    services: [
+      { name: 'Lattafa Khamrah Oud EDP (50ml)', price: 'ETB 2,800', duration: 'In stock' },
+      { name: 'Arabian Oud Rose Attar (12ml)', price: 'ETB 1,200', duration: 'In stock' },
+      { name: 'Gift Wrapping + Delivery', price: 'ETB 150', duration: 'Same-day' },
+    ],
+    chatHistory: [
+      { role: 'user', text: 'Hi, do you have Khamrah Oud in stock? And how much is delivery?' },
+      {
+        role: 'assistant',
+        text: 'Welcome to Addis Oud & Attar! 🌸\n\nYes, Khamrah Oud EDP (50ml) is ETB 2,800 and in stock. Delivery in Addis Ababa is ETB 150, same-day.\n\nWant me to start your order?',
+        buttons: ['🛍️ Order Khamrah Oud', '📦 Delivery Areas', '📸 See Bottle Photos'],
+      },
+    ],
+  },
   {
     id: 'auto',
     name: 'Auto Repair & Dealership',
@@ -114,22 +137,22 @@ const DEMOS: IndustryDemo[] = [
 ];
 
 export function IndustryShowcase() {
-  const [selectedId, setSelectedId] = useState('auto');
+  const [selectedId, setSelectedId] = useState('fragrance');
   const active = DEMOS.find(d => d.id === selectedId) || DEMOS[0];
 
   return (
     <section className="relative overflow-hidden py-24 border-y border-ink-800 bg-ink-950/40">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-crimson/30 bg-crimson/10 px-3 py-1 text-xs font-semibold tracking-wider text-crimson-bright uppercase">
-            <Sparkles className="h-3.5 w-3.5" /> Schema-Driven Architecture
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-semibold tracking-wider text-brand-bright uppercase">
+            <Sparkles className="h-3.5 w-3.5" /> Built For Your Business
           </div>
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             Tailored to Your Industry. <br className="hidden sm:inline" />
             Connected to Telegram & Web.
           </h2>
           <p className="mt-3 text-base text-muted max-w-2xl mx-auto">
-            From auto repair and dental clinics to salons and real estate, your AI acts as a dedicated receptionist or sales consultant with your exact terminology, services, and photo albums.
+            From perfume shops and retail to auto repair, dental clinics, salons and real estate, your AI acts as a dedicated shop assistant or receptionist with your exact products, terminology, and photo albums.
           </p>
         </div>
 
@@ -146,12 +169,11 @@ export function IndustryShowcase() {
                 className={cn(
                   'flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all',
                   isSelected
-                    ? 'border-crimson bg-crimson text-white shadow-lg shadow-crimson/25 scale-105'
+                    ? 'border-brand bg-brand text-white shadow-lg shadow-brand/25 scale-105'
                     : 'border-ink-750 bg-ink-850 text-gray-300 hover:border-ink-600 hover:bg-ink-800'
                 )}
               >
                 <Icon className="h-4 w-4" />
-                <span>{demo.emoji}</span>
                 <span>{demo.name}</span>
               </button>
             );
@@ -165,12 +187,12 @@ export function IndustryShowcase() {
             <div className="rounded-2xl border border-ink-750 bg-ink-900/90 p-6 shadow-xl backdrop-blur-sm">
               <div className="flex items-center justify-between pb-4 border-b border-ink-800">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-crimson/15 text-crimson-bright border border-crimson/30">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/15 text-brand-bright border border-brand/30">
                     <Bot className="h-6 w-6" />
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-white">{active.agentName}</h3>
-                    <div className="text-xs text-crimson-bright font-medium">{active.agentRole}</div>
+                    <div className="text-xs text-brand-bright font-medium">{active.agentRole}</div>
                   </div>
                 </div>
                 <div className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-medium text-emerald-400 flex items-center gap-1.5">
@@ -186,7 +208,7 @@ export function IndustryShowcase() {
 
               <div className="mt-5">
                 <div className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  Auto-Seeded Starter Services ({active.terminology})
+                  Starter Catalog ({active.terminology})
                 </div>
                 <div className="mt-2 space-y-2">
                   {active.services.map((svc, i) => (
@@ -208,7 +230,7 @@ export function IndustryShowcase() {
                 <span className="flex items-center gap-1.5 text-gray-400">
                   <ShieldCheck className="h-4 w-4 text-emerald-400" /> Grounded in Business Knowledge
                 </span>
-                <Link href="/signup" className="font-semibold text-crimson-bright hover:underline inline-flex items-center gap-1">
+                <Link href="/signup" className="font-semibold text-brand-bright hover:underline inline-flex items-center gap-1">
                   Try with your business <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
@@ -276,7 +298,7 @@ export function IndustryShowcase() {
               {/* Telegram Footer Input Mock */}
               <div className="border-t border-ink-800 bg-ink-850 p-3 flex items-center justify-between text-xs text-muted">
                 <span className="text-gray-400 italic">Customers message your Telegram bot directly 24/7...</span>
-                <span className="text-[11px] text-sky-400 font-medium">Automatic CRM Sync</span>
+                <span className="text-[11px] text-sky-400 font-medium">Synced to your dashboard</span>
               </div>
             </div>
           </div>

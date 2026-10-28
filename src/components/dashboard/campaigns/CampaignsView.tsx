@@ -287,7 +287,7 @@ function CampaignForm({ draft, items, onChange, onSubmit }: {
           {CAMPAIGN_TEMPLATES.map(template => (
             <button key={template.id} type="button"
               onClick={() => set({ text_en: template.text_en, text_am: template.text_am, name: draft.name.trim() ? draft.name : template.name })}
-              className="rounded-full border border-ink-700 bg-ink-800 px-3 py-1 text-xs font-medium text-gray-300 transition hover:border-crimson/50 hover:text-white">
+              className="rounded-full border border-ink-700 bg-ink-800 px-3 py-1 text-xs font-medium text-gray-300 transition hover:border-brand/50 hover:text-white">
               {template.label}
             </button>
           ))}
@@ -308,8 +308,8 @@ function CampaignForm({ draft, items, onChange, onSubmit }: {
           <div className="flex flex-wrap gap-1.5">
             {draft.item_ids.map((id, index) => (
               <span key={id} className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs',
-                index === 0 ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-300')}>
-                {index === 0 && <span className="text-[10px] text-crimson-bright">📷</span>}
+                index === 0 ? 'border-brand/50 bg-brand/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-300')}>
+                {index === 0 && <span className="text-[10px] text-brand-bright">📷</span>}
                 {byId.get(id)?.title ?? 'Removed product'}
                 <button type="button" onClick={() => toggle(id)} aria-label="Remove" className="text-gray-500 hover:text-white"><X className="h-3 w-3" /></button>
               </span>
@@ -326,7 +326,7 @@ function CampaignForm({ draft, items, onChange, onSubmit }: {
             {filtered.map(item => (
               <li key={item.id}>
                 <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gray-200 hover:bg-ink-750">
-                  <input type="checkbox" checked={draft.item_ids.includes(item.id)} onChange={() => toggle(item.id)} className="accent-crimson"
+                  <input type="checkbox" checked={draft.item_ids.includes(item.id)} onChange={() => toggle(item.id)} className="accent-brand"
                     disabled={!draft.item_ids.includes(item.id) && draft.item_ids.length >= MAX_ITEMS} />
                   <span className="truncate">{item.title}</span>
                   {item.category && <span className="ml-auto shrink-0 text-xs text-muted">{item.category}</span>}
@@ -343,7 +343,7 @@ function CampaignForm({ draft, items, onChange, onSubmit }: {
           {AUDIENCES.map(option => (
             <button key={option.id} type="button" onClick={() => set({ audience: option.id })}
               className={cn('rounded-xl border px-3 py-2 text-left transition',
-                draft.audience === option.id ? 'border-crimson/50 bg-crimson/15' : 'border-ink-700 bg-ink-800 hover:border-ink-600')}>
+                draft.audience === option.id ? 'border-brand/50 bg-brand/15' : 'border-ink-700 bg-ink-800 hover:border-ink-600')}>
               <div className="text-sm font-medium text-white">{option.label}</div>
               <div className="text-xs text-muted">{option.hint}</div>
             </button>
@@ -358,7 +358,7 @@ function CampaignForm({ draft, items, onChange, onSubmit }: {
           {[{ when: 'now' as const, label: 'Send now' }, { when: 'later' as const, label: 'Pick a date and time' }].map(option => (
             <button key={option.when} type="button" onClick={() => set({ when: option.when })}
               className={cn('rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-                draft.when === option.when ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
+                draft.when === option.when ? 'border-brand/50 bg-brand/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
               {option.label}
             </button>
           ))}

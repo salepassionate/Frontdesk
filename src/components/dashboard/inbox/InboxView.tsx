@@ -59,7 +59,7 @@ export function InboxView() {
   }, []);
   const onError = useCallback((message: string) => toast.error(message), [toast]);
 
-  if (error && !list) return <Card className="p-6 text-sm text-crimson-bright">{error}</Card>;
+  if (error && !list) return <Card className="p-6 text-sm text-red-400">{error}</Card>;
   if (!list) return <PageSkeleton />;
 
   if (!list.chats.length) {
@@ -81,7 +81,7 @@ export function InboxView() {
             <li key={chat.chat_id}>
               <button type="button" onClick={() => setOpenId(chat.chat_id)}
                 className={cn('flex w-full gap-3 border-b border-ink-700/60 px-4 py-3 text-left transition hover:bg-ink-750/60',
-                  chat.chat_id === openId && 'bg-crimson/10')}>
+                  chat.chat_id === openId && 'bg-brand/10')}>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-700 text-xs font-bold text-white">{initials(chatName(chat))}</span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
@@ -92,7 +92,7 @@ export function InboxView() {
                     <span className="flex-1 truncate text-xs text-muted">
                       {chat.last_role === 'assistant' ? 'AI: ' : chat.last_role === 'team' ? 'Team: ' : ''}{chat.last_text ?? 'No messages yet'}
                     </span>
-                    {chat.unread > 0 && <span className="rounded-full bg-crimson px-1.5 text-[10px] font-bold text-white">{chat.unread}</span>}
+                    {chat.unread > 0 && <span className="rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{chat.unread}</span>}
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1">
                     {chat.mode === 'team'
@@ -192,7 +192,7 @@ function Thread({ chat, list, onBack, onChanged, onError }: {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate text-sm font-semibold text-white">{chatName(chat)}</span>
-            {chat.customer_id && <Link href="/dashboard/pipeline" className="text-[11px] text-crimson-bright hover:underline">Pipeline</Link>}
+            {chat.customer_id && <Link href="/dashboard/pipeline" className="text-[11px] text-brand-bright hover:underline">Pipeline</Link>}
             <ConsentBadge consent={chat.consent} />
           </div>
           {subtitle && <div className="truncate text-xs text-muted">{subtitle}</div>}
@@ -220,9 +220,9 @@ function Thread({ chat, list, onBack, onChanged, onError }: {
                     <div className={cn('max-w-[78%] rounded-2xl px-3.5 py-2 text-sm',
                       message.role === 'user' && 'rounded-bl-sm bg-ink-750 text-gray-100',
                       message.role === 'assistant' && 'rounded-br-sm border border-blue-500/20 bg-blue-500/10 text-gray-100',
-                      message.role === 'team' && 'rounded-br-sm bg-crimson/20 text-white')}>
+                      message.role === 'team' && 'rounded-br-sm bg-brand/20 text-white')}>
                       {mine && (
-                        <div className={cn('mb-0.5 flex items-center gap-1 text-[10px] font-semibold', message.role === 'team' ? 'text-crimson-bright' : 'text-blue-400')}>
+                        <div className={cn('mb-0.5 flex items-center gap-1 text-[10px] font-semibold', message.role === 'team' ? 'text-brand-bright' : 'text-blue-400')}>
                           {message.role === 'team' ? <><UserRound className="h-3 w-3" /> {message.sent_by_name ?? 'Team'}</> : <><Bot className="h-3 w-3" /> AI</>}
                         </div>
                       )}

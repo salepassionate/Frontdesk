@@ -34,9 +34,9 @@ function ItemCard({ item, currency, wide = false }: { item: StoreItem; currency:
           <div className="flex gap-1.5">
             <Link href={`/catalog/${item.id}?action=ask`} className="inline-flex items-center gap-1 rounded-lg bg-[#fde8e6] px-3 py-1.5 text-xs font-semibold text-red-700"><MessageSquare className="h-3.5 w-3.5" /> Inquire</Link>
             {item.item_type === 'product' ? (
-              <Link href={`/catalog/${item.id}?action=purchase`} className="inline-flex items-center gap-1 rounded-lg bg-crimson px-3 py-1.5 text-xs font-semibold text-white"><ShoppingBag className="h-3.5 w-3.5" /> Order</Link>
+              <Link href={`/catalog/${item.id}?action=purchase`} className="inline-flex items-center gap-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white"><ShoppingBag className="h-3.5 w-3.5" /> Order</Link>
             ) : (
-              <Link href={`/catalog/${item.id}?action=schedule`} className="inline-flex items-center gap-1 rounded-lg bg-crimson px-3 py-1.5 text-xs font-semibold text-white"><CalendarDays className="h-3.5 w-3.5" /> Book</Link>
+              <Link href={`/catalog/${item.id}?action=schedule`} className="inline-flex items-center gap-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white"><CalendarDays className="h-3.5 w-3.5" /> Book</Link>
             )}
           </div>
         </div>
@@ -62,7 +62,7 @@ export function StorefrontView({ business, brand, items, displayUrl }: {
         <div className="mx-auto max-w-6xl">
           <div className="max-w-[560px]">
             <div className="flex items-center gap-4">
-              <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-crimson-night text-2xl font-bold text-white">
+              <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-brand-night text-2xl font-bold text-white">
                 {/* eslint-disable-next-line @next/next/no-img-element -- business logo */}
                 {logoUrl ? <img src={logoUrl} alt="" className="h-full w-full object-cover" /> : displayName[0]}
               </span>
@@ -74,7 +74,7 @@ export function StorefrontView({ business, brand, items, displayUrl }: {
             <label className="relative mt-5 block">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <input value={search} onChange={event => setSearch(event.target.value)} placeholder={`Search ${displayName}'s offerings...`}
-                className="w-full rounded-xl border-0 bg-white py-3 pl-10 pr-4 text-sm text-gray-900 outline-none ring-2 ring-transparent focus:ring-crimson/40" />
+                className="w-full rounded-xl border-0 bg-white py-3 pl-10 pr-4 text-sm text-gray-900 outline-none ring-2 ring-transparent focus:ring-brand/40" />
             </label>
           </div>
         </div>
@@ -83,12 +83,12 @@ export function StorefrontView({ business, brand, items, displayUrl }: {
       <main className="mx-auto max-w-6xl space-y-10 px-4 py-10">
         {featured.length > 0 && (
           <section>
-            <h2 className="mb-4 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-crimson-dark"><Star className="h-4 w-4" /> Featured</h2>
+            <h2 className="mb-4 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-brand-dark"><Star className="h-4 w-4" /> Featured</h2>
             <div className="grid gap-5 md:grid-cols-2">{featured.map(item => <ItemCard key={item.id} item={item} currency={business.currency} wide />)}</div>
           </section>
         )}
         <section>
-          <h2 className="mb-4 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-crimson-dark"><Tag className="h-4 w-4" /> All Offerings ({visible.length})</h2>
+          <h2 className="mb-4 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-brand-dark"><Tag className="h-4 w-4" /> All Offerings ({visible.length})</h2>
           {visible.length === 0 ? (
             <p className="rounded-2xl bg-white p-10 text-center text-sm text-gray-500">{items.length ? 'Nothing matches your search.' : 'No offerings yet — check back soon.'}</p>
           ) : (

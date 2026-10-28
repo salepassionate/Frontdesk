@@ -30,14 +30,14 @@ function Usage({ icon: Icon, label, used, max, onUpgrade, noun }: {
   return (
     <div>
       <div className="flex items-center justify-between text-sm">
-        <span className="flex items-center gap-2 text-gray-200"><Icon className="h-4 w-4 text-crimson-bright" /> {label}</span>
+        <span className="flex items-center gap-2 text-gray-200"><Icon className="h-4 w-4 text-brand-bright" /> {label}</span>
         <span className="font-semibold text-white">{used} / {max ?? '∞'}</span>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink-700">
-        <div className={cn('h-full rounded-full', ratio >= 1 ? 'bg-crimson' : ratio >= 0.8 ? 'bg-amber-500' : 'bg-green-500')} style={{ width: `${max ? ratio * 100 : 4}%` }} />
+        <div className={cn('h-full rounded-full', ratio >= 1 ? 'bg-brand' : ratio >= 0.8 ? 'bg-amber-500' : 'bg-green-500')} style={{ width: `${max ? ratio * 100 : 4}%` }} />
       </div>
       {max !== null && used >= max && (
-        <div className="mt-1.5 text-xs text-crimson-bright">{noun} limit reached · <button onClick={onUpgrade} className="underline">Upgrade</button></div>
+        <div className="mt-1.5 text-xs text-brand-bright">{noun} limit reached · <button onClick={onUpgrade} className="underline">Upgrade</button></div>
       )}
     </div>
   );
@@ -87,7 +87,7 @@ export function SubscriptionView() {
 
       <Card className="p-5">
         <div className="flex flex-wrap items-start gap-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-crimson/15 text-crimson-bright"><Sparkles className="h-5 w-5" /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/15 text-brand-bright"><Sparkles className="h-5 w-5" /></span>
           <div className="flex-1">
             <div className="flex items-center gap-2 text-lg font-semibold text-white">{plan.name} Plan
               <span className={cn('rounded-full px-2 text-[11px]', state.status === 'canceled' ? 'bg-amber-500/15 text-amber-300' : 'bg-green-500/15 text-green-400')}>{state.status === 'canceled' ? 'Canceled' : 'Active'}</span>
@@ -117,8 +117,8 @@ export function SubscriptionView() {
             const option = PLANS[id];
             const current = id === state.plan;
             return (
-              <Card key={id} className={cn('relative flex flex-col p-5', current && 'border-crimson/60')}>
-                {current && <span className="absolute right-4 top-4 rounded-full bg-crimson/15 px-2 text-[11px] text-crimson-bright">Current</span>}
+              <Card key={id} className={cn('relative flex flex-col p-5', current && 'border-brand/60')}>
+                {current && <span className="absolute right-4 top-4 rounded-full bg-brand/15 px-2 text-[11px] text-brand-bright">Current</span>}
                 <div className="text-sm font-semibold text-white">{option.name}</div>
                 <div className="mt-2 text-3xl font-bold text-white">{option.price ? formatPlanPrice(option.price) : 'Free'}{option.price > 0 && <span className="text-sm font-normal text-muted">/month</span>}</div>
                 <ul className="mt-4 flex-1 space-y-2">{option.features.map(feature => <li key={feature} className="flex items-center gap-2 text-sm text-gray-300"><Check className="h-4 w-4 text-green-400" />{feature}</li>)}</ul>
@@ -139,7 +139,7 @@ export function SubscriptionView() {
             {siteActive ? `Active until ${date(site!.subscription_period_end!)} · ${site!.is_published ? `live at /sites/${site!.slug}` : 'not published'}` : 'Design for free; pay when you publish your website.'}
           </div>
         </div>
-        <Link href="/dashboard/website" className="text-sm font-medium text-crimson-bright hover:underline">Open Website Builder →</Link>
+        <Link href="/dashboard/website" className="text-sm font-medium text-brand-bright hover:underline">Open Website Builder →</Link>
       </Card>
 
       {upgrade && <UpgradeModal currentPlan={state.plan} onClose={() => setUpgrade(false)} onUpgraded={() => void load()} />}

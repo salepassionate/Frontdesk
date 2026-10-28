@@ -77,8 +77,8 @@ export function ImportView() {
   if (!run || restart || run.status === 'failed' || run.status === 'imported') {
     return (
       <div className="space-y-5">
-        {signupError && !run && <Card className="border-crimson/40 p-4 text-sm text-crimson-bright">We couldn&apos;t start reading your website: {signupError}</Card>}
-        {run?.status === 'failed' && !restart && <Card className="border-crimson/40 p-4 text-sm text-crimson-bright">The last import of {run.url} failed: {run.message}</Card>}
+        {signupError && !run && <Card className="border-red-500/40 p-4 text-sm text-red-400">We couldn&apos;t start reading your website: {signupError}</Card>}
+        {run?.status === 'failed' && !restart && <Card className="border-red-500/40 p-4 text-sm text-red-400">The last import of {run.url} failed: {run.message}</Card>}
         {run?.status === 'imported' && !restart && <Card className="p-4 text-sm text-gray-300">Your last import of {run.url} was saved. Run it again to pick up new listings.</Card>}
         <StartForm configured={configured} defaultUrl={run?.url ?? signupUrl} onStarted={async () => { setRestart(false); await load(); }} />
       </div>
@@ -88,7 +88,7 @@ export function ImportView() {
   if (busy) {
     return (
       <Card className="p-8 text-center">
-        <Loader2 className="mx-auto h-10 w-10 animate-spin text-crimson-bright" />
+        <Loader2 className="mx-auto h-10 w-10 animate-spin text-brand-bright" />
         <h2 className="mt-3 text-lg font-semibold text-white">{run.status === 'crawling' ? 'Reading your website' : 'Organising what we found'}</h2>
         <p className="mt-1 text-sm text-gray-400">{run.message}</p>
         <p className="mt-4 text-xs text-muted">This usually takes one to two minutes. You can leave this page and come back.</p>
@@ -172,7 +172,7 @@ function Review({ run, draft, onImported, onRestart }: {
   return (
     <div className="space-y-5">
       <Card className="flex flex-wrap items-center gap-3 p-4">
-        <Globe className="h-5 w-5 text-crimson-bright" />
+        <Globe className="h-5 w-5 text-brand-bright" />
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-white">We read {run.pages_read} pages of {run.url}</div>
           <div className="text-xs text-muted">Untick anything you don&apos;t want and fix anything that&apos;s wrong. Nothing is saved until you click Import.</div>
@@ -270,7 +270,7 @@ function Review({ run, draft, onImported, onRestart }: {
       {socials.length > 0 && (
         <Section title="Social media" keep={keepSocials} onKeep={setKeepSocials}>
           <ul className="space-y-1 text-sm">
-            {socials.map(([network, link]) => <li key={network}><span className="capitalize text-gray-300">{network}:</span> <a href={link} target="_blank" rel="noreferrer" className="text-crimson-bright hover:underline">{link}</a></li>)}
+            {socials.map(([network, link]) => <li key={network}><span className="capitalize text-gray-300">{network}:</span> <a href={link} target="_blank" rel="noreferrer" className="text-brand-bright hover:underline">{link}</a></li>)}
           </ul>
           <p className="mt-2 text-xs text-muted">Saved to your business so your AI can share your videos later.</p>
         </Section>

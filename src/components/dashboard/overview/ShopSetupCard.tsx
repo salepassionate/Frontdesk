@@ -32,7 +32,7 @@ export function ShopSetupCard() {
           <div className="text-sm font-semibold text-white">Finish setting up your shop</div>
           <div className="mt-0.5 text-xs text-muted">{done} of {items.length} done — your AI salesperson sells better with everything in place.</div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-700">
-            <div className="h-full rounded-full bg-crimson transition-all" style={{ width: `${Math.round((done / items.length) * 100)}%` }} />
+            <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${Math.round((done / items.length) * 100)}%` }} />
           </div>
         </div>
         <Link href="/dashboard/setup" className="inline-flex h-10 items-center gap-2 rounded-field bg-primary-gradient px-4 text-sm font-semibold text-white hover:brightness-110">

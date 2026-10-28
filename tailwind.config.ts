@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-// CallFlow design tokens (docs/APP_SPEC.md §1.3): near-black surfaces, crimson primary.
+// Agar design tokens (docs/APP_SPEC.md §1.3): near-black surfaces, per-tenant brand accent.
 const HUES = ['red', 'orange', 'amber', 'green', 'emerald', 'teal', 'sky', 'blue', 'indigo', 'violet', 'purple'];
 /** A colour backed by an "r g b" CSS variable, so Tailwind's /opacity modifiers keep working. */
 const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
@@ -30,7 +30,7 @@ const config: Config = {
           500: v('ink-500'),
         },
         field: v('field'), // inputs (slate-blue-grey)
-        crimson: {
+        brand: {
           DEFAULT: v('accent'),
           bright: v('c-bright'),
           rose: v('accent-rose'),

@@ -22,7 +22,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, className }: {
         <button key={tab.id} type="button" role="tab" aria-selected={value === tab.id} onClick={() => onChange(tab.id)}
           ref={value === tab.id ? activeRef : undefined}
           className={cn('shrink-0 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium transition sm:px-4 sm:py-2',
-            value === tab.id ? 'bg-crimson/15 text-white ring-1 ring-crimson/40' : 'text-gray-400 hover:text-gray-200')}>
+            value === tab.id ? 'bg-brand/15 text-white ring-1 ring-brand/40' : 'text-gray-400 hover:text-gray-200')}>
           {tab.label}
         </button>
       ))}

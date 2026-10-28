@@ -115,15 +115,15 @@ function CallDetails({ call, timezone, onClose }: { call: Call; timezone: string
         </div>
       )}
       <h3 className="label-caps mb-3">Transcript</h3>
-      {error ? <p className="text-sm text-crimson-bright">{error}</p>
+      {error ? <p className="text-sm text-red-400">{error}</p>
         : !messages ? <p className="text-sm text-muted">Loading transcript...</p>
           : messages.length === 0 ? <p className="text-sm text-muted">No transcript available for this call</p>
             : (
               <div className="space-y-3">
                 {messages.map(message => message.role === 'assistant' ? (
                   <div key={message.id} className="flex items-end gap-2">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-crimson text-[10px] font-bold text-white">AI</span>
-                    <div className="max-w-[80%] rounded-2xl rounded-bl-sm bg-crimson-night/70 px-3.5 py-2 text-sm text-gray-100">{message.content}</div>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">AI</span>
+                    <div className="max-w-[80%] rounded-2xl rounded-bl-sm bg-brand-night/70 px-3.5 py-2 text-sm text-gray-100">{message.content}</div>
                   </div>
                 ) : (
                   <div key={message.id} className="flex items-end justify-end gap-2">

@@ -78,7 +78,7 @@ export function ImportModal({ onClose, onImported }: { onClose: () => void; onIm
       ) : undefined}>
       {rows ? (
         <div className="space-y-4">
-          <div className={cn('flex items-center gap-2 rounded-xl px-4 py-3 text-sm', ready.length ? 'bg-green-500/10 text-green-400' : 'bg-crimson/10 text-crimson-bright')}>
+          <div className={cn('flex items-center gap-2 rounded-xl px-4 py-3 text-sm', ready.length ? 'bg-green-500/10 text-green-400' : 'bg-brand/10 text-brand-bright')}>
             <CheckCircle2 className="h-4 w-4" /> {ready.length} rows ready to import
             {rows.length > ready.length && <span className="text-orange-400">· {rows.length - ready.length} with issues will be skipped</span>}
           </div>
@@ -109,7 +109,7 @@ export function ImportModal({ onClose, onImported }: { onClose: () => void; onIm
               <div className="text-sm font-semibold text-white">Step 1 — Download the template &amp; fill it in</div>
               <div className="text-xs text-muted">
                 Each row = one catalog item. Use semicolons to separate features. Not sure about the format?{' '}
-                <button onClick={() => setExample(true)} className="text-crimson-bright hover:underline">View example</button>
+                <button onClick={() => setExample(true)} className="text-brand-bright hover:underline">View example</button>
               </div>
             </div>
             <Button size="sm" variant="secondary" onClick={() => void downloadTemplate(extraKeys).catch(issue => toast.error(errorMessage(issue)))}>
@@ -121,7 +121,7 @@ export function ImportModal({ onClose, onImported }: { onClose: () => void; onIm
             {IMPORT_COLUMNS.map(column => (
               <div key={column.key} className="flex items-center gap-2 text-xs">
                 <code className="rounded bg-ink-750 px-1.5 py-0.5 text-gray-200">{column.key}</code>
-                {column.required && <span className="rounded bg-crimson/20 px-1 text-[9px] font-bold text-crimson-bright">REQ</span>}
+                {column.required && <span className="rounded bg-brand/20 px-1 text-[9px] font-bold text-brand-bright">REQ</span>}
                 <span className="text-muted">{column.hint}</span>
               </div>
             ))}
@@ -131,8 +131,8 @@ export function ImportModal({ onClose, onImported }: { onClose: () => void; onIm
             onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
             onDrop={event => { event.preventDefault(); setDragging(false); void load(event.dataTransfer.files[0]); }}
             className={cn('flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center transition',
-              dragging ? 'border-crimson bg-crimson/5' : 'border-ink-600 hover:border-crimson/60')}>
-            <Upload className="h-7 w-7 text-crimson-bright" />
+              dragging ? 'border-brand bg-brand/5' : 'border-ink-600 hover:border-brand/60')}>
+            <Upload className="h-7 w-7 text-brand-bright" />
             <span className="text-sm font-semibold text-white">Step 2 — Upload your filled file</span>
             <span className="text-xs text-muted">Drag &amp; drop or click · .xlsx or .csv</span>
           </button>

@@ -146,7 +146,7 @@ export function ProductFieldsTab() {
                 {field.source === 'standard' ? null : (
                   <button type="button" onClick={() => setDeleting(field)} aria-label={field.source === 'own' ? `Delete ${field.label}` : `Reset ${field.label}`}
                     title={field.source === 'own' ? 'Delete' : 'Reset to the standard setup'}
-                    className="rounded-lg p-1.5 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright">
+                    className="rounded-lg p-1.5 text-brand/80 hover:bg-brand/10 hover:text-brand-bright">
                     {field.source === 'own' ? <Trash2 className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}
                   </button>
                 )}

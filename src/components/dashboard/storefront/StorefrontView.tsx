@@ -57,7 +57,7 @@ export function StorefrontView() {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-crimson/15 text-crimson-bright"><Store className="h-5 w-5" /></span>
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/15 text-brand-bright"><Store className="h-5 w-5" /></span>
         <div>
           <h2 className="text-lg font-semibold text-white">Storefront Management</h2>
           <p className="text-sm text-muted">Catalog items, inquiries, bookings, and orders from your storefront</p>
@@ -65,7 +65,7 @@ export function StorefrontView() {
       </div>
 
       <Card className="flex flex-wrap items-center gap-3 p-4">
-        <Link2 className="h-4 w-4 text-crimson-bright" />
+        <Link2 className="h-4 w-4 text-brand-bright" />
         <span className="label-caps">Your Marketplace URL</span>
         <code className="min-w-0 flex-1 truncate rounded-lg bg-ink-850 px-3 py-1.5 text-sm text-gray-200">{storeUrl}</code>
         <a href={storeUrl} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-field border border-ink-600 bg-ink-750 px-3 text-xs text-gray-200 hover:bg-ink-700"><ExternalLink className="h-3.5 w-3.5" /> Open</a>
@@ -73,7 +73,7 @@ export function StorefrontView() {
       </Card>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard icon={Package} tint="red" value={data.stats.totalItems} label="Total Items" />
+        <KpiCard icon={Package} tint="brand" value={data.stats.totalItems} label="Total Items" />
         <KpiCard icon={Store} tint="green" value={data.stats.activeOnStorefront} label="Active on Storefront" />
         <KpiCard icon={MessageSquare} tint="orange" value={data.stats.pendingInquiries} label="Pending Inquiries" />
         <KpiCard icon={DollarSign} tint="blue" value={money(data.stats.revenue)} label="Revenue" />
@@ -87,7 +87,7 @@ export function StorefrontView() {
       ]} />
 
       {tab === 'items' && (data.items.length === 0 ? (
-        <Card><EmptyState icon={Package} title="No items on your storefront" description="Turn on “Storefront” for catalog items to list them here." action={<Link href="/dashboard/catalog" className="text-sm text-crimson-bright hover:underline">Open Catalog</Link>} /></Card>
+        <Card><EmptyState icon={Package} title="No items on your storefront" description="Turn on “Storefront” for catalog items to list them here." action={<Link href="/dashboard/catalog" className="text-sm text-brand-bright hover:underline">Open Catalog</Link>} /></Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {data.items.map(item => (
@@ -101,7 +101,7 @@ export function StorefrontView() {
               <div className="p-3">
                 <div className="truncate text-sm font-semibold text-white">{item.title}</div>
                 <div className="truncate text-xs text-muted">{item.category || '—'}</div>
-                <div className="mt-1 text-sm font-bold text-crimson-bright">{formatServicePrice(item.price_type, item.price, item.price_max, data.currency)}</div>
+                <div className="mt-1 text-sm font-bold text-brand-bright">{formatServicePrice(item.price_type, item.price, item.price_max, data.currency)}</div>
               </div>
             </Card>
           ))}
@@ -146,7 +146,7 @@ export function StorefrontView() {
                 <div className="text-sm font-semibold text-white">{order.item_title}</div>
                 <div className="text-xs text-muted">{order.buyer_name} · #{order.order_number} · {timeAgo(order.created_at)}</div>
               </div>
-              <div className="text-sm font-bold text-crimson-bright">{money(order.purchase_price)}</div>
+              <div className="text-sm font-bold text-brand-bright">{money(order.purchase_price)}</div>
               <StatusPill status={order.payment_status} />
               <StatusPill status={order.status} dot />
             </Link>
@@ -181,7 +181,7 @@ function InquiryCard({ inquiry, onReplied }: { inquiry: Inquiry; onReplied: () =
             <span className="text-sm font-semibold text-white">{inquiry.client_name}</span>
             <StatusPill tone={inquiry.status === 'pending' ? 'orange' : 'green'}>{inquiry.status === 'pending' ? 'Pending' : 'Replied'}</StatusPill>
           </div>
-          <div className="text-xs text-muted">{[inquiry.client_email, inquiry.client_phone].filter(Boolean).join(' · ')} · about <Link href={`/catalog/${inquiry.item_id}`} className="text-crimson-bright hover:underline">{inquiry.item_title}</Link></div>
+          <div className="text-xs text-muted">{[inquiry.client_email, inquiry.client_phone].filter(Boolean).join(' · ')} · about <Link href={`/catalog/${inquiry.item_id}`} className="text-brand-bright hover:underline">{inquiry.item_title}</Link></div>
         </div>
         <span className="text-xs text-gray-500">{timeAgo(inquiry.created_at)}</span>
       </div>

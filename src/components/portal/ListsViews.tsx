@@ -70,7 +70,7 @@ export function PurchasesView() {
                 <Thumb image={order.image} />
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-white">{order.title}</div>
-                  {order.category && <span className="mt-1 inline-block rounded-full bg-crimson/10 px-2.5 py-0.5 text-[11px] text-crimson-bright">{order.category}</span>}
+                  {order.category && <span className="mt-1 inline-block rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] text-brand-bright">{order.category}</span>}
                 </div>
                 <StatusPill status={order.status} dot />
               </div>
@@ -109,9 +109,9 @@ export function PurchasesView() {
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink-700 pt-3 text-xs text-muted">
                 <span className="font-medium text-gray-300">{order.business_name}</span>
                 {order.business_phone && <span>{order.business_phone}</span>}
-                {order.business_email && <a href={`mailto:${order.business_email}`} className="text-crimson-bright hover:underline">{order.business_email}</a>}
+                {order.business_email && <a href={`mailto:${order.business_email}`} className="text-brand-bright hover:underline">{order.business_email}</a>}
                 {order.payment_ref && <span className="font-mono">Ref: {order.payment_ref}</span>}
-                {order.item_id && <Link href={`/catalog/${order.item_id}`} className="ml-auto inline-flex items-center gap-1 text-crimson-bright hover:underline"><ArrowUpRight className="h-3.5 w-3.5" /> View Item</Link>}
+                {order.item_id && <Link href={`/catalog/${order.item_id}`} className="ml-auto inline-flex items-center gap-1 text-brand-bright hover:underline"><ArrowUpRight className="h-3.5 w-3.5" /> View Item</Link>}
               </div>
             </article>
           ))}
@@ -140,14 +140,14 @@ export function BookingsView() {
         <div className="mt-1 font-semibold text-white">{booking.title}</div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           {(booking.city || booking.state) && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{[booking.city, booking.state].filter(Boolean).join(', ')}</span>}
-          {booking.category && <span className="rounded-full bg-crimson/10 px-2 py-0.5 text-crimson-bright">{booking.category}</span>}
+          {booking.category && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-brand-bright">{booking.category}</span>}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Box label="Deposit Paid" value={formatPrice(booking.deposit_amount, booking.currency)} />
         <Box label="Business" value={booking.business_name} />
       </div>
-      <Link href={`/catalog/${booking.item_id}`} className="inline-flex items-center gap-1 text-sm text-crimson-bright hover:underline"><ArrowUpRight className="h-4 w-4" /> View Item</Link>
+      <Link href={`/catalog/${booking.item_id}`} className="inline-flex items-center gap-1 text-sm text-brand-bright hover:underline"><ArrowUpRight className="h-4 w-4" /> View Item</Link>
     </article>
   );
   return (
@@ -156,7 +156,7 @@ export function BookingsView() {
         action={<Link href="/catalog" className="inline-flex items-center gap-1.5 rounded-field border border-ink-600 bg-ink-800 px-3 py-2 text-sm text-gray-300 hover:text-white"><Store className="h-4 w-4" /> Browse Catalog</Link>} />
       {data.bookings.length === 0 ? <Empty icon={Tag} title="No bookings yet" text="Items you reserve with a deposit will appear here." /> : (
         <>
-          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-crimson-bright">Active · {active.length}</h2>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand-bright">Active · {active.length}</h2>
           <div className="mb-8 space-y-3">{active.map(card)}</div>
           {past.length > 0 && <><h2 className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-gray-400">Past · {past.length}</h2><div className="space-y-3">{past.map(card)}</div></>}
         </>
@@ -191,7 +191,7 @@ export function InquiriesView() {
                     <div className="font-semibold text-white">{inquiry.title}</div>
                     <div className="flex flex-wrap gap-x-3 text-xs text-muted">
                       {(inquiry.city || inquiry.state) && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{[inquiry.city, inquiry.state].filter(Boolean).join(', ')}</span>}
-                      <span className="text-crimson-bright">{formatServicePrice(inquiry.price_type, inquiry.price, inquiry.price_max, inquiry.currency)}</span>
+                      <span className="text-brand-bright">{formatServicePrice(inquiry.price_type, inquiry.price, inquiry.price_max, inquiry.currency)}</span>
                       <span>Sent {day(inquiry.created_at)}</span>
                     </div>
                   </div>
@@ -202,7 +202,7 @@ export function InquiriesView() {
                   <div className="space-y-3 border-t border-ink-700 p-4">
                     <div className="rounded-lg bg-ink-850 p-3"><div className="label-caps mb-1">Your Message</div><p className="whitespace-pre-wrap text-sm text-gray-200">{inquiry.message}</p></div>
                     {inquiry.reply ? (
-                      <div className="rounded-lg border border-crimson/30 bg-crimson/10 p-3">
+                      <div className="rounded-lg border border-brand/30 bg-brand/10 p-3">
                         <div className="label-caps mb-1">Reply from {inquiry.business_name}{inquiry.replied_at && <span className="ml-2 normal-case text-gray-500">{day(inquiry.replied_at)}</span>}</div>
                         <p className="whitespace-pre-wrap text-sm text-gray-100">{inquiry.reply}</p>
                       </div>
@@ -210,8 +210,8 @@ export function InquiriesView() {
                     <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
                       <span>Contact {inquiry.business_name} directly:</span>
                       {inquiry.business_phone && <span>{inquiry.business_phone}</span>}
-                      {inquiry.business_email && <a href={`mailto:${inquiry.business_email}`} className="text-crimson-bright hover:underline">{inquiry.business_email}</a>}
-                      <Link href={`/catalog/${inquiry.item_id}`} className="ml-auto inline-flex items-center gap-1 text-crimson-bright hover:underline"><ArrowUpRight className="h-3.5 w-3.5" /> View item</Link>
+                      {inquiry.business_email && <a href={`mailto:${inquiry.business_email}`} className="text-brand-bright hover:underline">{inquiry.business_email}</a>}
+                      <Link href={`/catalog/${inquiry.item_id}`} className="ml-auto inline-flex items-center gap-1 text-brand-bright hover:underline"><ArrowUpRight className="h-3.5 w-3.5" /> View item</Link>
                     </div>
                   </div>
                 )}

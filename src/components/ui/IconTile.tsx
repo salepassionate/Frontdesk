@@ -1,10 +1,11 @@
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type Tint = 'red' | 'green' | 'orange' | 'purple' | 'blue' | 'amber' | 'indigo' | 'teal' | 'gray';
+export type Tint = 'brand' | 'green' | 'orange' | 'purple' | 'blue' | 'amber' | 'indigo' | 'teal' | 'gray' | 'red';
 
 export const tintClasses: Record<Tint, string> = {
-  red: 'bg-crimson/15 text-crimson-bright',
+  brand: 'bg-brand/15 text-brand-bright',
+  red: 'bg-red-500/15 text-red-400',
   green: 'bg-green-500/15 text-green-400',
   orange: 'bg-orange-500/15 text-orange-400',
   purple: 'bg-purple-500/15 text-purple-400',
@@ -16,7 +17,7 @@ export const tintClasses: Record<Tint, string> = {
 };
 
 /** Small rounded square with a tinted background, used beside titles and in KPI cards. */
-export function IconTile({ icon: Icon, tint = 'red', size = 'md', className }: {
+export function IconTile({ icon: Icon, tint = 'brand', size = 'md', className }: {
   icon: LucideIcon; tint?: Tint; size?: 'sm' | 'md' | 'lg'; className?: string;
 }) {
   const box = size === 'sm' ? 'h-7 w-7 rounded-md' : size === 'lg' ? 'h-11 w-11 rounded-xl' : 'h-9 w-9 rounded-lg';

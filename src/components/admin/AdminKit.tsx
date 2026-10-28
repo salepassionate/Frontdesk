@@ -30,10 +30,10 @@ export function AdminHeader({ icon, title, count, subtitle, action }: {
 }) {
   return (
     <div className="mb-5 flex flex-wrap items-center gap-3">
-      <IconTile icon={icon} tint="red" size="lg" />
+      <IconTile icon={icon} tint="brand" size="lg" />
       <div>
         <div className="flex items-center gap-2"><h1 className="text-xl font-bold text-white">{title}</h1>
-          {count !== undefined && <span className="rounded-full bg-crimson/15 px-2.5 text-xs font-semibold text-crimson-bright">{count}</span>}</div>
+          {count !== undefined && <span className="rounded-full bg-brand/15 px-2.5 text-xs font-semibold text-brand-bright">{count}</span>}</div>
         <p className="text-sm text-muted">{subtitle}</p>
       </div>
       {action && <div className="ml-auto">{action}</div>}
@@ -41,9 +41,9 @@ export function AdminHeader({ icon, title, count, subtitle, action }: {
   );
 }
 
-export function Stat({ label, value, tint = 'red', hint }: { label: string; value: ReactNode; tint?: Tint; hint?: string }) {
+export function Stat({ label, value, tint = 'brand', hint }: { label: string; value: ReactNode; tint?: Tint; hint?: string }) {
   const border: Record<Tint, string> = {
-    red: 'from-crimson to-crimson-dark', green: 'from-green-500 to-green-700', orange: 'from-orange-500 to-orange-700', purple: 'from-purple-500 to-purple-700',
+    brand: 'from-brand to-brand-dark', red: 'from-red-500 to-red-700', green: 'from-green-500 to-green-700', orange: 'from-orange-500 to-orange-700', purple: 'from-purple-500 to-purple-700',
     blue: 'from-blue-500 to-blue-700', amber: 'from-amber-500 to-amber-700', indigo: 'from-indigo-500 to-indigo-700', teal: 'from-teal-500 to-teal-700', gray: 'from-gray-500 to-gray-700',
   };
   return (
@@ -62,7 +62,7 @@ export function Pills<T extends string>({ options, value, onChange }: { options:
       {options.map(option => (
         <button key={option.id} onClick={() => onChange(option.id)}
           className={cn('rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-            value === option.id ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
+            value === option.id ? 'border-brand/50 bg-brand/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
           {option.label}{option.count !== undefined && ` (${option.count})`}
         </button>
       ))}

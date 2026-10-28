@@ -69,7 +69,7 @@ export function ScheduleView() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard icon={CalendarDays} tint="red" value={todays.length} label="Today's Total" />
+        <KpiCard icon={CalendarDays} tint="brand" value={todays.length} label="Today's Total" />
         <KpiCard icon={CalendarCheck} tint="green" value={todays.filter(item => item.status === 'confirmed').length} label="Confirmed" />
         <KpiCard icon={Clock} tint="orange" value={todays.filter(item => item.status === 'pending').length} label="Pending" />
         <KpiCard icon={Wallet} tint="purple" value={todays.filter(item => item.payment_status === 'unpaid').length} label="Unpaid Today" />
@@ -90,13 +90,13 @@ export function ScheduleView() {
             {cells.map((key, index) => key === null ? <div key={`blank-${index}`} /> : (
               <button key={key} onClick={() => setSelected(key)}
                 className={cn('relative flex h-10 flex-col items-center justify-center rounded-lg text-sm transition',
-                  key === day ? 'bg-crimson font-semibold text-white' : key === today ? 'font-semibold text-crimson-bright hover:bg-ink-700' : 'text-gray-300 hover:bg-ink-700')}>
+                  key === day ? 'bg-brand font-semibold text-white' : key === today ? 'font-semibold text-brand-bright hover:bg-ink-700' : 'text-gray-300 hover:bg-ink-700')}>
                 {Number(key.slice(8))}
-                {byDay.has(key) && <span className={cn('absolute bottom-1 h-1 w-1 rounded-full', key === day ? 'bg-[#fff]' : 'bg-crimson-bright')} />}
+                {byDay.has(key) && <span className={cn('absolute bottom-1 h-1 w-1 rounded-full', key === day ? 'bg-[#fff]' : 'bg-brand-bright')} />}
               </button>
             ))}
           </div>
-          <div className="mt-4 flex items-center gap-1.5 text-xs text-muted"><span className="h-1.5 w-1.5 rounded-full bg-crimson-bright" /> Has appointments</div>
+          <div className="mt-4 flex items-center gap-1.5 text-xs text-muted"><span className="h-1.5 w-1.5 rounded-full bg-brand-bright" /> Has appointments</div>
         </Card>
 
         <Card className="p-5">
@@ -116,9 +116,9 @@ export function ScheduleView() {
             <ul className="space-y-2">
               {agenda.map(item => (
                 <li key={item.id}>
-                  <button onClick={() => setViewing(item.id)} className="flex w-full items-start gap-4 rounded-xl border border-ink-700 bg-ink-850 p-3 text-left transition hover:border-crimson/40">
+                  <button onClick={() => setViewing(item.id)} className="flex w-full items-start gap-4 rounded-xl border border-ink-700 bg-ink-850 p-3 text-left transition hover:border-brand/40">
                     <div className="w-16 shrink-0">
-                      <div className="text-sm font-semibold text-crimson-bright">{formatInZone(item.scheduled_at, timezone, { hour: 'numeric', minute: '2-digit' })}</div>
+                      <div className="text-sm font-semibold text-brand-bright">{formatInZone(item.scheduled_at, timezone, { hour: 'numeric', minute: '2-digit' })}</div>
                       <div className="text-[11px] text-muted">{item.duration_minutes}m</div>
                     </div>
                     <div className="min-w-0 flex-1">
@@ -144,7 +144,7 @@ export function ScheduleView() {
               <li key={item.id}>
                 <button onClick={() => setViewing(item.id)} className="flex w-full items-center gap-4 px-5 py-3 text-left transition hover:bg-ink-750/50">
                   <div className="w-12 shrink-0 rounded-lg bg-ink-850 py-1 text-center">
-                    <div className="text-[10px] font-bold uppercase text-crimson-bright">{formatInZone(item.scheduled_at, timezone, { month: 'short' })}</div>
+                    <div className="text-[10px] font-bold uppercase text-brand-bright">{formatInZone(item.scheduled_at, timezone, { month: 'short' })}</div>
                     <div className="text-lg font-bold leading-tight text-white">{formatInZone(item.scheduled_at, timezone, { day: 'numeric' })}</div>
                   </div>
                   <div className="min-w-0 flex-1">

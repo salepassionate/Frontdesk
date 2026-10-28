@@ -53,7 +53,7 @@ export function ChapaReturn({ txRef }: { txRef: string }) {
   if (!result) {
     return (
       <div className={card}>
-        <Loader2 className="h-12 w-12 animate-spin text-crimson-bright" />
+        <Loader2 className="h-12 w-12 animate-spin text-brand-bright" />
         <h1 className="mt-3 text-xl font-bold text-white">Confirming your payment…</h1>
         <p className="mt-1 text-sm text-muted">Checking with Chapa. This takes a few seconds.</p>
       </div>

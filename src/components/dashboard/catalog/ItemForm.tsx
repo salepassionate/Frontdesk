@@ -84,7 +84,7 @@ export function PhotoPicker({ images, captions, title, onChange }: {
           <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg">
             {/* eslint-disable-next-line @next/next/no-img-element -- local uploads, any size */}
             <img src={url} alt="" className="h-full w-full object-cover" />
-            {index === 0 && <span className="absolute left-1 top-1 rounded bg-crimson px-1.5 py-0.5 text-[10px] font-semibold text-white">Cover</span>}
+            {index === 0 && <span className="absolute left-1 top-1 rounded bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-white">Cover</span>}
           </div>
           <div className="min-w-0 flex-1 space-y-1.5">
             <Textarea rows={2} value={captions[url] ?? ''} maxLength={300} aria-label={`Caption for photo ${index + 1}`}
@@ -97,14 +97,14 @@ export function PhotoPicker({ images, captions, title, onChange }: {
               <span className="flex-1" />
               <button type="button" onClick={() => move(url, -1)} disabled={index === 0} aria-label="Move photo up" className="rounded p-1.5 text-gray-400 hover:text-white disabled:opacity-30"><ArrowUp className="h-3.5 w-3.5" /></button>
               <button type="button" onClick={() => move(url, 1)} disabled={index === images.length - 1} aria-label="Move photo down" className="rounded p-1.5 text-gray-400 hover:text-white disabled:opacity-30"><ArrowDown className="h-3.5 w-3.5" /></button>
-              <button type="button" onClick={() => remove(url)} aria-label="Remove photo" className="rounded p-1.5 text-crimson/80 hover:text-crimson-bright"><X className="h-3.5 w-3.5" /></button>
+              <button type="button" onClick={() => remove(url)} aria-label="Remove photo" className="rounded p-1.5 text-brand/80 hover:text-brand-bright"><X className="h-3.5 w-3.5" /></button>
             </div>
           </div>
         </div>
       ))}
       {images.length < 12 && (
         <button type="button" onClick={() => input.current?.click()} disabled={busy}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ink-600 py-4 text-xs text-gray-400 transition hover:border-crimson/60 hover:text-white">
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ink-600 py-4 text-xs text-gray-400 transition hover:border-brand/60 hover:text-white">
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
           Add Photos
         </button>
@@ -147,7 +147,7 @@ function AttributeInput({ attribute, value, onChange }: { attribute: AttributeDe
         {[...new Set([...attribute.options, ...selected])].map(option => (
           <button key={option} type="button" onClick={() => toggle(option)} aria-pressed={selected.includes(option)}
             className={cn('rounded-full border px-3 py-1 text-xs transition',
-              selected.includes(option) ? 'border-crimson bg-crimson/15 text-white' : 'border-ink-700 text-gray-400 hover:text-white')}>
+              selected.includes(option) ? 'border-brand bg-brand/15 text-white' : 'border-ink-700 text-gray-400 hover:text-white')}>
             {option}
           </button>
         ))}
@@ -226,7 +226,7 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
           {preset.itemTypes.map(option => (
             <button key={option.value} type="button" onClick={() => changeType(option.value as ItemType)}
               className={cn('rounded-xl border px-4 py-2 text-sm transition',
-                value.item_type === option.value ? 'border-crimson bg-crimson/15 text-white' : 'border-ink-700 bg-ink-850 text-gray-300 hover:border-ink-600')}>
+                value.item_type === option.value ? 'border-brand bg-brand/15 text-white' : 'border-ink-700 bg-ink-850 text-gray-300 hover:border-ink-600')}>
               {option.label}
             </button>
           ))}
@@ -256,7 +256,7 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
         {preset.categories.map(category => (
           <button key={category} type="button" onClick={() => set('category', category)}
             className={cn('rounded-full px-3 py-1 text-xs transition',
-              value.category === category ? 'bg-crimson text-white' : 'bg-ink-750 text-gray-400 hover:text-white')}>
+              value.category === category ? 'bg-brand text-white' : 'bg-ink-750 text-gray-400 hover:text-white')}>
             {category}
           </button>
         ))}
@@ -305,7 +305,7 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
           {[...new Set([...preset.features, ...value.features])].map(feature => (
             <button key={feature} type="button" onClick={() => toggleFeature(feature)}
               className={cn('rounded-full border px-3 py-1 text-xs transition',
-                value.features.includes(feature) ? 'border-crimson bg-crimson/15 text-white' : 'border-ink-700 text-gray-400 hover:text-white')}>
+                value.features.includes(feature) ? 'border-brand bg-brand/15 text-white' : 'border-ink-700 text-gray-400 hover:text-white')}>
               {feature}
             </button>
           ))}
@@ -321,7 +321,7 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
         <Section title={profileTitle(business?.industry_id ?? '')}>
           <p className="text-xs text-muted">
             Your AI uses these to recommend the right product and to describe it honestly.
-            {business?.role !== 'sales' && <> <Link href="/dashboard/settings?tab=fields" className="font-medium text-crimson-bright hover:underline">Add, rename or turn off fields →</Link></>}
+            {business?.role !== 'sales' && <> <Link href="/dashboard/settings?tab=fields" className="font-medium text-brand-bright hover:underline">Add, rename or turn off fields →</Link></>}
           </p>
           <AiAssist task="product_fields" label="Fill details from photo" acceptLabel="Fill empty fields"
             getInputs={() => (!photos().length ? 'Add a photo first. The AI fills the details from the photo.' : {
@@ -368,7 +368,7 @@ export function ItemForm({ value, onChange, showDeposit = true }: {
                 <Input value={row.value} aria-label={`${row.key || 'Detail'} value`} placeholder="Value"
                   onChange={event => set('details', value.details.map((item, at) => (at === index ? { ...item, value: event.target.value } : item)))} />
                 <button type="button" onClick={() => set('details', value.details.filter((_, at) => at !== index))} aria-label={`Remove ${row.key}`}
-                  className="rounded-lg px-2 text-crimson-bright hover:bg-crimson/10"><X className="h-4 w-4" /></button>
+                  className="rounded-lg px-2 text-brand-bright hover:bg-brand/10"><X className="h-4 w-4" /></button>
               </div>
             ))}
           </div>

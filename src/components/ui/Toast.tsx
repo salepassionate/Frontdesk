@@ -33,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div className="flex items-start gap-3">
               {toast.kind === 'success'
                 ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-400" />
-                : <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-crimson-bright" />}
+                : <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-bright" />}
               <div className="flex-1 text-sm">
                 <p className="font-medium text-white">{toast.message}</p>
                 {toast.detail && <p className="mt-0.5 text-xs text-muted">{toast.detail}</p>}
@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="absolute inset-x-0 bottom-0 h-[2px] origin-left animate-progress bg-crimson"
+            <div className="absolute inset-x-0 bottom-0 h-[2px] origin-left animate-progress bg-brand"
               style={{ animationDuration: `${DURATION_MS}ms` }} />
           </div>
         ))}

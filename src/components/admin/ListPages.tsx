@@ -46,7 +46,7 @@ export function AdminSubscriptions() {
         <>
           <div className="pt-2 font-semibold text-white">Website Builder subscriptions</div>
           <DataTable<Site> rows={data.websites} keyOf={site => site.slug} empty="None" columns={[
-            { label: 'Business', render: site => site.name }, { label: 'Site', render: site => <a href={`/sites/${site.slug}`} target="_blank" rel="noreferrer" className="text-crimson-bright">/sites/{site.slug}</a> },
+            { label: 'Business', render: site => site.name }, { label: 'Site', render: site => <a href={`/sites/${site.slug}`} target="_blank" rel="noreferrer" className="text-brand-bright">/sites/{site.slug}</a> },
             { label: 'Status', render: site => site.subscription_status }, { label: 'Paid until', render: site => day(site.subscription_period_end) },
             { label: 'Published', render: site => (site.is_published ? 'Yes' : 'No') },
           ]} />

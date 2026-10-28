@@ -117,7 +117,7 @@ function LinkGroup({ kind, title, empty, currency, links, options, draft, busy, 
               {link.status !== 'active' && <span className="text-[11px] text-orange-300">Not active</span>}
               {link.from_price != null && link.from_price > 0 && <span className="shrink-0 text-xs text-gray-300">from {formatPrice(link.from_price, currency)}</span>}
               <button type="button" onClick={() => onRemove(link)} disabled={busy === link.id} aria-label={`Remove ${link.title}`}
-                className="rounded-lg p-1.5 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright disabled:opacity-40"><X className="h-4 w-4" /></button>
+                className="rounded-lg p-1.5 text-brand/80 hover:bg-brand/10 hover:text-brand-bright disabled:opacity-40"><X className="h-4 w-4" /></button>
             </li>
           ))}
         </ul>

@@ -61,7 +61,7 @@ function ContactFields({ value, onChange }: { value: Contact; onChange: (contact
 function Success({ title, children, onClose, action }: { title: string; children: ReactNode; onClose: () => void; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center py-4 text-center">
-      <CheckCircle2 className="h-14 w-14 text-crimson-bright" />
+      <CheckCircle2 className="h-14 w-14 text-brand-bright" />
       <h3 className="mt-3 text-xl font-bold text-white">{title}</h3>
       <div className="mt-2 space-y-1 text-sm text-gray-300">{children}</div>
       <div className="mt-6 flex gap-3">{action}<button onClick={onClose} className="rounded-field bg-ink-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-ink-600">{action ? 'Close' : 'Done'}</button></div>
@@ -99,7 +99,7 @@ export function AskModal({ item, onClose }: { item: ModalItem; onClose: () => vo
         <form onSubmit={submit} className="space-y-3">
           <ContactFields value={contact} onChange={setContact} />
           <textarea className="field min-h-[110px]" required value={message} onChange={event => setMessage(event.target.value)} aria-label="Your question" />
-          {error && <p className="text-sm text-crimson-bright">{error}</p>}
+          {error && <p className="text-sm text-red-400">{error}</p>}
           <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-field bg-primary-gradient py-3 text-sm font-semibold text-white disabled:opacity-60">
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : <><MessageSquare className="h-4 w-4" /> Send Inquiry</>}
           </button>
@@ -151,7 +151,7 @@ export function ScheduleModal({ item, onClose }: { item: ModalItem; onClose: () 
             </div>
           )}
           <textarea className="field min-h-[80px]" placeholder="Additional notes (optional)" value={notes} onChange={event => setNotes(event.target.value)} aria-label="Additional notes" />
-          {error && <p className="text-sm text-crimson-bright">{error}</p>}
+          {error && <p className="text-sm text-red-400">{error}</p>}
           <button type="submit" disabled={busy || !slot} className="flex w-full items-center justify-center gap-2 rounded-field bg-primary-gradient py-3 text-sm font-semibold text-white disabled:opacity-50">
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Scheduling…</> : <><CalendarCheck className="h-4 w-4" /> Confirm Appointment</>}
           </button>
@@ -192,7 +192,7 @@ export function PaymentModal({ item, kind, onClose }: { item: ModalItem; kind: '
   return (
     <Shell title={title} subtitle={`${money} ${kind === 'deposit' ? 'Deposit' : 'Total'} · ${item.title}`} onClose={onClose}>
       <form onSubmit={start} className="space-y-4">
-        <div className="rounded-xl border border-crimson/30 bg-crimson/10 p-3 text-sm text-gray-200">
+        <div className="rounded-xl border border-brand/30 bg-brand/10 p-3 text-sm text-gray-200">
           {kind === 'deposit'
             ? <>Pay a <b className="text-white">{money}</b> deposit to book <b className="text-white">{item.title}</b>. The business confirms within 1–2 business days.</>
             : <>Buy <b className="text-white">{item.title}</b> for <b className="text-white">{money}</b>. The seller ships it to the address below.</>}
@@ -210,7 +210,7 @@ export function PaymentModal({ item, kind, onClose }: { item: ModalItem; kind: '
             </div>
           </div>
         )}
-        {error && <p className="text-sm text-crimson-bright">{error}</p>}
+        {error && <p className="text-sm text-red-400">{error}</p>}
         <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-field bg-primary-gradient py-3 text-sm font-semibold text-white disabled:opacity-60">
           {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Preparing secure checkout…</> : <><CreditCard className="h-4 w-4" /> Continue to Payment →</>}
         </button>

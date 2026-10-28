@@ -83,7 +83,7 @@ export function ItemDetailView({ id }: { id: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2 text-sm">
-          <Link href="/dashboard/catalog" className="inline-flex items-center gap-1 text-crimson-bright hover:underline"><ArrowLeft className="h-4 w-4" /> Catalog</Link>
+          <Link href="/dashboard/catalog" className="inline-flex items-center gap-1 text-brand-bright hover:underline"><ArrowLeft className="h-4 w-4" /> Catalog</Link>
           <span className="text-gray-600">/</span><span className="truncate text-gray-300">{item.title}</span>
         </div>
         {canEdit && <div className="flex gap-2">
@@ -91,7 +91,7 @@ export function ItemDetailView({ id }: { id: string }) {
           <Button size="sm" variant="secondary" onClick={() => void patch({ visible_to_ai: !item.visible_to_ai }, item.visible_to_ai ? 'Item deactivated' : 'Item activated')}>
             {item.visible_to_ai ? <><Eye className="h-4 w-4" /> Active</> : <><EyeOff className="h-4 w-4" /> Inactive</>}
           </Button>
-          <Button size="sm" className="bg-none bg-crimson" onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4" /> Delete</Button>
+          <Button size="sm" className="bg-none bg-brand" onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4" /> Delete</Button>
         </div>}
       </div>
 
@@ -130,7 +130,7 @@ export function ItemDetailView({ id }: { id: string }) {
             <h2 className="text-xl font-bold text-white">{item.title}</h2>
             {item.category && <div className="mt-1 flex items-center gap-1 text-sm text-muted"><Tag className="h-3.5 w-3.5" />{item.category}</div>}
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-crimson-bright">{formatServicePrice(item.price_type, item.price, item.price_max, currency)}</span>
+              <span className="text-2xl font-bold text-brand-bright">{formatServicePrice(item.price_type, item.price, item.price_max, currency)}</span>
               <span className="text-xs text-muted">{PRICE_TYPE_LABELS[item.price_type]}</span>
             </div>
           </Card>
@@ -146,7 +146,7 @@ export function ItemDetailView({ id }: { id: string }) {
           {item.features.length > 0 && (
             <Card className="p-5">
               <h3 className="label-caps mb-3">Features &amp; Highlights</h3>
-              <div className="flex flex-wrap gap-2">{item.features.map(feature => <span key={feature} className="rounded-full bg-crimson/15 px-3 py-1 text-xs text-crimson-bright">✓ {feature}</span>)}</div>
+              <div className="flex flex-wrap gap-2">{item.features.map(feature => <span key={feature} className="rounded-full bg-brand/15 px-3 py-1 text-xs text-brand-bright">✓ {feature}</span>)}</div>
             </Card>
           )}
 
@@ -199,7 +199,7 @@ export function ItemDetailView({ id }: { id: string }) {
             <h3 className="label-caps mb-3">Status</h3>
             <div className="space-y-1.5">
               {ITEM_STATUSES.map(status => (
-                <label key={status} className={cn('flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm', item.status === status ? 'bg-crimson/10 text-white' : 'text-gray-300 hover:bg-ink-750')}>
+                <label key={status} className={cn('flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm', item.status === status ? 'bg-brand/10 text-white' : 'text-gray-300 hover:bg-ink-750')}>
                   <input type="radio" name="status" checked={item.status === status} className="accent-[#dc2626]"
                     onChange={() => void patch({ status: status as ItemStatus }, `Status set to ${status}`)} />
                   {capitalize(status)}
@@ -233,15 +233,15 @@ export function ItemDetailView({ id }: { id: string }) {
             <h3 className="label-caps mb-1">AI Agent</h3>
             <p className="mb-3 text-xs text-muted">The dedicated AI agent that answers calls about this item</p>
             {agent ? (
-              <Link href={`/dashboard/agents/${agent.id}`} className="flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-3 hover:border-crimson/40">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-crimson/15 text-crimson-bright"><Bot className="h-4 w-4" /></span>
+              <Link href={`/dashboard/agents/${agent.id}`} className="flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 p-3 hover:border-brand/40">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/15 text-brand-bright"><Bot className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium text-white">{agent.name}</div>
                   <div className={cn('text-xs', agent.is_active ? 'text-green-400' : 'text-gray-500')}>{agent.is_active ? '● Live · Handling calls' : 'Inactive'}</div>
                 </div>
                 <ExternalLink className="h-4 w-4 text-gray-500" />
               </Link>
-            ) : <p className="text-sm text-gray-400">No AI agent yet — <Link href="/dashboard/agents" className="text-crimson-bright hover:underline">create one</Link>.</p>}
+            ) : <p className="text-sm text-gray-400">No AI agent yet — <Link href="/dashboard/agents" className="text-brand-bright hover:underline">create one</Link>.</p>}
           </Card>
         </div>
       </div>

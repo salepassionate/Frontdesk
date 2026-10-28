@@ -53,7 +53,7 @@ export function BrandMark({
           <div className="flex items-center gap-1.5 text-[16px] font-extrabold tracking-tight text-white">
             <span>{BRAND.name.toUpperCase()}</span>
             {BRAND.amharicName && (
-              <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/30">
+              <span className="rounded bg-brand/20 px-1.5 py-0.5 text-[10px] font-bold text-brand-bright border border-brand/30">
                 {BRAND.amharicName}
               </span>
             )}

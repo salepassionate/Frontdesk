@@ -24,12 +24,12 @@ import type { Agent, AgentSettings } from './types';
 const COLOR: Record<AgentTemplate['color'], string> = {
   orange: 'bg-orange-500/15 text-orange-400', gray: 'bg-gray-500/15 text-gray-300', teal: 'bg-teal-500/15 text-teal-400',
   purple: 'bg-purple-500/15 text-purple-400', blue: 'bg-blue-500/15 text-blue-400', green: 'bg-green-500/15 text-green-400',
-  amber: 'bg-amber-500/15 text-amber-400', red: 'bg-crimson/15 text-crimson-bright', indigo: 'bg-indigo-500/15 text-indigo-400',
+  amber: 'bg-amber-500/15 text-amber-400', red: 'bg-brand/15 text-brand-bright', indigo: 'bg-indigo-500/15 text-indigo-400',
 };
 const BUTTON: Record<AgentTemplate['color'], string> = {
   orange: 'bg-orange-600 hover:bg-orange-500', gray: 'bg-gray-600 hover:bg-gray-500', teal: 'bg-teal-600 hover:bg-teal-500',
   purple: 'bg-purple-600 hover:bg-purple-500', blue: 'bg-blue-600 hover:bg-blue-500', green: 'bg-green-600 hover:bg-green-500',
-  amber: 'bg-amber-600 hover:bg-amber-500', red: 'bg-crimson hover:bg-crimson-bright', indigo: 'bg-indigo-600 hover:bg-indigo-500',
+  amber: 'bg-amber-600 hover:bg-amber-500', red: 'bg-brand hover:bg-brand-bright', indigo: 'bg-indigo-600 hover:bg-indigo-500',
 };
 const cap = (text: string) => text[0].toUpperCase() + text.slice(1);
 
@@ -131,7 +131,7 @@ export function AgentsView() {
           <ul className="mt-4 divide-y divide-ink-700">
             {agents.map(agent => (
               <li key={agent.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-crimson/15 text-crimson-bright"><Mic className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/15 text-brand-bright"><Mic className="h-5 w-5" /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-white">{agent.name}</span>
@@ -140,7 +140,7 @@ export function AgentsView() {
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
                     <span>Voice: {agent.voice} · {agent.personality} · {agent.interruption_sensitivity} interruption</span>
                     {agent.service_ids.length
-                      ? <span className="rounded-full bg-crimson/15 px-2 py-0.5 text-[10px] font-semibold text-crimson-bright">{agent.service_ids.length} services</span>
+                      ? <span className="rounded-full bg-brand/15 px-2 py-0.5 text-[10px] font-semibold text-brand-bright">{agent.service_ids.length} services</span>
                       : <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-400">No services assigned</span>}
                   </div>
                 </div>
@@ -150,7 +150,7 @@ export function AgentsView() {
                 <button onClick={() => void toggle(agent)} aria-label={agent.is_active ? 'Pause agent' : 'Activate agent'} title={agent.is_active ? 'Pause' : 'Activate'}
                   className={cn('rounded-lg p-2 hover:bg-ink-700', agent.is_active ? 'text-green-400' : 'text-gray-500')}><Power className="h-4 w-4" /></button>
                 <button onClick={() => setEditing(agent)} aria-label="Edit agent" className="rounded-lg p-2 text-gray-500 hover:bg-ink-700 hover:text-white"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => void remove(agent)} aria-label="Delete agent" className="rounded-lg p-2 text-crimson/80 hover:bg-crimson/10 hover:text-crimson-bright"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => void remove(agent)} aria-label="Delete agent" className="rounded-lg p-2 text-brand/80 hover:bg-brand/10 hover:text-brand-bright"><Trash2 className="h-4 w-4" /></button>
               </li>
             ))}
           </ul>
@@ -159,11 +159,11 @@ export function AgentsView() {
 
       <Card className="pb-5">
         <CardHeader icon={Sparkles} title="AI Agent Templates" subtitle="Choose a specialist and activate in one click"
-          action={<span className="rounded-full bg-crimson/10 px-2.5 py-1 text-xs font-medium text-crimson-bright">{templates.length} agents available</span>} />
+          action={<span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-medium text-brand-bright">{templates.length} agents available</span>} />
         <div className="flex flex-wrap gap-2 px-5 pt-4">
           {[null, ...specialties].map(tag => (
             <button key={tag ?? 'all'} onClick={() => setFilter(tag)}
-              className={cn('rounded-full px-3 py-1.5 text-xs font-medium transition', filter === tag ? 'bg-crimson text-white' : 'bg-ink-750 text-gray-400 hover:text-gray-200')}>
+              className={cn('rounded-full px-3 py-1.5 text-xs font-medium transition', filter === tag ? 'bg-brand text-white' : 'bg-ink-750 text-gray-400 hover:text-gray-200')}>
               {tag ?? 'All'} · {tag ? templates.filter(template => template.tag === tag).length : templates.length}
             </button>
           ))}

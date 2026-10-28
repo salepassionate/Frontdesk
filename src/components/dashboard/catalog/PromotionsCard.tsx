@@ -27,7 +27,7 @@ export function PromotionsCard({ itemId, currency, canEdit }: { itemId: string; 
     <Card className="pb-5">
       <CardHeader icon={BadgePercent} tint="amber" title="Promotions running now"
         subtitle="Your AI quotes these prices on Telegram. When several apply, the biggest wins."
-        action={canEdit ? <Link href="/dashboard/promotions" className="text-xs text-crimson-bright hover:underline">Manage</Link> : undefined} />
+        action={canEdit ? <Link href="/dashboard/promotions" className="text-xs text-brand-bright hover:underline">Manage</Link> : undefined} />
       <ul className="mt-4 space-y-3 px-5">
         {promotions.map(promo => (
           <li key={promo.id} className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">

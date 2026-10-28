@@ -205,7 +205,7 @@ function PromotionForm({ draft, items, onChange, onSubmit }: {
           {[{ all: true, label: 'All products' }, { all: false, label: 'Choose products' }].map(option => (
             <button key={option.label} type="button" onClick={() => set({ all: option.all })}
               className={cn('rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-                draft.all === option.all ? 'border-crimson/50 bg-crimson/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
+                draft.all === option.all ? 'border-brand/50 bg-brand/15 text-white' : 'border-ink-700 bg-ink-800 text-gray-400 hover:text-white')}>
               {option.label}
             </button>
           ))}
@@ -221,7 +221,7 @@ function PromotionForm({ draft, items, onChange, onSubmit }: {
               {filtered.map(item => (
                 <li key={item.id}>
                   <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gray-200 hover:bg-ink-750">
-                    <input type="checkbox" checked={draft.item_ids.includes(item.id)} onChange={() => toggle(item.id)} className="accent-crimson" />
+                    <input type="checkbox" checked={draft.item_ids.includes(item.id)} onChange={() => toggle(item.id)} className="accent-brand" />
                     <span className="truncate">{item.title}</span>
                     {item.category && <span className="ml-auto shrink-0 text-xs text-muted">{item.category}</span>}
                   </label>
