@@ -224,22 +224,22 @@ const BENEFITS = [
   { icon: TrendingUp, title: 'Live Analytics', text: 'Tracks calls, leads & conversions' },
 ];
 
-/** Shops sell through a Telegram salesperson: no voice agent or website widget to set up. */
+/** Shops sell through a Telegram salesperson, and get their own dedicated setup card (below)
+ * instead of this generic one, which is written for appointment/voice-agent businesses. */
 const SHOP_INDUSTRIES = ['fragrance', 'retail'];
-const SHOP_STEPS = STEPS.filter(step => step.key !== 'widget').map(step => step.key === 'agent'
-  ? { ...step, title: 'Set Up Your AI Salesperson', link: 'Open AI Assistant', href: '/dashboard/assistant',
-      text: 'Choose its name, greeting and AI model. It answers buyers on Telegram, shows your products and takes orders for you to approve.' }
-  : step);
 
 function SetupRequired({ data }: { data: Overview }) {
   const { business } = useDashboard();
   const shop = SHOP_INDUSTRIES.includes(business?.industry_id ?? '');
-  const steps = shop ? SHOP_STEPS : STEPS;
+  // Shops get one dedicated, more detailed checklist (ShopSetupCard, backed by /api/setup) that
+  // already covers business details, catalog, AI salesperson and Telegram — showing the generic
+  // hero and step cards underneath it as well would just repeat the same items twice.
+  if (shop) return <ShopSetupCard />;
+  const steps = STEPS;
   const missing = data.setup.missing.join(', ');
   const done = steps.filter(step => data.setup[step.key]).length;
   return (
     <div className="space-y-6">
-      <ShopSetupCard />
       <div className="relative overflow-hidden rounded-card border border-ink-700 bg-ink-800 p-8">
         <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gradient-to-br from-green-500/20 to-brand/25 blur-3xl" />
         <div className="relative">
@@ -249,9 +249,8 @@ function SetupRequired({ data }: { data: Overview }) {
           </span>
           <h2 className="mt-3 text-2xl font-bold text-white">Welcome to {APP_NAME}</h2>
           <p className="mt-2 max-w-2xl text-sm text-gray-400">
-            Your business details are missing. Start by adding your {missing} in Settings — {shop
-              ? 'then you’re a few steps away from an AI salesperson that answers your buyers on Telegram 24/7 and takes their orders.'
-              : 'then you’re a few steps away from an AI receptionist that answers calls 24/7 and books appointments automatically.'}
+            Your business details are missing. Start by adding your {missing} in Settings — then you’re a
+            few steps away from an AI receptionist that answers calls 24/7 and books appointments automatically.
           </p>
           <Link href="/dashboard/settings" className="mt-5 inline-flex items-center gap-2 rounded-field bg-primary-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-glow-sm">
             <ArrowRight className="h-4 w-4" /> Complete Business Details

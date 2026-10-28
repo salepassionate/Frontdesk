@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, ChevronDown, Clock, CreditCard, LayoutGrid, MapPin, Package, Plus, RefreshCw, ShoppingBag, Trash2, Truck } from 'lucide-react';
+import { Beaker, CheckCircle2, ChevronDown, Clock, CreditCard, LayoutGrid, MapPin, MessageSquare, Package, Plus, RefreshCw, ShoppingBag, Store, Trash2, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState, PageSkeleton } from '@/components/ui/Feedback';
@@ -68,11 +68,11 @@ export function OrdersView() {
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/15 text-brand-bright"><ShoppingBag className="h-5 w-5" /></span>
         <div><h2 className="text-lg font-semibold text-white">Orders</h2><p className="text-sm text-muted">Orders from your Telegram chats and your storefront</p></div>
         <Tabs<View> className="ml-auto" value={view} onChange={setView} tabs={[
-          { id: 'chat', label: <>💬 Chat orders{toReview > 0 && <span className="ml-1.5 rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{toReview}</span>}</> },
-          { id: 'store', label: '🛍 Store orders' },
+          { id: 'chat', label: <span className="inline-flex items-center gap-1.5"><MessageSquare className="h-3.5 w-3.5" /> Chat orders{toReview > 0 && <span className="ml-1 rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{toReview}</span>}</span> },
+          { id: 'store', label: <span className="inline-flex items-center gap-1.5"><Store className="h-3.5 w-3.5" /> Store orders</span> },
           ...(blends?.enabled ? [{
             id: 'blends' as const,
-            label: <>⚗️ Custom blends{newBlends > 0 && <span className="ml-1.5 rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{newBlends}</span>}</>,
+            label: <span className="inline-flex items-center gap-1.5"><Beaker className="h-3.5 w-3.5" /> Custom blends{newBlends > 0 && <span className="ml-1 rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{newBlends}</span>}</span>,
           }] : []),
         ]} />
       </div>

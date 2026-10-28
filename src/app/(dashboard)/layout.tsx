@@ -52,11 +52,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />
           {business && !business.is_active && (
-            <div role="alert" className="border-b border-brand/30 bg-brand/10 px-4 py-2.5 text-sm text-brand-bright sm:px-6">
+            <div role="alert" className="border-b border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-400 sm:px-6">
               Your business has been deactivated by the {APP_NAME} team — your storefront, widgets, website and AI agent are offline. Contact support to restore it.
             </div>
           )}
-          <main className="min-w-0 flex-1 p-3 sm:p-6"><RoleGate>{children}</RoleGate></main>
+          <main className="min-w-0 flex-1 p-3 pb-24 sm:p-6 sm:pb-28"><RoleGate>{children}</RoleGate></main>
           <BusinessCopilot />
         </div>
       </div>
