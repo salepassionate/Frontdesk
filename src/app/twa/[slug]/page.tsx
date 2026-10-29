@@ -54,6 +54,10 @@ type OrderItem = {
   quantity: number;
 };
 
+type PaymentInstructions = { telebirrPhone?: string; cbeAccount?: string };
+type OrderActivity = { id: string; order_number: string; status: string; purchase_price: number | string; created_at: string; notes: string };
+type AppointmentActivity = { id: string; service_name: string; status: string; scheduled_at: string };
+
 declare global {
   interface Window {
     Telegram?: {
@@ -136,7 +140,7 @@ export default function TelegramMiniAppPage({ params }: { params: Promise<{ slug
   const [orderSuccess, setOrderSuccess] = useState<{
     orderNumber: string;
     totalPrice: number;
-    paymentInstructions: any;
+    paymentInstructions: PaymentInstructions;
   } | null>(null);
 
   // Booking state
@@ -148,7 +152,7 @@ export default function TelegramMiniAppPage({ params }: { params: Promise<{ slug
   const [bookingSuccess, setBookingSuccess] = useState<string | null>(null);
 
   // Activity state
-  const [activity, setActivity] = useState<{ orders: any[]; appointments: any[] }>({ orders: [], appointments: [] });
+  const [activity, setActivity] = useState<{ orders: OrderActivity[]; appointments: AppointmentActivity[] }>({ orders: [], appointments: [] });
   const [copiedAccount, setCopiedAccount] = useState<string | null>(null);
 
   // Generate 6 upcoming days
@@ -198,8 +202,8 @@ export default function TelegramMiniAppPage({ params }: { params: Promise<{ slug
         if (data.services?.length > 0) {
           setSelectedService(data.services[0]);
         }
-      } catch (err: any) {
-        setError(err.message || 'Something went wrong');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Something went wrong');
       } finally {
         setLoading(false);
       }
@@ -296,8 +300,8 @@ export default function TelegramMiniAppPage({ params }: { params: Promise<{ slug
         paymentInstructions: data.paymentInstructions,
       });
       setCart([]);
-    } catch (err: any) {
-      alert(err.message || 'Error submitting order');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error submitting order');
     } finally {
       setOrderSubmitting(false);
     }
@@ -338,8 +342,8 @@ export default function TelegramMiniAppPage({ params }: { params: Promise<{ slug
       }
 
       setBookingSuccess(data.message);
-    } catch (err: any) {
-      alert(err.message || 'Error booking');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error booking');
     } finally {
       setBookingSubmitting(false);
     }
