@@ -188,8 +188,17 @@ export async function applySiteImport(businessId: string, importId: string, sele
       skills++;
     }
     if (text(selection.about, 4000)) {
-      await client.query(`insert into business_skills (business_id, title, content, enabled) values ($1, 'About us', $2, true)`,
-        [businessId, text(selection.about, 4000)]);
+      // No unique index covers a custom (skill_key null) title, so re-running an import would
+      // otherwise insert another "About us" row every time instead of replacing the old one.
+      const updated = await client.query(
+        `update business_skills set content = $2, enabled = true, updated_at = now()
+         where business_id = $1 and skill_key is null and title = 'About us'`,
+        [businessId, text(selection.about, 4000)],
+      );
+      if (updated.rowCount === 0) {
+        await client.query(`insert into business_skills (business_id, title, content, enabled) values ($1, 'About us', $2, true)`,
+          [businessId, text(selection.about, 4000)]);
+      }
       skills++;
     }
     await client.query(`update site_imports set status = 'imported', updated_at = now() where id = $1`, [importId]);

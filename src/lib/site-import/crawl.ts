@@ -72,6 +72,37 @@ function stripRelated(root: HTMLElement) {
   }
 }
 
+// A page-builder theme often puts a phone/email in a plain <span> inside a styled <a> with no
+// real tel:/mailto: href (confirmed on a real contact page) — pageText()'s block-tag list below
+// skips both, so these would otherwise never reach the AI. Scanned over the page's full text,
+// independent of which tags end up in the AI-visible summary.
+const EMAIL_RE = /[\w.+-]+@[a-z0-9-]+\.[a-z]{2,}(?:\.[a-z]{2,})?/gi;
+// Ethiopian mobile numbers (09/07, 10 digits), with or without +251 / spaces / dashes.
+const PHONE_RE = /(?<!\d)(?:\+?251[\s-]?)?0?[79]\d(?:[\s-]?\d){7}(?!\d)/g;
+
+// Cloudflare's anti-spam "Email Address Obfuscation" replaces a real address with
+// `[email protected]` and a decode script that only runs in a real browser — we don't run
+// JavaScript, so EMAIL_RE above would never see it. The address is recoverable without JS: it's
+// XOR'd with a one-byte key, both given as hex in data-cfemail (confirmed against a real page).
+function cfDecodeEmail(hex: string): string {
+  try {
+    const key = parseInt(hex.slice(0, 2), 16);
+    let email = '';
+    for (let i = 2; i < hex.length; i += 2) email += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key);
+    return email;
+  } catch { return ''; }
+}
+
+function extractContacts(root: HTMLElement, into: Pick<CrawlResult, 'phones' | 'emails'>) {
+  for (const span of root.querySelectorAll('.__cf_email__')) {
+    const decoded = cfDecodeEmail(span.getAttribute('data-cfemail') ?? '');
+    if (decoded) into.emails.push(decoded);
+  }
+  const text = root.text;
+  for (const match of text.matchAll(EMAIL_RE)) into.emails.push(match[0]);
+  for (const match of text.matchAll(PHONE_RE)) into.phones.push(clean(match[0]));
+}
+
 /** Page text without navigation, scripts, related-product teasers and footers' boilerplate.
  * `stripRelated` already ran in readPage, before images and links were read too. */
 function pageText(root: HTMLElement) {
@@ -159,6 +190,9 @@ export async function crawlSite(start: string, { maxPages = 30, onProgress }: {
       result.images.push({ id: `img${result.images.length + 1}`, src: src.href, alt: clean(img.getAttribute('alt') ?? ''), context, page: url.href });
     }
     const text = pageText(root);
+    // After pageText() has stripped <script>/<style>/nav/form, so the regex scan below only sees
+    // real page content, not JS/CSS noise.
+    extractContacts(root, result);
     if (text) result.pages.push({ url: url.href, title, text });
   }
 
