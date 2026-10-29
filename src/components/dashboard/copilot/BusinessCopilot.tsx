@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Clock,
   AlertCircle,
+  Paperclip,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useOptionalDashboard } from '@/components/dashboard/DashboardContext';
@@ -130,6 +131,16 @@ export function BusinessCopilot() {
       void voiceCall.sendText(text);
     },
     [inputValue, voiceCall],
+  );
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const handleFileChosen = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (file) void voiceCall.sendImage(file);
+    },
+    [voiceCall],
   );
 
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -477,8 +488,17 @@ export function BusinessCopilot() {
                   e.preventDefault();
                   handleSendText();
                 }}
-                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] p-1 pl-4 focus-within:border-brand/50 focus-within:bg-white/[0.06] transition-all shadow-inner"
+                className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 pl-2 focus-within:border-brand/50 focus-within:bg-white/[0.06] transition-all shadow-inner"
               >
+                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChosen} className="hidden" />
+                <button
+                  type="button"
+                  title="Attach a photo"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-zinc-400 hover:bg-white/10 hover:text-white transition"
+                >
+                  <Paperclip className="h-3.5 w-3.5" />
+                </button>
                 <input
                   ref={textInputRef}
                   type="text"

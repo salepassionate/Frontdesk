@@ -87,6 +87,9 @@ export function useVoiceCall({ businessId, agentId, source, itemId, role, curren
   // Typed before the agent is ready to listen; sent once it is, so the
   // message is neither lost nor cutting off the greeting.
   const queuedRef = useRef<string[]>([]);
+  // Same idea for an attached image — sendFile would otherwise race the Python agent's own
+  // byte-stream handler, which only registers once its session has fully started.
+  const queuedFileRef = useRef<File | null>(null);
   const agentReadyRef = useRef(false);
 
   const cleanup = useCallback(() => {
@@ -94,6 +97,7 @@ export function useVoiceCall({ businessId, agentId, source, itemId, role, curren
     audioRef.current = [];
     roomRef.current = null;
     queuedRef.current = [];
+    queuedFileRef.current = null;
     agentReadyRef.current = false;
     setMicOn(false);
   }, []);
@@ -112,11 +116,19 @@ export function useVoiceCall({ businessId, agentId, source, itemId, role, curren
   }, []);
 
   const flushQueued = useCallback(async (room: Room) => {
-    if (queuedRef.current.length === 0) return;
     const queued = queuedRef.current.splice(0);
     for (const text of queued) {
       try {
         await postText(room, text);
+      } catch (issue) {
+        setError(errorMessage(issue));
+      }
+    }
+    const file = queuedFileRef.current;
+    if (file) {
+      queuedFileRef.current = null;
+      try {
+        await room.localParticipant.sendFile(file, { topic: 'frontdesk.upload' });
       } catch (issue) {
         setError(errorMessage(issue));
       }
@@ -275,12 +287,31 @@ export function useVoiceCall({ businessId, agentId, source, itemId, role, curren
     if (!room) await start({ keepTranscript: true });
   }, [start, postText]);
 
+  /**
+   * Sends an image file to the agent over the "frontdesk.upload" data stream (AIReceptionist's
+   * owner agent saves it next to the dashboard's own uploads and attaches it to whatever
+   * catalog item or service was last created/edited). Starts the call first if needed and
+   * queues the file the same way sendText queues typed messages — until the agent is ready,
+   * sending now would race its byte-stream handler, which only registers once its own session
+   * has started.
+   */
+  const sendImage = useCallback(async (file: File) => {
+    setTranscript(lines => [...lines, { id: `img-${Date.now()}`, role: 'user', text: `📷 Sent photo: ${file.name}`, final: true, at: Date.now() }]);
+    const room = roomRef.current;
+    if (room && agentReadyRef.current) {
+      try { await room.localParticipant.sendFile(file, { topic: 'frontdesk.upload' }); } catch (issue) { setError(errorMessage(issue)); }
+      return;
+    }
+    queuedFileRef.current = file;
+    if (!room) await start({ keepTranscript: true });
+  }, [start]);
+
   useEffect(() => () => { void roomRef.current?.disconnect(); }, []);
 
   const clear = useCallback(() => { setTranscript([]); setStatus('idle'); setStartedAt(null); setEndedAt(null); setError(''); }, []);
 
   return {
     status, agentState, transcript, error, startedAt, endedAt, pendingConfirm, micOn, presenting,
-    start, end, clear, sendText, toggleMic, setPresenting,
+    start, end, clear, sendText, sendImage, toggleMic, setPresenting,
   };
 }
