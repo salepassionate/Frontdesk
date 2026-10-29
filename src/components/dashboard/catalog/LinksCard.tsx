@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { GitCompareArrows, Plus, X } from 'lucide-react';
+import { Check, GitCompareArrows, Plus, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Input, Select } from '@/components/ui/Field';
@@ -18,6 +18,9 @@ import type { CatalogItem } from './types';
 type LinkKind = 'cheaper' | 'similar' | 'pairs_with';
 type ItemLink = { id: string; kind: LinkKind; note: string; related_id: string; title: string; status: string; from_price: number | null };
 type Draft = { related_id: string; note: string; search: string };
+type Suggestion = { id: string; title: string; price: number; reason: string };
+type Suggestions = Record<LinkKind, Suggestion[]>;
+const NO_SUGGESTIONS: Suggestions = { cheaper: [], similar: [], pairs_with: [] };
 
 const GROUPS: { kind: LinkKind; title: string; empty: string }[] = [
   { kind: 'cheaper', title: 'Cheaper alternatives', empty: 'Offered when a customer finds this too expensive.' },
@@ -31,6 +34,8 @@ export function LinksCard({ itemId, currency }: { itemId: string; currency: stri
   const [links, setLinks] = useState<ItemLink[] | null>(null);
   const [items, setItems] = useState<Pick<CatalogItem, 'id' | 'title' | 'category'>[]>([]);
   const [drafts, setDrafts] = useState<Record<LinkKind, Draft>>({ cheaper: EMPTY, similar: EMPTY, pairs_with: EMPTY });
+  const [suggestions, setSuggestions] = useState<Suggestions>(NO_SUGGESTIONS);
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState('');
 
   const load = useCallback(async () => {
@@ -39,7 +44,13 @@ export function LinksCard({ itemId, currency }: { itemId: string; currency: stri
       setLinks(list);
     } catch (issue) { toast.error(errorMessage(issue)); }
   }, [itemId, toast]);
-  useEffect(() => { void load(); }, [load]);
+  const loadSuggestions = useCallback(async () => {
+    try {
+      const { suggestions: found } = await api<{ suggestions: Suggestions }>(`/api/catalog/${itemId}/suggestions`);
+      setSuggestions(found);
+    } catch { setSuggestions(NO_SUGGESTIONS); }
+  }, [itemId]);
+  useEffect(() => { void load(); void loadSuggestions(); }, [load, loadSuggestions]);
   useEffect(() => {
     void api<{ items: CatalogItem[] }>('/api/catalog')
       .then(data => setItems(data.items.filter(item => item.id !== itemId).sort((a, b) => a.title.localeCompare(b.title))))
@@ -62,6 +73,20 @@ export function LinksCard({ itemId, currency }: { itemId: string; currency: stri
     finally { setBusy(''); }
   }
 
+  async function approve(kind: LinkKind, suggestion: Suggestion) {
+    const key = `sugg:${kind}:${suggestion.id}`;
+    setBusy(key);
+    try {
+      await api(`/api/catalog/${itemId}/links`, { method: 'POST', body: { kind, related_id: suggestion.id, note: suggestion.reason } });
+      toast.success(`"${suggestion.title}" added`);
+      await load();
+      await loadSuggestions();
+    } catch (issue) { toast.error(errorMessage(issue)); }
+    finally { setBusy(''); }
+  }
+
+  const dismiss = (kind: LinkKind, id: string) => setDismissed(current => new Set(current).add(`${kind}:${id}`));
+
   async function remove(link: ItemLink) {
     setBusy(link.id);
     try {
@@ -82,7 +107,9 @@ export function LinksCard({ itemId, currency }: { itemId: string; currency: stri
           <LinkGroup key={group.kind} {...group} currency={currency} busy={busy}
             links={links?.filter(link => link.kind === group.kind) ?? []} draft={drafts[group.kind]}
             options={items.filter(item => !links?.some(link => link.kind === group.kind && link.related_id === item.id))}
-            onDraft={patch => set(group.kind, patch)} onAdd={event => void add(event, group.kind)} onRemove={link => void remove(link)} />
+            suggested={suggestions[group.kind].filter(candidate => !dismissed.has(`${group.kind}:${candidate.id}`))}
+            onDraft={patch => set(group.kind, patch)} onAdd={event => void add(event, group.kind)} onRemove={link => void remove(link)}
+            onApprove={candidate => void approve(group.kind, candidate)} onDismiss={candidate => dismiss(group.kind, candidate.id)} />
         ))}
       </div>
       {links && count === 0 && items.length === 0 && <p className="mt-3 px-5 text-xs text-muted">Add more items to your catalog to link them here.</p>}
@@ -90,10 +117,11 @@ export function LinksCard({ itemId, currency }: { itemId: string; currency: stri
   );
 }
 
-function LinkGroup({ kind, title, empty, currency, links, options, draft, busy, onDraft, onAdd, onRemove }: {
+function LinkGroup({ kind, title, empty, currency, links, options, suggested, draft, busy, onDraft, onAdd, onRemove, onApprove, onDismiss }: {
   kind: LinkKind; title: string; empty: string; currency: string; links: ItemLink[]; busy: string;
-  options: Pick<CatalogItem, 'id' | 'title' | 'category'>[]; draft: Draft;
+  options: Pick<CatalogItem, 'id' | 'title' | 'category'>[]; suggested: Suggestion[]; draft: Draft;
   onDraft: (patch: Partial<Draft>) => void; onAdd: (event: FormEvent) => void; onRemove: (link: ItemLink) => void;
+  onApprove: (suggestion: Suggestion) => void; onDismiss: (suggestion: Suggestion) => void;
 }) {
   const filtered = useMemo(() => {
     const term = draft.search.trim().toLowerCase();
@@ -118,6 +146,26 @@ function LinkGroup({ kind, title, empty, currency, links, options, draft, busy, 
               {link.from_price != null && link.from_price > 0 && <span className="shrink-0 text-xs text-gray-300">from {formatPrice(link.from_price, currency)}</span>}
               <button type="button" onClick={() => onRemove(link)} disabled={busy === link.id} aria-label={`Remove ${link.title}`}
                 className="rounded-lg p-1.5 text-brand/80 hover:bg-brand/10 hover:text-brand-bright disabled:opacity-40"><X className="h-4 w-4" /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {suggested.length > 0 && (
+        <ul className="space-y-1.5">
+          {suggested.map(candidate => (
+            <li key={candidate.id} className="flex items-center gap-3 rounded-xl border border-dashed border-brand/30 bg-brand/5 px-3 py-2">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-brand-bright" />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm text-white">{candidate.title}</div>
+                <div className="truncate text-xs text-muted">{candidate.reason || 'Suggested from your catalog'}</div>
+              </div>
+              {candidate.price > 0 && <span className="shrink-0 text-xs text-gray-300">{formatPrice(candidate.price, currency)}</span>}
+              <button type="button" onClick={() => onApprove(candidate)} disabled={busy === `sugg:${kind}:${candidate.id}`}
+                aria-label={`Approve ${candidate.title}`} className="rounded-lg p-1.5 text-green-400 hover:bg-green-500/10 disabled:opacity-40">
+                <Check className="h-4 w-4" />
+              </button>
+              <button type="button" onClick={() => onDismiss(candidate)} aria-label={`Dismiss ${candidate.title}`}
+                className="rounded-lg p-1.5 text-gray-500 hover:bg-ink-700 hover:text-gray-300"><X className="h-4 w-4" /></button>
             </li>
           ))}
         </ul>
