@@ -12,7 +12,7 @@ import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
-import type { Draft, DraftListing } from '@/lib/site-import/analyze';
+import type { Draft, DraftListing, DraftProduct } from '@/lib/site-import/analyze';
 
 // Import from website: paste the business's own site, we read it and draft
 // listings (with photos), services, FAQs and AI Skill details; the owner
@@ -22,7 +22,7 @@ type Run = {
   id: string; url: string; status: 'crawling' | 'analyzing' | 'ready' | 'failed' | 'imported'; pages_read: number; message: string;
   draft: Draft | null; images: { id: string; src: string }[] | null; socials: Record<string, string> | null;
 };
-type Imported = { listings: number; photos: number; services: number; faqs: number; skills: number };
+type Imported = { listings: number; products: number; variants: number; photos: number; services: number; faqs: number; skills: number };
 
 const SKILL_TITLES: Record<string, string> = {
   re_payment_plans: 'Payment plans', re_location: 'Location & neighbourhood', re_availability: 'Availability & units left',
@@ -63,7 +63,11 @@ export function ImportView() {
         <CheckCircle2 className="mx-auto h-14 w-14 text-green-400" />
         <h2 className="mt-3 text-xl font-bold text-white">Imported from your website</h2>
         <p className="mt-1 text-sm text-gray-300">
-          {imported.listings} listings with {imported.photos} photos · {imported.services} services · {imported.faqs} FAQs · {imported.skills} AI Skill details
+          {[
+            imported.listings > 0 && `${imported.listings} listings`,
+            imported.products > 0 && `${imported.products} products (${imported.variants} sizes)`,
+            `${imported.photos} photos`, `${imported.services} services`, `${imported.faqs} FAQs`, `${imported.skills} AI Skill details`,
+          ].filter(Boolean).join(' · ')}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link href="/dashboard/catalog" className="rounded-field bg-primary-gradient px-4 py-2 text-sm font-semibold text-white">Review your Catalog</Link>
@@ -135,6 +139,7 @@ function Review({ run, draft, onImported, onRestart }: {
   const toast = useToast();
   const images = new Map((run.images ?? []).map(image => [image.id, image.src]));
   const [listings, setListings] = useState(draft.listings.map(listing => ({ keep: true, listing })));
+  const [products, setProducts] = useState(draft.products.map(product => ({ keep: true, product })));
   const [business, setBusiness] = useState(draft.business);
   const [keepContact, setKeepContact] = useState(true);
   const [services, setServices] = useState(draft.services.map(service => ({ keep: true, service })));
@@ -147,6 +152,8 @@ function Review({ run, draft, onImported, onRestart }: {
 
   const setListing = (index: number, change: Partial<DraftListing>) =>
     setListings(rows => rows.map((row, at) => (at === index ? { ...row, listing: { ...row.listing, ...change } } : row)));
+  const setProduct = (index: number, change: Partial<DraftProduct>) =>
+    setProducts(rows => rows.map((row, at) => (at === index ? { ...row, product: { ...row.product, ...change } } : row)));
 
   async function save() {
     setSaving(true);
@@ -156,6 +163,7 @@ function Review({ run, draft, onImported, onRestart }: {
         body: {
           business: keepContact ? business : {},
           listings: listings.filter(row => row.keep).map(row => row.listing),
+          products: products.filter(row => row.keep).map(row => row.product),
           services: services.filter(row => row.keep).map(row => row.service),
           faqs: faqs.filter(row => row.keep).map(row => row.faq),
           skills: Object.fromEntries(skills.filter(row => row.keep).map(row => [row.key, row.content])),
@@ -169,6 +177,7 @@ function Review({ run, draft, onImported, onRestart }: {
   }
 
   const keptListings = listings.filter(row => row.keep).length;
+  const keptProducts = products.filter(row => row.keep).length;
   return (
     <div className="space-y-5">
       <Card className="flex flex-wrap items-center gap-3 p-4">
@@ -226,6 +235,60 @@ function Review({ run, draft, onImported, onRestart }: {
           ))}
         </div>
       </Card>
+
+      {products.length > 0 && (
+        <Card className="pb-3">
+          <CardHeader icon={Globe} title={`Products (${keptProducts} of ${products.length})`} subtitle="Each becomes a Catalog product with its sizes, prices and photos" />
+          <div className="mt-3 space-y-3 px-5">
+            {products.map(({ keep, product }, index) => (
+              <div key={index} className={cn('rounded-xl border p-3', keep ? 'border-ink-600 bg-ink-850' : 'border-ink-700 opacity-50')}>
+                <div className="flex items-start gap-3">
+                  <input type="checkbox" checked={keep} aria-label={`Import ${product.title}`} className="mt-2.5"
+                    onChange={event => setProducts(rows => rows.map((row, at) => (at === index ? { ...row, keep: event.target.checked } : row)))} />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,8rem)]">
+                      <Input value={product.title} onChange={event => setProduct(index, { title: event.target.value })} aria-label="Product title" />
+                      <Input value={product.brand} onChange={event => setProduct(index, { brand: event.target.value })} aria-label="Brand" placeholder="Brand" />
+                    </div>
+                    <div className="text-xs text-gray-400">
+                      {[product.category, product.concentration, product.notes, product.in_stock === false && 'Out of stock'].filter(Boolean).join(' · ')}
+                    </div>
+                    {product.description && <p className="line-clamp-2 text-xs text-muted">{product.description}</p>}
+                    <div className="space-y-1.5">
+                      {product.sizes.map((size, sizeIndex) => (
+                        <div key={sizeIndex} className="flex items-center gap-2">
+                          <Input value={size.label} aria-label="Size" placeholder="e.g. 50ml" className="w-28"
+                            onChange={event => setProduct(index, { sizes: product.sizes.map((item, at) => (at === sizeIndex ? { ...item, label: event.target.value } : item)) })} />
+                          <Input type="number" value={size.price || ''} aria-label="Price" placeholder="Price (ETB)" className="w-32"
+                            onChange={event => setProduct(index, { sizes: product.sizes.map((item, at) => (at === sizeIndex ? { ...item, price: Number(event.target.value) || 0 } : item)) })} />
+                          <button type="button" aria-label="Remove size" className="p-1 text-gray-500 hover:text-white"
+                            onClick={() => setProduct(index, { sizes: product.sizes.filter((_, at) => at !== sizeIndex) })}><X className="h-3.5 w-3.5" /></button>
+                        </div>
+                      ))}
+                      <button type="button" className="text-xs text-brand-bright hover:underline"
+                        onClick={() => setProduct(index, { sizes: [...product.sizes, { label: '', price: 0 }] })}>+ Add size</button>
+                    </div>
+                    {product.photos.length > 0 && (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {product.photos.map((photo, photoIndex) => (
+                          <div key={photo.image_id} className="flex gap-2 rounded-lg border border-ink-700 p-1.5">
+                            {/* eslint-disable-next-line @next/next/no-img-element -- previews straight from the business's own site */}
+                            <img src={images.get(photo.image_id)} alt="" className="h-14 w-20 shrink-0 rounded object-cover" />
+                            <Textarea rows={2} value={photo.caption} aria-label="Photo caption" className="min-h-0 text-xs"
+                              onChange={event => setProduct(index, { photos: product.photos.map((item, at) => (at === photoIndex ? { ...item, caption: event.target.value } : item)) })} />
+                            <button type="button" aria-label="Drop photo" className="self-start p-1 text-gray-500 hover:text-white"
+                              onClick={() => setProduct(index, { photos: product.photos.filter((_, at) => at !== photoIndex) })}><X className="h-3.5 w-3.5" /></button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {skills.length > 0 && (
         <Card className="pb-3">

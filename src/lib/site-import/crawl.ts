@@ -16,11 +16,16 @@ export type CrawlResult = {
 
 const MAX_HTML_BYTES = 2 * 1024 * 1024;
 const MAX_PAGE_TEXT = 8_000;
-const MAX_IMAGES = 80;
+// High enough for a full retail catalog (one photo per product page, well past a hundred
+// products); photo URLs are cheap to collect — only the ones the owner keeps get downloaded,
+// in apply.ts.
+const MAX_IMAGES = 600;
 
 // Pages most likely to describe what the business sells come first.
 const USEFUL = /project|propert|listing|apartment|villa|home|house|unit|condo|price|payment|plan|about|contact|faq|service|location|gallery|sale|rent|offer|product|menu|ፕሮጀክት|ቤት/i;
-const SKIP = /\.(pdf|zip|docx?|xlsx?|pptx?|mp4|mp3|jpe?g|png|gif|webp|svg)(\?|$)|\/(wp-admin|wp-login|cart|checkout|account|login|signup|tag|author|feed)\b|[?&](replytocom|share)=/i;
+// ?s= is WordPress's own search box — a search-results page for one brand relists products that
+// already have their own dedicated page elsewhere, so crawling it only adds near-duplicates.
+const SKIP = /\.(pdf|zip|docx?|xlsx?|pptx?|mp4|mp3|jpe?g|png|gif|webp|svg)(\?|$)|\/(wp-admin|wp-login|cart|checkout|account|login|signup|tag|author|feed)\b|[?&](replytocom|share|s)=/i;
 
 const SOCIAL_HOSTS: Record<string, RegExp> = {
   youtube: /(^|\.)youtube\.com$|(^|\.)youtu\.be$/,
@@ -50,7 +55,21 @@ function normalise(href: string, base: URL): URL | null {
   } catch { return null; }
 }
 
-/** Page text without navigation, scripts and footers' boilerplate. */
+// A storefront's own product page almost always repeats a "Related products" / "You may also
+// like" / "Customers also bought" block — other items' name+price teasers that would otherwise
+// read as if they belonged to THIS page, duplicating them (or inventing a confused merge of two
+// products) when the AI extracts an item from it.
+const RELATED_CLASS = /related|up-?sells?|cross-?sells?|also-bought|also-like|you-may-also/i;
+
+function stripRelated(root: HTMLElement) {
+  for (const tag of root.querySelectorAll('*')) {
+    const cls = tag.getAttribute('class') ?? '';
+    if (RELATED_CLASS.test(cls)) tag.remove();
+  }
+}
+
+/** Page text without navigation, scripts, related-product teasers and footers' boilerplate.
+ * `stripRelated` already ran in readPage, before images and links were read too. */
 function pageText(root: HTMLElement) {
   for (const tag of root.querySelectorAll('script, style, noscript, svg, iframe, nav, form')) tag.remove();
   const main = root.querySelector('main') ?? root.querySelector('article') ?? root.querySelector('body') ?? root;
@@ -107,6 +126,9 @@ export async function crawlSite(start: string, { maxPages = 30, onProgress }: {
 
   function readPage(url: URL, html: string) {
     const root = parse(html, { comment: false });
+    // Removed up front — before images and links are read too, not just the text — so a
+    // "related products" thumbnail/link never gets mistaken for part of this page's own item.
+    stripRelated(root);
     const title = clean(root.querySelector('title')?.text ?? root.querySelector('h1')?.text ?? '');
     for (const anchor of root.querySelectorAll('a[href]')) {
       const href = anchor.getAttribute('href') ?? '';
