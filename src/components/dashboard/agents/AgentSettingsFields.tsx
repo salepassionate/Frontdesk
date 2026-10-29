@@ -18,7 +18,7 @@ export function AgentSettingsFields({ value, onChange }: { value: AgentSettings;
           {AGENT_ROLES.map(role => <option key={role.id} value={role.id}>{role.label}</option>)}
         </Select>
       </Field>
-      {value.agent_role === 'sales' && (
+      {value.agent_role !== 'support' && (
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Sales style" hint={SALES_STYLES.find(style => style.id === value.sales_style)?.hint}>
             <Select value={value.sales_style} onChange={set('sales_style')}>
