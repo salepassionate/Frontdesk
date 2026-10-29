@@ -104,6 +104,11 @@ Extract a structured draft from the pages below. Rules:
 - Use ONLY facts written on these pages. Never guess or invent. Leave a field "" (or 0 for numbers, [] for lists,
   false for booleans) when the site does not state it.
 - Keep the website's own language and wording (Amharic stays Amharic).
+- description: the item's own marketing copy/story as written on the page (what it is, what it's like, why it
+  matters — for a perfume this includes the scent story and the perfumer when named) — copy this closely rather
+  than condensing it into one line, since this is what the AI will read out loud or quote to a customer who asks
+  about it. Leave out lines already captured in their own fields above (price, size, brand, bedrooms, etc.) and
+  any "Related products" boilerplate. Up to about 1500 characters.
 - Decide per item whether it is a "listing" or a "product":
   * listings: one-of-a-kind, single-price units — a property, unit, car or plot. category is "For Sale" or
     "For Rent" when the site says so, otherwise a short type like "Apartment". price is the listing's full or
