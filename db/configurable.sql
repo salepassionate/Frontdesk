@@ -365,6 +365,9 @@ alter table businesses add column if not exists ai_api_key text not null default
 alter table businesses add column if not exists ai_provider text not null default 'gemini' check (ai_provider in ('gemini', 'openai'));
 alter table businesses add column if not exists ai_base_url text not null default '';
 alter table businesses add column if not exists chat_agent_id uuid references agents(id) on delete set null;
+-- When the cross-customer knowledge-learning job (AIReceptionist receptionist/knowledge_learning.py)
+-- last ran for this business — at most once a day, during the worker's own idle polling.
+alter table businesses add column if not exists knowledge_learned_at timestamptz;
 -- Per-shop tuning of the bot (history_turns, max_results, max_quantity, max_album, memory_after, assist_per_day);
 -- missing keys use bot.defaults below.
 alter table businesses add column if not exists bot_settings jsonb not null default '{}';
