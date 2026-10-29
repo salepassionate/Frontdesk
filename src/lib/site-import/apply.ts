@@ -56,8 +56,23 @@ function variantUnit(label: string): VariantUnit {
 }
 
 function productItem(product: DraftProduct, images: string[], captions: Record<string, string>) {
-  const details = [['Brand', product.brand], ['Concentration', product.concentration], ['Notes', product.notes]]
-    .filter(([, value]) => text(value, 200)).map(([key, value]) => ({ key, value: text(value, 200) }));
+  // Keys match db/catalog_schema.sql's attribute_definitions labels exactly (case-insensitive
+  // match, src/components/dashboard/catalog/attributes.ts) so the Fragrance Profile editor, the
+  // storefront and the AI all read these as real fields, not just free-text "Additional details".
+  const details = [
+    ['Brand', product.brand], ['Type', product.product_type], ['Inspired by', product.inspired_by],
+    ['Family', product.family], ['Concentration', product.concentration],
+  ].filter(([, value]) => text(value, 200)).map(([key, value]) => ({ key, value: text(value, 200) }));
+  // The pyramid (top/heart/base) only when the source gave one; otherwise the plain list under a
+  // generic "Notes" row — there's no single "Notes" attribute definition, by design, since forcing
+  // one would misrepresent the data as a pyramid the source never stated.
+  if (product.top_notes || product.heart_notes || product.base_notes) {
+    for (const [key, value] of [['Top notes', product.top_notes], ['Heart notes', product.heart_notes], ['Base notes', product.base_notes]]) {
+      if (text(value, 200)) details.push({ key, value: text(value, 200) });
+    }
+  } else if (text(product.notes, 200)) {
+    details.push({ key: 'Notes', value: text(product.notes, 200) });
+  }
   const prices = product.sizes.map(size => Number(size.price)).filter(amount => Number.isFinite(amount) && amount > 0);
   const lowest = prices.length ? Math.min(...prices) : 0;
   return parseItem({

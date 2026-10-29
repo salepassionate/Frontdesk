@@ -25,10 +25,24 @@ function resolve(options: GeminiOptions, missing: string) {
   return { apiKey, models };
 }
 
+// Reaching Gemini's own servers sometimes fails at the TCP/TLS level before any HTTP response
+// (seen in practice: "fetch failed" from a plain connect timeout, nothing to do with the API key
+// or rate limits) — one retry clears most of these instead of failing the whole import outright.
+async function fetchWithRetry(url: string, init: RequestInit, attempts = 3): Promise<Response> {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try { return await fetch(url, init); }
+    catch (error) {
+      if (attempt === attempts) throw error;
+      await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+    }
+  }
+  throw new Error('unreachable');
+}
+
 /** One generateContent call; moves on to the next model when this one is rate-limited or overloaded. */
 async function generate(request: Request, apiKey: string, models: string[], busy: string): Promise<Answer> {
   for (const model of models) {
-    const response = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
+    const response = await fetchWithRetry(`${API}/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
@@ -115,7 +129,7 @@ export async function generateWithTools(
 ): Promise<ToolStepResult> {
   const { apiKey, models } = resolve(options, 'Add GOOGLE_API_KEY (a free Google AI Studio key), or your own key in AI Agents.');
   for (const model of models) {
-    const response = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
+    const response = await fetchWithRetry(`${API}/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({

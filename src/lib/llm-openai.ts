@@ -25,7 +25,7 @@ async function complete(
   extra: Record<string, unknown> = {}, timeout = 60_000,
 ): Promise<{ message: ChatCompletionMessage; model: string; inputTokens: number; outputTokens: number }> {
   for (const model of models) {
-    const response = await fetch(`${baseUrl}/chat/completions`, {
+    const response = await fetchWithRetry(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({ model, messages, ...extra }),
@@ -47,6 +47,20 @@ async function complete(
 }
 
 const textOf = (content: MessageContent) => (typeof content === 'string' ? content : '');
+
+// Same defensive retry as gemini.ts's fetchWithRetry: a connection-level failure (DNS/TLS/timeout)
+// reaching the provider is not the same as the provider rejecting the request, and shouldn't fail
+// the whole call on the first blip.
+async function fetchWithRetry(url: string, init: RequestInit, attempts = 3): Promise<Response> {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try { return await fetch(url, init); }
+    catch (error) {
+      if (attempt === attempts) throw error;
+      await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+    }
+  }
+  throw new Error('unreachable');
+}
 
 /** The model's JSON answer to `prompt`, shaped like `schema` — asked for in the prompt itself
  * (not every OpenAI-compatible provider supports strict schema-constrained output), then parsed. */

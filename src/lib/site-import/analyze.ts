@@ -21,7 +21,13 @@ export type DraftListing = {
   photos: { image_id: string; caption: string }[]; source_url: string;
 };
 export type DraftProduct = {
-  title: string; brand: string; description: string; category: string; concentration: string; notes: string;
+  title: string; brand: string; description: string; category: string; concentration: string;
+  // Scent notes: filled as top_notes/heart_notes/base_notes only when the page itself breaks them
+  // into that pyramid; otherwise the plain list goes in `notes` (most retailers don't break it down
+  // db/catalog_schema.sql's attribute_definitions has dedicated top/heart/base fields, but forcing
+  // a split the source never stated would be inventing a fact).
+  notes: string; top_notes: string; heart_notes: string; base_notes: string;
+  product_type: string; inspired_by: string; family: string;
   in_stock: boolean; sizes: { label: string; price: number }[];
   photos: { image_id: string; caption: string }[]; source_url: string;
 };
@@ -63,13 +69,16 @@ const LISTING_SCHEMA = {
 const PRODUCT_SCHEMA = {
   type: 'OBJECT',
   properties: {
-    title: str, brand: str, description: str, category: str, concentration: str, notes: str,
+    title: str, brand: str, description: str, category: str, concentration: str,
+    notes: str, top_notes: str, heart_notes: str, base_notes: str,
+    product_type: str, inspired_by: str, family: str,
     in_stock: { type: 'BOOLEAN' },
     sizes: { type: 'ARRAY', items: { type: 'OBJECT', properties: { label: str, price: { type: 'NUMBER' } }, required: ['label', 'price'] } },
     photos: { type: 'ARRAY', items: { type: 'OBJECT', properties: { image_id: str, caption: str }, required: ['image_id', 'caption'] } },
     source_url: str,
   },
-  required: ['title', 'brand', 'description', 'category', 'concentration', 'notes', 'in_stock', 'sizes', 'photos', 'source_url'],
+  required: ['title', 'brand', 'description', 'category', 'concentration', 'notes', 'top_notes', 'heart_notes', 'base_notes',
+    'product_type', 'inspired_by', 'family', 'in_stock', 'sizes', 'photos', 'source_url'],
 };
 const OVERVIEW_SCHEMA = {
   type: 'OBJECT',
@@ -119,11 +128,26 @@ Extract a structured draft from the pages below. Rules:
   * products: retail goods sold by a chosen size or variant — perfumes, cosmetics, packaged goods, anything with
     a size/volume a buyer picks. brand is the maker (e.g. "Dior", "Nishane"), separate from the product's own
     name. category is what the site itself calls it (e.g. "Men", "Women", "Unisex", a product type). concentration
-    is EDP/EDT/Parfum/Cologne/Extrait/Attar/Oil when stated, else "". notes is the scent family or notes as
-    written (e.g. "Spicy, Oriental, Leathery"), else "". sizes: every distinct size/variant this exact product
-    comes in, each with its own price as a plain number (e.g. {label:"50ml", price:45000}); if the site shows
-    only one size and one price, that is still one entry. in_stock: false only when the page explicitly says
-    out of stock / sold out; true otherwise (most pages don't mention stock status, which means in stock).
+    is EDP/EDT/Parfum/Cologne/Extrait/Attar/Oil when stated, else "".
+    Scent notes: if the page itself breaks notes into a pyramid (words like "top/opening", "heart/middle",
+    "base/dry down"), put each tier in top_notes/heart_notes/base_notes and leave notes "". Otherwise — the
+    common case, one plain list like "Bergamot, Mandarin, Oud" with no tiers — put that whole list in notes and
+    leave top_notes/heart_notes/base_notes "". Never split an undifferentiated list into tiers yourself; that
+    would be guessing which note fades first, not reading it.
+    product_type: one of "Original designer", "Arabic", "Perfume oil", "Inspired-by", "Locally made", "Niche",
+    "Body mist", "Bakhoor / incense", "Gift set", "Other" — only when the page's own wording makes it clear, else
+    "". Check for "inspired by"/"our version of"/"alternative to"/"compare to" wording FIRST: that means
+    "Inspired-by", and inspired_by is the original fragrance it names — regardless of what the brand field says.
+    Never label a product "Original designer" when the page itself frames it as an alternative to another
+    fragrance; a real designer brand name alone isn't enough without checking for that wording.
+    family: 1-2 of "Fresh & citrus", "Aquatic & clean", "Woody & aromatic", "Oud & resinous", "Sweet & gourmand",
+    "Amber & spicy", "Floral & powdery", "Leather & smoky", "Musk", "Green" — only when the stated notes or
+    description clearly fit one, else "". This groups the scent for browsing; it is your read of the stated
+    notes, not a fact to find written on the page.
+    sizes: every distinct size/variant this exact product comes in, each with its own price as a plain number
+    (e.g. {label:"50ml", price:45000}); if the site shows only one size and one price, that is still one entry.
+    in_stock: false only when the page explicitly says out of stock / sold out; true otherwise (most pages don't
+    mention stock status, which means in stock).
   Ignore "Related products" / "You may also like" sections — those are teasers for OTHER pages, already covered
   when that other page is read on its own; repeating them here would create duplicates.
   photos: choose image ids from the IMAGES list that clearly show this item (use alt text, nearby text and

@@ -251,8 +251,13 @@ function Review({ run, draft, onImported, onRestart }: {
                       <Input value={product.brand} onChange={event => setProduct(index, { brand: event.target.value })} aria-label="Brand" placeholder="Brand" />
                     </div>
                     <div className="text-xs text-gray-400">
-                      {[product.category, product.concentration, product.notes, product.in_stock === false && 'Out of stock'].filter(Boolean).join(' · ')}
+                      {[product.category, product.concentration, product.product_type, product.family,
+                        product.notes || [product.top_notes, product.heart_notes, product.base_notes].filter(Boolean).join(' → '),
+                        product.in_stock === false && 'Out of stock'].filter(Boolean).join(' · ')}
                     </div>
+                    {product.inspired_by && (
+                      <p className="text-xs text-amber-300">Inspired by {product.inspired_by} — check this before approving; never sell it as the original.</p>
+                    )}
                     {product.description && <p className="line-clamp-2 text-xs text-muted">{product.description}</p>}
                     <div className="space-y-1.5">
                       {product.sizes.map((size, sizeIndex) => (
