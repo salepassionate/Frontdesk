@@ -7,14 +7,28 @@ import { query } from './db';
 // AIReceptionist's telegram worker answers the chats (scripts/telegram_worker.py).
 
 const API = 'https://api.telegram.org';
+// Reaching Telegram's own servers sometimes times out at the TCP/TLS level (seen in practice,
+// not every network path to api.telegram.org is equally fast) — one retry clears most of these
+// before we tell the owner their token is the problem, which it usually isn't.
+const MAX_ATTEMPTS = 3;
 
 async function call<T>(token: string, method: string, body: Record<string, unknown> = {}): Promise<T> {
-  const response = await fetch(`${API}/bot${token}/${method}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!data.ok) throw new HttpError(response.status === 401 || response.status === 404 ? 400 : 502, `Telegram: ${data.description ?? `HTTP ${response.status}`}`);
-  return data.result as T;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    let response: Response;
+    try {
+      response = await fetch(`${API}/bot${token}/${method}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000),
+      });
+    } catch {
+      if (attempt === MAX_ATTEMPTS) throw new HttpError(503, "Couldn't reach Telegram just now — check your connection and try again.");
+      await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+      continue;
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!data.ok) throw new HttpError(response.status === 401 || response.status === 404 ? 400 : 502, `Telegram: ${data.description ?? `HTTP ${response.status}`}`);
+    return data.result as T;
+  }
+  throw new HttpError(503, "Couldn't reach Telegram just now — check your connection and try again.");
 }
 
 /** Checks the token with Telegram (getMe) and saves it encrypted with the bot's username. */

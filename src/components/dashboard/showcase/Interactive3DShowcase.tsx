@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
   Sparkles,
-  Layers,
   Palette,
   RotateCw,
   Share2,
@@ -247,22 +246,12 @@ export function Interactive3DShowcase({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Top Header & Mode Tabs */}
+      {/* Mode tabs. The title/subtitle already show in the page header above (nav.ts) —
+          only the "Live" status is new information worth keeping here. */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand/20 text-brand-bright">
-              <Layers className="h-3.5 w-3.5" />
-            </span>
-            <h2 className="text-xl font-bold text-white">3D Showcase</h2>
-            <span className="rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-[10px] font-semibold text-brand-bright">
-              Live
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-gray-400">
-            An interactive 3D page customers can spin and explore — a shareable showroom for your storefront.
-          </p>
-        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-[10px] font-semibold text-brand-bright">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand-bright" /> Live
+        </span>
 
         <div className="flex items-center gap-2">
           <Button

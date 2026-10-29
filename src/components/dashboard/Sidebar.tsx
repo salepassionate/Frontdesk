@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronRight, LogOut, X } from 'lucide-react';
 import { api } from '@/lib/api';
-import { cn, initials } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { ROLE_LABELS } from '@/constants';
 import { isActive, resolveNav, type NavItem } from './nav';
 import { useDashboard } from './DashboardContext';
@@ -69,21 +69,15 @@ export function Sidebar() {
           <X className="h-5 w-5" />
         </button>
       </div>
+      {/* The business name is already shown by BrandMark above — this strip adds only what
+          that doesn't: plan tier and (for a team member) their role. */}
       {business && (
-        <div className="mx-4 mb-3 flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-800/80 p-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-night text-xs font-bold text-white">
-            {initials(business.name)}
+        <div className="mx-4 mb-3 flex items-center gap-1.5 px-1">
+          <span className={cn('rounded border px-1.5 text-[9px] font-bold tracking-wider',
+            business.plan === 'free' ? 'border-gray-500 text-gray-400' : 'border-brand text-brand-bright')}>
+            {business.plan.toUpperCase()} PLAN
           </span>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-semibold text-white">{business.name}</div>
-            <div className="mt-0.5 flex items-center gap-1.5">
-              <span className={cn('rounded border px-1.5 text-[9px] font-bold tracking-wider',
-                business.plan === 'free' ? 'border-gray-500 text-gray-400' : 'border-brand text-brand-bright')}>
-                {business.plan.toUpperCase()}
-              </span>
-              {business.role !== 'owner' && <span className="text-[10px] text-muted">{ROLE_LABELS[business.role]}</span>}
-            </div>
-          </div>
+          {business.role !== 'owner' && <span className="text-[10px] text-muted">· {ROLE_LABELS[business.role]}</span>}
         </div>
       )}
       <nav className="flex-1 space-y-5 overflow-y-auto px-4 pb-4">
