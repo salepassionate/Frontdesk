@@ -42,10 +42,17 @@ export function verifyTelegramLoginData(data: Record<string, string>, botToken: 
     const calculated = Buffer.from(hmac, 'hex');
     const expected = Buffer.from(checkHash, 'hex');
     if (calculated.length !== expected.length) return false;
-    return crypto.timingSafeEqual(calculated, expected);
+    if (!crypto.timingSafeEqual(calculated, expected)) return false;
   } catch {
     return false;
   }
+
+  // 5. Reject stale payloads — a valid signature never expires on its own, so without this a
+  // captured login URL (browser history, a proxy log, a shared link) could be replayed forever.
+  const authDate = Number(data.auth_date);
+  if (!Number.isFinite(authDate)) return false;
+  const ageSeconds = Date.now() / 1000 - authDate;
+  return ageSeconds >= 0 && ageSeconds <= 86400;
 }
 
 /**

@@ -68,7 +68,7 @@ export default function SignupPage() {
       {step === 1 ? (
         <div className="mt-7 space-y-4">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <TelegramButton label="Telegram" />
+            <TelegramButton />
             <GoogleButton label="Google" />
           </div>
           <div className="relative my-4 flex items-center justify-center">

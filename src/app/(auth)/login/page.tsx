@@ -51,7 +51,7 @@ function LoginForm() {
       )}
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <TelegramButton label="Telegram" />
+        <TelegramButton />
         <GoogleButton label="Google" />
       </div>
 
