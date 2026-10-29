@@ -1,7 +1,7 @@
 import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
 import { aiSettings } from '@/lib/ai-settings';
 import { query, transaction } from '@/lib/db';
-import { generateJson } from '@/lib/gemini';
+import { generateJson } from '@/lib/llm';
 import { placeholders } from '@/lib/message-text';
 
 // "Translate with AI" (Settings › Bot messages): translates the platform's English texts into
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     if (!language) throw new HttpError(400, 'Unknown language.');
 
     const ai = await aiSettings(business.id);
-    if (!ai.apiKey) throw new HttpError(400, 'No Google AI key is set up. Add your own key in AI Agents › Model & key, or ask the platform admin.');
+    if (!ai.apiKey) throw new HttpError(400, 'No AI key is set up. Add your own key in AI Agents › Model & key, or ask the platform admin.');
 
     // English defaults, minus the keys the owner already wrote by hand in this language.
     const source = await query<{ key: string; text: string }>(
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
         + 'Return a JSON array of {key, text}, one per message, with the same keys.\n\n'
         + JSON.stringify(chunk.map(row => ({ key: row.key, text: row.text })));
       const answer = await generateJson<{ key: string; text: string }[]>(prompt, SCHEMA, {
-        apiKey: ai.apiKey, models: ai.models, temperature: Math.min(ai.temperature ?? 0.2, 0.3),
+        provider: ai.provider, apiKey: ai.apiKey, baseUrl: ai.baseUrl, models: ai.models, temperature: Math.min(ai.temperature ?? 0.2, 0.3),
       });
       for (const row of chunk) {
         const text = answer.find(entry => entry?.key === row.key)?.text?.trim();

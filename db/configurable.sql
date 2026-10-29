@@ -357,8 +357,13 @@ create unique index if not exists bot_messages_business on bot_messages(business
 alter table agents add column if not exists llm_model text not null default '';
 alter table agents add column if not exists llm_fallbacks text[] not null default '{}';
 alter table agents add column if not exists temperature numeric(3,2) check (temperature is null or temperature between 0 and 1);
--- The shop's own Google AI key, encrypted with SECRETS_KEY. Empty = the platform's key.
+-- The shop's own AI key, encrypted with SECRETS_KEY. Empty = the platform's key.
 alter table businesses add column if not exists ai_api_key text not null default '';
+-- Which provider ai_api_key belongs to, and (for 'openai') which endpoint — 'gemini' (Google AI
+-- Studio) or 'openai' (OpenAI itself, or any OpenAI-compatible endpoint: Groq, DeepSeek,
+-- Together, a local Ollama). Only takes effect once the shop also has its own ai_api_key.
+alter table businesses add column if not exists ai_provider text not null default 'gemini' check (ai_provider in ('gemini', 'openai'));
+alter table businesses add column if not exists ai_base_url text not null default '';
 alter table businesses add column if not exists chat_agent_id uuid references agents(id) on delete set null;
 -- Per-shop tuning of the bot (history_turns, max_results, max_quantity, max_album, memory_after, assist_per_day);
 -- missing keys use bot.defaults below.
@@ -368,6 +373,8 @@ insert into system_settings (key, value) values
 	('llm.default_model', '"gemini-3.5-flash-lite"'),
 	('llm.fallback_models', '["gemini-3.1-flash-lite", "gemini-flash-latest"]'),
 	('llm.models', '["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3.5-flash", "gemini-3.1-pro-preview"]'),
+	('llm.provider', '"gemini"'),
+	('llm.base_url', '""'),
 	('bot.defaults', '{"history_turns": 16, "max_results": 3, "max_quantity": 10, "max_album": 6, "memory_after": 20, "assist_per_day": 200}')
 on conflict (key) do nothing;
 

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { aiSettings } from './ai-settings';
 import { query } from './db';
-import { generateWithTools } from './gemini';
+import { generateWithTools, type ChatMessage } from './llm';
 import {
   COPILOT_TOOL_DECLARATIONS,
   buildCopilotSystemPrompt,
@@ -52,12 +53,10 @@ export async function runCopilotTurn({
   };
 
   const system = buildCopilotSystemPrompt(ctx);
+  const ai = await aiSettings(businessId);
 
-  // 2. Format conversation history for Gemini
-  const contents: Record<string, unknown>[] = messages.map((m) => ({
-    role: m.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: m.content }],
-  }));
+  // 2. Provider-neutral conversation history (src/lib/llm-types.ts)
+  const chatMessages: ChatMessage[] = messages.map((m) => ({ role: m.role, content: m.content }));
 
   // Tool loop (up to 4 steps)
   let actionCard: ActionCardPayload | undefined;
@@ -65,31 +64,34 @@ export async function runCopilotTurn({
 
   for (let loop = 0; loop < 4; loop++) {
     const step = await generateWithTools({
-      contents,
+      messages: chatMessages,
       system,
-      tools: { functionDeclarations: COPILOT_TOOL_DECLARATIONS },
+      tools: COPILOT_TOOL_DECLARATIONS,
       temperature: 0.3,
+      provider: ai.provider, apiKey: ai.apiKey, baseUrl: ai.baseUrl, models: ai.models,
     });
 
     if (step.text) {
       finalReply = step.text;
     }
 
-    if (!step.functionCalls || step.functionCalls.length === 0) {
+    if (!step.toolCalls || step.toolCalls.length === 0) {
       // No more tools called, conversation step complete
       break;
     }
 
-    // Process tool calls
-    const toolCall = step.functionCalls[0];
+    // Process the first tool call; this turn's whole content (text + every tool call it made)
+    // goes into history so the provider sees exactly what it asked for.
+    const toolCall = step.toolCalls[0];
     const { name, args } = toolCall;
-
-    // Preserve Gemini's native model candidate content (with thoughtSignature/reasoning)
-    if (step.candidateContent) {
-      contents.push(step.candidateContent);
-    } else {
-      contents.push({ role: 'model', parts: [{ functionCall: { name, args } }] });
+    chatMessages.push({ role: 'assistant', content: step.text, toolCalls: step.toolCalls });
+    // A provider (OpenAI) that requires every tool_call to get a response before the next
+    // turn — any call beyond the first (we only ever act on one per turn) gets a stub reply.
+    for (const extra of step.toolCalls.slice(1)) {
+      chatMessages.push({ role: 'tool', toolCallId: extra.id, toolName: extra.name, content: JSON.stringify({ status: 'skipped', reason: 'One tool call is handled per turn.' }) });
     }
+    const respondTool = (response: unknown) =>
+      chatMessages.push({ role: 'tool', toolCallId: toolCall.id, toolName: toolCall.name, content: JSON.stringify(response) });
 
     // A. Read Tools
     if (name === 'today_revenue') {
@@ -99,7 +101,7 @@ export async function runCopilotTurn({
         [businessId],
       );
       const res = { revenue: Number(rev?.total || 0), paidBookings: Number(rev?.count || 0) };
-      contents.push({ role: 'user', parts: [{ functionResponse: { name, response: res } }] });
+      respondTool(res);
       continue;
     }
 
@@ -117,7 +119,7 @@ export async function runCopilotTurn({
          order by scheduled_at asc limit $2`,
         [businessId, limit],
       );
-      contents.push({ role: 'user', parts: [{ functionResponse: { name, response: { appointments: rows } } }] });
+      respondTool({ appointments: rows });
       continue;
     }
 
@@ -134,7 +136,7 @@ export async function runCopilotTurn({
          from services where business_id = $1 and is_active = true order by name`,
         [businessId],
       );
-      contents.push({ role: 'user', parts: [{ functionResponse: { name, response: { services: rows } } }] });
+      respondTool({ services: rows });
       continue;
     }
 
@@ -154,7 +156,7 @@ export async function runCopilotTurn({
          from agents where business_id = $1 and is_active = true limit 1`,
         [businessId],
       );
-      contents.push({ role: 'user', parts: [{ functionResponse: { name, response: { agent: agent || null } } }] });
+      respondTool({ agent: agent || null });
       continue;
     }
 
@@ -163,7 +165,7 @@ export async function runCopilotTurn({
         `select id, title, category, content from business_knowledge where business_id = $1 and is_active = true`,
         [businessId],
       );
-      contents.push({ role: 'user', parts: [{ functionResponse: { name, response: { items: rows } } }] });
+      respondTool({ items: rows });
       continue;
     }
 
@@ -176,7 +178,7 @@ export async function runCopilotTurn({
          limit 10`,
         [businessId, q],
       );
-      contents.push({ role: 'user', parts: [{ functionResponse: { name, response: { items: rows } } }] });
+      respondTool({ items: rows });
       continue;
     }
 
@@ -195,7 +197,7 @@ export async function runCopilotTurn({
         shortDescriptionsCount: withoutDescriptions.length,
         shortDescriptions: withoutDescriptions.map((s) => ({ id: s.id, name: s.name })),
       };
-      contents.push({ role: 'user', parts: [{ functionResponse: { name, response: gaps } }] });
+      respondTool(gaps);
       continue;
     }
 
@@ -219,10 +221,7 @@ export async function runCopilotTurn({
         createdAt: new Date().toISOString(),
       };
 
-      contents.push({
-        role: 'user',
-        parts: [{ functionResponse: { name, response: { status: 'action_card_generated', approved: false } } }],
-      });
+      respondTool({ status: 'action_card_generated', approved: false });
       continue;
     }
 
@@ -243,10 +242,7 @@ export async function runCopilotTurn({
         createdAt: new Date().toISOString(),
       };
 
-      contents.push({
-        role: 'user',
-        parts: [{ functionResponse: { name, response: { status: 'action_card_generated', approved: false } } }],
-      });
+      respondTool({ status: 'action_card_generated', approved: false });
       continue;
     }
 
@@ -268,10 +264,7 @@ export async function runCopilotTurn({
         createdAt: new Date().toISOString(),
       };
 
-      contents.push({
-        role: 'user',
-        parts: [{ functionResponse: { name, response: { status: 'action_card_generated', approved: false } } }],
-      });
+      respondTool({ status: 'action_card_generated', approved: false });
       continue;
     }
 
@@ -292,10 +285,7 @@ export async function runCopilotTurn({
         createdAt: new Date().toISOString(),
       };
 
-      contents.push({
-        role: 'user',
-        parts: [{ functionResponse: { name, response: { status: 'action_card_generated', approved: false } } }],
-      });
+      respondTool({ status: 'action_card_generated', approved: false });
       continue;
     }
 
@@ -330,17 +320,7 @@ export async function runCopilotTurn({
         createdAt: new Date().toISOString(),
       };
 
-      contents.push({
-        role: 'user',
-        parts: [
-          {
-            functionResponse: {
-              name,
-              response: { status: 'action_card_generated', previewImageUrl: generatedImageUrl },
-            },
-          },
-        ],
-      });
+      respondTool({ status: 'action_card_generated', previewImageUrl: generatedImageUrl });
       continue;
     }
 
@@ -370,17 +350,7 @@ export async function runCopilotTurn({
         createdAt: new Date().toISOString(),
       };
 
-      contents.push({
-        role: 'user',
-        parts: [
-          {
-            functionResponse: {
-              name,
-              response: { status: 'action_card_generated', updatedCount: updates.length },
-            },
-          },
-        ],
-      });
+      respondTool({ status: 'action_card_generated', updatedCount: updates.length });
       continue;
     }
 
@@ -407,17 +377,7 @@ export async function runCopilotTurn({
         createdAt: new Date().toISOString(),
       };
 
-      contents.push({
-        role: 'user',
-        parts: [
-          {
-            functionResponse: {
-              name,
-              response: { status: 'action_card_generated', previewLink: '/dashboard/showcase' },
-            },
-          },
-        ],
-      });
+      respondTool({ status: 'action_card_generated', previewLink: '/dashboard/showcase' });
       continue;
     }
 
@@ -444,18 +404,12 @@ export async function runCopilotTurn({
         createdAt: new Date().toISOString(),
       };
 
-      contents.push({
-        role: 'user',
-        parts: [{ functionResponse: { name, response: { status: 'action_card_generated', readyForHiggsfield: true } } }],
-      });
+      respondTool({ status: 'action_card_generated', readyForHiggsfield: true });
       continue;
     }
 
     // Default fallback if an unhandled tool was requested
-    contents.push({
-      role: 'user',
-      parts: [{ functionResponse: { name, response: { status: 'not_implemented' } } }],
-    });
+    respondTool({ status: 'not_implemented' });
   }
 
   return { reply: finalReply || 'How can I assist you with your business today?', actionCard };

@@ -1,4 +1,4 @@
-import { generateJson } from '../gemini';
+import { generateJson } from '../llm';
 import type { CrawlResult, CrawledPage } from './crawl';
 
 // Server-only. Turns the crawled pages into a draft the owner reviews before

@@ -1,10 +1,14 @@
 import { decryptSecret } from './crypto';
 import { query } from './db';
 import { DEFAULT_MODEL } from './gemini';
+import type { LlmProvider } from './llm-types';
 
-// Server-only. Which key, models and creativity the AI uses for a business
-// (db/configurable.sql section 6): the shop's own settings first, then the
-// platform's (system_settings), then the environment.
+// Server-only. Which provider, key, models and creativity the AI uses for a business
+// (db/configurable.sql section 6 + db/migrations/2026-10-29-llm-provider.sql): the shop's own
+// settings first, then the platform's (system_settings), then the environment (Gemini only).
+
+const PROVIDERS: LlmProvider[] = ['gemini', 'openai'];
+const isProvider = (value: unknown): value is LlmProvider => PROVIDERS.includes(value as LlmProvider);
 
 export const BOT_SETTING_BOUNDS = {
   history_turns: { min: 4, max: 40, label: 'Messages the AI remembers' },
@@ -61,33 +65,45 @@ export async function chatAgent(businessId: string) {
   return agent ?? null;
 }
 
-/** Key, models ([primary, ...fallbacks]) and creativity for the business's AI calls. */
+/** Provider, key, models ([primary, ...fallbacks]), base URL and creativity for the business's
+ * AI calls. A business's own provider/key/base_url win when set; otherwise the platform's. */
 export async function aiSettings(businessId: string) {
-  const [[business], agent, defaultModel, fallbackModels] = await Promise.all([
-    query<{ ai_api_key: string }>('select ai_api_key from businesses where id = $1', [businessId]),
+  const [[business], agent, defaultModel, fallbackModels, platformProvider, platformBaseUrl] = await Promise.all([
+    query<{ ai_api_key: string; ai_provider: string; ai_base_url: string }>(
+      'select ai_api_key, ai_provider, ai_base_url from businesses where id = $1', [businessId],
+    ),
     chatAgent(businessId),
     platformSetting<string>('llm.default_model'),
     platformSetting<unknown>('llm.fallback_models'),
+    platformSetting<string>('llm.provider'),
+    platformSetting<string>('llm.base_url'),
   ]);
   let apiKey = '';
   try { apiKey = decryptSecret(business?.ai_api_key ?? ''); } catch { apiKey = ''; }
+  const hasOwnKey = Boolean(apiKey);
+  const provider = (hasOwnKey && isProvider(business?.ai_provider) ? business.ai_provider : null)
+    ?? (isProvider(platformProvider) ? platformProvider : null) ?? 'gemini';
+  const baseUrl = (hasOwnKey ? business?.ai_base_url : '') || platformBaseUrl || '';
   const primary = agent?.llm_model || (typeof defaultModel === 'string' && defaultModel) || process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
   const platformFallbacks = strings(fallbackModels);
   const fallbacks = agent?.llm_fallbacks.length ? agent.llm_fallbacks : platformFallbacks.length ? platformFallbacks : HARD_FALLBACKS;
   return {
-    apiKey: apiKey || process.env.GOOGLE_API_KEY?.trim() || '',
+    provider, baseUrl,
+    apiKey: apiKey || (provider === 'gemini' ? process.env.GOOGLE_API_KEY?.trim() : process.env.OPENAI_API_KEY?.trim()) || '',
     models: [...new Set([primary, ...fallbacks])],
     temperature: agent?.temperature ?? null,
   };
 }
 
-/** Everything the admin System page edits: the platform's models and bot defaults. */
+/** Everything the admin System page edits: the platform's provider/models and bot defaults. */
 export async function platformAiSettings() {
-  const [model, fallbacks, models, defaults] = await Promise.all([
+  const [model, fallbacks, models, defaults, provider, baseUrl] = await Promise.all([
     platformSetting<string>('llm.default_model'), platformSetting<unknown>('llm.fallback_models'),
     platformSetting<unknown>('llm.models'), botDefaults(),
+    platformSetting<string>('llm.provider'), platformSetting<string>('llm.base_url'),
   ]);
   return {
+    provider: isProvider(provider) ? provider : 'gemini', base_url: baseUrl || '',
     default_model: typeof model === 'string' && model ? model : DEFAULT_MODEL,
     fallback_models: strings(fallbacks), models: strings(models), bot_defaults: defaults, bounds: BOT_SETTING_BOUNDS,
   };

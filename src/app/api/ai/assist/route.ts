@@ -6,7 +6,7 @@ import {
 import { aiSettings, botDefaults } from '@/lib/ai-settings';
 import { listAttributes } from '@/lib/attributes';
 import { query } from '@/lib/db';
-import { generateText } from '@/lib/gemini';
+import { generateText } from '@/lib/llm';
 import { readImage } from '@/lib/uploads';
 
 // The dashboard's AI assistant (the sparkle buttons): drafts a product description, product
@@ -15,7 +15,7 @@ import { readImage } from '@/lib/uploads';
 // counts against the shop's assist_per_day (ai_usage_daily.assist_calls).
 
 function friendly(message: string) {
-  if (/api key|API_KEY|permission|PERMISSION_DENIED|unauthenticated/i.test(message)) return 'Google did not accept the AI key. Check it in AI Agents › Model & key.';
+  if (/api key|API_KEY|permission|PERMISSION_DENIED|unauthenticated|unauthorized/i.test(message)) return 'The AI provider did not accept the key. Check it in AI Agents › Model & key.';
   if (/quota|rate limit|busy/i.test(message)) return 'The AI is busy right now. Try again in a minute.';
   if (/timeout|aborted|fetch failed/i.test(message)) return 'Could not reach the AI. Check the internet connection and try again.';
   return message.slice(0, 200) || 'The AI could not answer. Try again.';
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     catch (error) { throw error instanceof AssistError ? new HttpError(error.status, error.message) : error; }
 
     const settings = await aiSettings(business.id);
-    if (!settings.apiKey) throw new HttpError(503, 'The AI assistant is not set up. Add your Google AI key in AI Agents › Model & key, or ask the platform admin.');
+    if (!settings.apiKey) throw new HttpError(503, 'The AI assistant is not set up. Add your AI key in AI Agents › Model & key, or ask the platform admin.');
 
     const limit = dailyLimit(shop.bot_settings, (await botDefaults()).assist_per_day);
     const [usage] = await query<{ used: number }>('select coalesce(sum(assist_calls), 0)::int as used from ai_usage_daily where business_id = $1 and day = current_date', [business.id]);
@@ -82,7 +82,8 @@ export async function POST(request: Request) {
     try {
       answer = await generateText({
         system: SYSTEM_PROMPT, prompt: built.prompt, images, maxOutputTokens: built.maxOutputTokens,
-        apiKey: settings.apiKey, models: settings.models, temperature: Math.min(settings.temperature ?? 0.4, input.task === 'product_fields' ? 0.2 : 0.7),
+        provider: settings.provider, apiKey: settings.apiKey, baseUrl: settings.baseUrl, models: settings.models,
+        temperature: Math.min(settings.temperature ?? 0.4, input.task === 'product_fields' ? 0.2 : 0.7),
       });
     } catch (error) {
       await query('select ai_usage_assist($1, 0, 0)', [business.id]); // a failed attempt still counts, so a bad key cannot be hammered

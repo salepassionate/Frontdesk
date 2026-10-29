@@ -1,5 +1,6 @@
 import { HttpError, fail, ok, readJson, requireBusiness, requireUser } from '@/lib/api-server';
-import { describeImage } from '@/lib/gemini';
+import { aiSettings } from '@/lib/ai-settings';
+import { describeImage } from '@/lib/llm';
 import { readImage } from '@/lib/uploads';
 
 /**
@@ -9,7 +10,7 @@ import { readImage } from '@/lib/uploads';
  */
 export async function POST(request: Request) {
   try {
-    await requireBusiness(await requireUser());
+    const business = await requireBusiness(await requireUser());
     const body = await readJson(request);
     const name = String(body.image ?? '').replace(/^\/uploads\//, '');
     const image = await readImage(name);
@@ -23,7 +24,9 @@ export async function POST(request: Request) {
       'Do not guess sizes, prices, locations or anything not visible. Reply with the caption only.',
     ].filter(Boolean).join(' ');
     try {
-      return ok({ caption: (await describeImage(prompt, image)).slice(0, 300) });
+      const ai = await aiSettings(business.id);
+      const caption = await describeImage(prompt, image, { provider: ai.provider, apiKey: ai.apiKey, baseUrl: ai.baseUrl, models: ai.models });
+      return ok({ caption: caption.slice(0, 300) });
     } catch (error) {
       throw new HttpError(400, error instanceof Error ? error.message : 'Could not suggest a caption.');
     }

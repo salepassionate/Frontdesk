@@ -1,11 +1,14 @@
 import { HttpError, fail, ok, readJson, requireAdmin } from '@/lib/api-server';
 import { BOT_SETTING_BOUNDS, BOT_SETTING_KEYS, platformAiSettings } from '@/lib/ai-settings';
 import { transaction } from '@/lib/db';
+import type { LlmProvider } from '@/lib/llm-types';
 
-// Admin › System: the platform's AI models and bot defaults (system_settings).
-// Shops can override the models per agent and the bot values in their own settings.
+// Admin › System: the platform's AI provider, models and bot defaults (system_settings).
+// Shops can override the provider/key per shop, the model per agent, and the bot values
+// in their own settings.
 
 const MODEL_NAME = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,79}$/;
+const PROVIDERS: LlmProvider[] = ['gemini', 'openai'];
 
 function modelList(value: unknown, label: string, max: number) {
   if (!Array.isArray(value)) throw new HttpError(400, `${label} must be a list.`);
@@ -29,6 +32,16 @@ export async function PATCH(request: Request) {
     const body = await readJson(request);
     const writes: [string, unknown][] = [];
 
+    if (body.provider !== undefined) {
+      const value = String(body.provider ?? '');
+      if (!PROVIDERS.includes(value as LlmProvider)) throw new HttpError(400, `Provider must be one of: ${PROVIDERS.join(', ')}.`);
+      writes.push(['llm.provider', value]);
+    }
+    if (body.base_url !== undefined) {
+      const raw = String(body.base_url ?? '').trim();
+      if (raw && !/^https?:\/\/.+/.test(raw)) throw new HttpError(400, 'Enter a full URL, e.g. https://api.groq.com/openai/v1');
+      writes.push(['llm.base_url', raw]);
+    }
     if (body.default_model !== undefined) {
       const model = String(body.default_model ?? '').trim();
       if (!MODEL_NAME.test(model)) throw new HttpError(400, 'Enter the default model, e.g. gemini-3.5-flash-lite.');

@@ -1,5 +1,5 @@
 import { query } from '../db';
-import { generateJson } from '../gemini';
+import { generateJson } from '../llm';
 import type { AttributeRow } from '../attributes';
 import type { ChannelPost } from './read';
 

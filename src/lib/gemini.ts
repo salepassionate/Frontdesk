@@ -1,7 +1,9 @@
-// Server-only. Gemini (Google AI Studio) for importing websites, drafting photo
-// captions and the dashboard's AI assistant. Callers may pass the shop's own key,
-// model list and creativity (src/lib/ai-settings.ts); without them the platform's
-// GOOGLE_API_KEY and GEMINI_MODEL are used, as before.
+// Server-only. The Gemini (Google AI Studio) provider adapter — one of possibly several
+// (src/lib/llm-openai.ts is the other); src/lib/llm.ts dispatches between them by the business's
+// chosen provider (src/lib/ai-settings.ts). Call this module directly only for Gemini-specific
+// needs (geminiConfigured, DEFAULT_MODEL); everything else should go through '@/lib/llm'.
+
+import type { ChatMessage, FunctionDeclaration, LlmOptions, ToolCall, ToolStepResult } from './llm-types';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 
@@ -9,13 +11,7 @@ export const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 export const geminiConfigured = () => Boolean(process.env.GOOGLE_API_KEY?.trim());
 
-export type GeminiOptions = {
-  apiKey?: string;
-  /** Primary model first, then the ones to try when it is busy (429 / 503). */
-  models?: string[];
-  /** 0 (precise) … 1 (creative). */
-  temperature?: number | null;
-};
+export type GeminiOptions = LlmOptions;
 
 type Part = { text?: string; inline_data?: { mime_type: string; data: string } };
 type Request = { parts: Part[]; system?: string; config: Record<string, unknown>; timeout: number };
@@ -94,23 +90,38 @@ export async function generateText(
   return { text: answer.text.trim(), inputTokens: answer.inputTokens, outputTokens: answer.outputTokens, model: answer.model };
 }
 
-export type FunctionDeclaration = { name: string; description: string; parameters: Record<string, unknown> };
-export type ToolCall = { name: string; args: Record<string, unknown> };
+/** Neutral ChatMessage[] -> Gemini's own `contents` wire shape. Gemini has no per-call id of its
+ * own (unlike OpenAI): a `tool` message's result is matched back to the model purely by function
+ * name, so the synthesized `toolCallId` in our neutral shape is simply ignored here. */
+function toGeminiContents(messages: ChatMessage[]): Record<string, unknown>[] {
+  return messages.map(message => {
+    if (message.role === 'user') return { role: 'user', parts: [{ text: message.content }] };
+    if (message.role === 'tool') {
+      let response: unknown;
+      try { response = JSON.parse(message.content); } catch { response = { result: message.content }; }
+      return { role: 'user', parts: [{ functionResponse: { name: message.toolName, response } }] };
+    }
+    const parts: Record<string, unknown>[] = [];
+    if (message.content) parts.push({ text: message.content });
+    for (const call of message.toolCalls ?? []) parts.push({ functionCall: { name: call.name, args: call.args } });
+    return { role: 'model', parts };
+  });
+}
 
-/** One step of the owner assistant's agent loop: the model answers in text, or asks for tools. */
+/** One step of a tool-calling conversation: the model answers in text, or asks for tools. */
 export async function generateWithTools(
-  { contents, tools, system, maxOutputTokens = 2_000, ...options }:
-  { contents: unknown[]; tools: { functionDeclarations: FunctionDeclaration[] }; system?: string; maxOutputTokens?: number } & GeminiOptions,
-) {
+  { messages, tools, system, maxOutputTokens = 2_000, ...options }:
+  { messages: ChatMessage[]; tools: FunctionDeclaration[]; system?: string; maxOutputTokens?: number } & LlmOptions,
+): Promise<ToolStepResult> {
   const { apiKey, models } = resolve(options, 'Add GOOGLE_API_KEY (a free Google AI Studio key), or your own key in AI Agents.');
   for (const model of models) {
     const response = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
-        contents,
+        contents: toGeminiContents(messages),
         ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
-        tools,
+        tools: { functionDeclarations: tools },
         generationConfig: { temperature: options.temperature ?? 0.3, maxOutputTokens },
       }),
       signal: AbortSignal.timeout(60_000),
@@ -122,12 +133,11 @@ export async function generateWithTools(
     }
     const parts = (body?.candidates?.[0]?.content?.parts ?? []) as { text?: string; functionCall?: { name?: unknown; args?: unknown } }[];
     const text = parts.map(part => part.text ?? '').join('');
-    const functionCalls: ToolCall[] = parts
+    const toolCalls: ToolCall[] = parts
       .filter(part => part.functionCall && typeof part.functionCall.name === 'string')
-      .map(part => ({ name: String(part.functionCall!.name), args: (part.functionCall!.args ?? {}) as Record<string, unknown> }));
+      .map((part, index) => ({ id: `${part.functionCall!.name}-${index}`, name: String(part.functionCall!.name), args: (part.functionCall!.args ?? {}) as Record<string, unknown> }));
     return {
-      text, functionCalls, model,
-      candidateContent: body?.candidates?.[0]?.content,
+      text, toolCalls, model,
       inputTokens: Number(body?.usageMetadata?.promptTokenCount ?? 0),
       outputTokens: Number(body?.usageMetadata?.candidatesTokenCount ?? 0) + Number(body?.usageMetadata?.thoughtsTokenCount ?? 0),
     };

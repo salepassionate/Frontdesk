@@ -16,12 +16,16 @@ import type { Agent } from './types';
 // answers on Telegram. The key is write-only: the server only returns its last 4 characters.
 
 export type AiSettings = {
-  has_key: boolean; key_hint: string; chat_agent_id: string | null; models: string[];
+  has_key: boolean; key_hint: string; provider: string; base_url: string; chat_agent_id: string | null; models: string[];
   bot_settings: Record<string, number>; defaults: Record<string, number>;
   bounds: Record<string, { min: number; max: number; label: string }>;
 };
 
 const OTHER = '__other__';
+const PROVIDERS = [
+  { value: 'gemini', label: 'Google Gemini' },
+  { value: 'openai', label: 'OpenAI (or an OpenAI-compatible endpoint)' },
+];
 
 export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => void }) {
   const toast = useToast();
@@ -35,13 +39,19 @@ export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => 
   const [temperature, setTemperature] = useState<number | null>(agent.temperature);
   const [newKey, setNewKey] = useState('');
   const [removeKey, setRemoveKey] = useState(false);
+  const [provider, setProvider] = useState('gemini');
+  const [baseUrl, setBaseUrl] = useState('');
   const [chatAgent, setChatAgent] = useState('');
   const [busy, setBusy] = useState<'' | 'save' | 'test'>('');
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     Promise.all([api<AiSettings>('/api/settings/ai'), api<{ agents: { id: string; name: string; is_active: boolean }[] }>('/api/agents')])
-      .then(([loaded, list]) => { setSettings(loaded); setOtherMode(Boolean(agent.llm_model) && !loaded.models.includes(agent.llm_model)); setChatAgent(loaded.chat_agent_id ?? ''); setAgents(list.agents); })
+      .then(([loaded, list]) => {
+        setSettings(loaded); setOtherMode(Boolean(agent.llm_model) && !loaded.models.includes(agent.llm_model));
+        setChatAgent(loaded.chat_agent_id ?? ''); setAgents(list.agents);
+        setProvider(loaded.provider || 'gemini'); setBaseUrl(loaded.base_url || '');
+      })
       .catch(issue => toast.error(errorMessage(issue)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast]);
@@ -66,7 +76,7 @@ export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => 
     setBusy('test'); setResult(null);
     try {
       const answer = await api<{ ok: boolean; latency_ms?: number; model?: string; error?: string }>('/api/ai/test', {
-        method: 'POST', body: { model: chosenModel.trim() || undefined, fallbacks, apiKey: newKey.trim() || undefined },
+        method: 'POST', body: { model: chosenModel.trim() || undefined, fallbacks, apiKey: newKey.trim() || undefined, provider, baseUrl: baseUrl.trim() || undefined },
       });
       setResult(answer.ok
         ? { ok: true, text: `Works — ${answer.model} answered in ${((answer.latency_ms ?? 0) / 1000).toFixed(1)} s.` }
@@ -80,7 +90,9 @@ export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => 
     try {
       await api(`/api/agents/${agent.id}`, { method: 'PATCH', body: { llm_model: chosenModel.trim(), llm_fallbacks: fallbacks, temperature } });
       const keyChange = newKey.trim() ? { ai_api_key: newKey.trim() } : removeKey ? { ai_api_key: '' } : {};
-      const saved = await api<AiSettings>('/api/settings/ai', { method: 'PATCH', body: { chat_agent_id: chatAgent || null, ...keyChange } });
+      const saved = await api<AiSettings>('/api/settings/ai', {
+        method: 'PATCH', body: { chat_agent_id: chatAgent || null, ai_provider: provider, ai_base_url: baseUrl.trim(), ...keyChange },
+      });
       setSettings(saved); setNewKey(''); setRemoveKey(false); setReplacing(false);
       toast.success('Model & key saved');
       onSaved();
@@ -93,7 +105,7 @@ export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => 
 
   return (
     <Card className="pb-5">
-      <CardHeader icon={Cpu} title="Model & key" subtitle="Which AI answers, how creative it is, and whose Google account pays for it" />
+      <CardHeader icon={Cpu} title="Model & key" subtitle="Which AI answers, how creative it is, and whose account pays for it" />
       <div className="space-y-4 px-5 pt-5">
         <Field label="Which agent answers on Telegram" hint="Your Telegram bot uses this agent's personality, model and creativity.">
           <Select value={chatAgent} onChange={event => setChatAgent(event.target.value)}>
@@ -111,8 +123,8 @@ export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => 
             </Select>
           </Field>
           {selected === OTHER && (
-            <Field label="Model name" hint="Exactly as Google names it, e.g. gemini-3.5-flash">
-              <Input value={model} onChange={event => setModel(event.target.value)} maxLength={80} placeholder="gemini-…" />
+            <Field label="Model name" hint="Exactly as the provider names it, e.g. gemini-3.5-flash or gpt-4o-mini">
+              <Input value={model} onChange={event => setModel(event.target.value)} maxLength={80} placeholder="gemini-… or gpt-…" />
             </Field>
           )}
         </div>
@@ -152,8 +164,20 @@ export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => 
           <div className="flex justify-between text-[11px] text-muted"><span>Precise</span><span>Creative</span></div>
         </div>
 
-        <div className="rounded-field border border-ink-700 bg-ink-900/40 p-4">
-          <div className="mb-2 flex items-center gap-2 text-xs font-medium text-gray-300"><KeyRound className="h-3.5 w-3.5" /> Your own Google AI key</div>
+        <div className="rounded-field border border-ink-700 bg-ink-900/40 p-4 space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-gray-300"><KeyRound className="h-3.5 w-3.5" /> Your own AI provider &amp; key</div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Provider">
+              <Select value={provider} onChange={event => setProvider(event.target.value)}>
+                {PROVIDERS.map(entry => <option key={entry.value} value={entry.value}>{entry.label}</option>)}
+              </Select>
+            </Field>
+            {provider === 'openai' && (
+              <Field label="Endpoint (optional)" hint="Leave empty for OpenAI itself — or point this at Groq, DeepSeek, Together, a local Ollama, etc.">
+                <Input value={baseUrl} onChange={event => setBaseUrl(event.target.value)} placeholder="https://api.openai.com/v1" maxLength={200} />
+              </Field>
+            )}
+          </div>
           {showKey ? (
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <span className="text-green-400">Using your own key ••••{settings.key_hint}</span>
@@ -168,11 +192,11 @@ export function ModelKeyCard({ agent, onSaved }: { agent: Agent; onSaved: () => 
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <Input type="password" autoComplete="off" value={newKey} onChange={event => setNewKey(event.target.value)} className="max-w-md"
-                placeholder="Paste a key from Google AI Studio (AIza…)" maxLength={200} />
+                placeholder={provider === 'openai' ? 'Paste your OpenAI-compatible API key (sk-…)' : 'Paste a key from Google AI Studio (AIza…)'} maxLength={200} />
               {replacing && <Button type="button" variant="ghost" size="sm" onClick={() => { setReplacing(false); setNewKey(''); }}>Cancel</Button>}
             </div>
           )}
-          <p className="mt-2 text-xs text-muted">Your AI usage is then billed to your own Google account, not the platform. {!settings.has_key && !newKey && 'Without a key, the platform key is used.'}</p>
+          <p className="text-xs text-muted">Your AI usage is then billed to your own account, not the platform. {!settings.has_key && !newKey && 'Without a key, the platform default is used.'}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
