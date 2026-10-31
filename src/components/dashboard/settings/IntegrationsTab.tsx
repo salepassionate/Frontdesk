@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, type FormEvent } from 'react';
-import { Video, Key, Sparkles, Volume2, ShieldCheck, ExternalLink, Save } from 'lucide-react';
+import { Key, Volume2, ShieldCheck, ExternalLink, Save } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Field, Input, Select } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
@@ -69,32 +69,9 @@ export function IntegrationsTab() {
 
   return (
     <form onSubmit={save} className="space-y-6">
-      {/* 1. Higgsfield AI Video Generation */}
-      <Card className="pb-5">
-        <CardHeader
-          icon={Video}
-          title="Higgsfield AI Video Generation"
-          subtitle="Generate cinematic 4K promotional product and service videos"
-        />
-        <div className="px-5 pt-4 space-y-4">
-          <p className="text-xs text-gray-400">
-            Provide your Higgsfield API key so Jarvis and your AI agents can render cinematic video previews of your
-            catalog offerings, showcase new arrivals, and broadcast to Telegram and storefronts.
-          </p>
-          <Field label="Higgsfield API Key">
-            <Input
-              type="password"
-              value={form.higgsfield_api_key}
-              onChange={(e) => setForm({ ...form, higgsfield_api_key: e.target.value })}
-              placeholder="hf_live_..."
-            />
-          </Field>
-          <div className="flex items-center gap-2 text-xs text-cyan-400">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Jarvis will generate cinematic camera prompts tailored for Higgsfield</span>
-          </div>
-        </div>
-      </Card>
+      {/* Higgsfield AI video generation: hidden for the v1 fragrance launch (not something a perfume
+          shop owner needs at setup - the 3D Showcase/storefront pages it feeds are hidden too). The
+          higgsfield_api_key field and its API route still work if a value is already saved. */}
 
       {/* 2. Custom Google Gemini Key Override */}
       <Card className="pb-5">

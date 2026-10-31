@@ -56,8 +56,13 @@ export function SettingsView() {
   const [tab, setTab] = useState<Tab>('profile');
   const [error, setError] = useState('');
   // Chapa keys, the bot token and the owner's alerts are the owner's (the API refuses others too).
-  const role = useDashboard().business?.role;
+  const business = useDashboard().business;
+  const role = business?.role;
   const owner = role === 'owner';
+  // v1 fragrance launch: these tabs configure things that don't apply yet (Product fields re-defines the
+  // built-in scent schema, Menu/Branding/Customer stages/Bot messages tune pages that are themselves
+  // hidden for this industry - see db/menu.sql). Re-enable per tab once a fragrance shop actually needs it.
+  const simplifiedStaffTabs = business?.industry_id === 'fragrance';
 
   useEffect(() => {
     api<Settings>('/api/settings').then(setSettings).catch(issue => setError(errorMessage(issue)));
@@ -67,10 +72,10 @@ export function SettingsView() {
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get('tab');
     const shared: Tab[] = ['profile', 'hours', 'telegram', 'knowledge', 'integrations'];
-    const staff: Tab[] = ['modules', 'messages', 'stages', 'fields', 'menu', 'branding'];
+    const staff: Tab[] = simplifiedStaffTabs ? ['modules'] : ['modules', 'messages', 'stages', 'fields', 'menu', 'branding'];
     const allowed = [...shared, ...(owner ? (['chapa'] as Tab[]) : []), ...(role === 'owner' || role === 'manager' ? staff : [])];
     if (wanted && (allowed as string[]).includes(wanted)) setTab(wanted as Tab);
-  }, [owner, role]);
+  }, [owner, role, simplifiedStaffTabs]);
 
   if (error) return <Card className="p-6 text-sm text-red-400">{error}</Card>;
   if (!settings) return <PageSkeleton />;
@@ -101,11 +106,13 @@ export function SettingsView() {
         { id: 'integrations', label: <TabLabel icon={Bot}>AI & Integrations</TabLabel> },
         ...(role === 'owner' || role === 'manager' ? [
           { id: 'modules' as const, label: <TabLabel icon={Puzzle}>Modules</TabLabel> },
+          ...(simplifiedStaffTabs ? [] : [
           { id: 'messages' as const, label: <TabLabel icon={MessageCircle}>Bot messages</TabLabel> },
           { id: 'stages' as const, label: <TabLabel icon={Compass}>Customer stages</TabLabel> },
           { id: 'fields' as const, label: <TabLabel icon={Tag}>Product fields</TabLabel> },
           { id: 'menu' as const, label: <TabLabel icon={FolderTree}>Menu</TabLabel> },
           { id: 'branding' as const, label: <TabLabel icon={Palette}>Branding</TabLabel> },
+          ]),
         ] : []),
       ]} />
       {tab === 'profile' && <ProfileTab profile={settings.profile} onSaved={profile => setSettings({ ...settings, profile })} />}

@@ -69,3 +69,19 @@ from (values ('fragrance'), ('retail')) as industries(industry),
 ) as v(page_key, visible, section, sort_order)
 on conflict (industry_id, page_key) do update
 set visible = excluded.visible, section = excluded.section, sort_order = excluded.sort_order;
+
+-- Fragrance-only, v1-launch override: even leaner than the shared shop default above, for a brand-new
+-- owner with zero sales history yet. Pipeline (a multi-channel sales funnel board) and Leads (built for
+-- AI-captured phone-call leads - this is a Telegram-only shop) don't apply here; Insights and Marketing
+-- are empty and meaningless before a shop has real orders, so they stay off until switched back on.
+-- 3D Showcase has no row in the shared block above (so it defaults to visible) - it's a nice-to-have demo
+-- feature, not something a shop owner needs to see or configure at launch.
+insert into nav_defaults (industry_id, page_key, visible, section, sort_order)
+values
+	('fragrance', 'pipeline', false, null, null),
+	('fragrance', 'leads', false, null, null),
+	('fragrance', 'insights', false, null, null),
+	('fragrance', 'marketing', false, null, null),
+	('fragrance', 'showcase', false, null, null)
+on conflict (industry_id, page_key) do update
+set visible = excluded.visible, section = excluded.section, sort_order = excluded.sort_order;
