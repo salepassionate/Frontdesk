@@ -171,14 +171,85 @@ export async function runCopilotTurn({
 
     if (name === 'find_products') {
       const q = String(args.query || '').trim();
-      const rows = await query<{ id: string; title: string; price: number; item_type: string }>(
-        `select id, title, price::float as price, item_type
+      const limit = Math.min(Number(args.limit) || 10, 50);
+      const rows = await query<{ id: string; title: string; price: number; item_type: string; category: string }>(
+        `select id, title, price::float as price, item_type, category
          from catalog_items
-         where business_id = $1 and (title ilike '%' || $2 || '%' or item_type ilike '%' || $2 || '%')
-         limit 10`,
-        [businessId, q],
+         where business_id = $1
+           and ($2 = '' or title ilike '%' || $2 || '%' or item_type ilike '%' || $2 || '%' or category ilike '%' || $2 || '%')
+         order by created_at desc
+         limit $3`,
+        [businessId, q, limit],
       );
       respondTool({ items: rows });
+      continue;
+    }
+
+    if (name === 'get_customers') {
+      const limit = Math.min(Number(args.limit) || 20, 50);
+      const rows = await query<{
+        name: string;
+        phone: string;
+        email: string;
+        stage: string;
+        orders: string;
+        paid: string;
+        last_activity_at: string;
+      }>(
+        `select c.name, c.phone, c.email::text as email, c.stage,
+                count(o.id)::text as orders,
+                coalesce(sum(o.total) filter (where o.status in ('approved', 'fulfilled')), 0)::text as paid,
+                c.last_activity_at::text as last_activity_at
+         from customers c
+         left join sales_orders o on o.customer_id = c.id
+         where c.business_id = $1
+         group by c.id
+         order by c.last_activity_at desc
+         limit $2`,
+        [businessId, limit],
+      );
+      const customers = rows.map((r) => ({
+        name: r.name || r.phone || 'Unnamed customer',
+        phone: r.phone,
+        email: r.email,
+        stage: r.stage,
+        orders: Number(r.orders),
+        paid: Number(r.paid),
+        lastActivityAt: r.last_activity_at,
+      }));
+      respondTool({ customers, count: customers.length });
+      continue;
+    }
+
+    if (name === 'get_telegram_status') {
+      const [biz] = await query<{ telegram_bot_username: string; has_token: boolean }>(
+        `select telegram_bot_username, (telegram_bot_token is not null and telegram_bot_token <> '') as has_token
+         from businesses where id = $1`,
+        [businessId],
+      );
+      const [stats] = await query<{
+        total_chats: string;
+        today_messages: string;
+        booked_appointments: string;
+        paused_chats: string;
+      }>(
+        `select
+           (select count(*) from telegram_chats where business_id = $1) as total_chats,
+           (select count(*) from telegram_messages where business_id = $1 and at >= current_date) as today_messages,
+           (select count(*) from appointments where business_id = $1 and source = 'telegram') as booked_appointments,
+           (select count(*) from telegram_chats where business_id = $1 and ai_paused_until > now()) as paused_chats`,
+        [businessId],
+      );
+      respondTool({
+        isConnected: Boolean(biz?.has_token),
+        botUsername: biz?.telegram_bot_username || '',
+        stats: {
+          totalChats: Number(stats?.total_chats ?? 0),
+          todayMessages: Number(stats?.today_messages ?? 0),
+          bookedAppointments: Number(stats?.booked_appointments ?? 0),
+          pausedChats: Number(stats?.paused_chats ?? 0),
+        },
+      });
       continue;
     }
 

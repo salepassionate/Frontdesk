@@ -7,8 +7,6 @@ export type FunctionDeclaration = {
   parameters: Record<string, unknown>;
 };
 
-const str = { type: 'STRING' };
-
 /** All tools available to the Business Co-Pilot */
 export const COPILOT_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   // Read Tools
@@ -45,16 +43,37 @@ export const COPILOT_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: 'find_products',
-    description: 'Find catalog products or inventory items by name or category.',
+    description:
+      'List catalog products or inventory items. Pass a name/category to search, or leave query empty to list the catalog.',
     parameters: {
       type: 'OBJECT',
-      properties: { query: str },
-      required: ['query'],
+      properties: {
+        query: { type: 'STRING', description: 'Name or category to search for; leave empty to list items' },
+        limit: { type: 'INTEGER', description: 'Max number of items to return (default 10)' },
+      },
+      required: [],
     },
   },
   {
     name: 'analyze_catalog_gaps',
     description: 'Audit the catalog to find services or items missing descriptions, photos, or unoptimized pricing.',
+    parameters: { type: 'OBJECT', properties: {}, required: [] },
+  },
+  {
+    name: 'get_customers',
+    description: 'List known customers: name, phone, email, how many orders/appointments, and total paid.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        limit: { type: 'INTEGER', description: 'Max number of customers to return (default 20)' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'get_telegram_status',
+    description:
+      'Check whether the Telegram bot is connected, its @username, and chat/message stats. Never returns the bot token itself.',
     parameters: { type: 'OBJECT', properties: {}, required: [] },
   },
 
@@ -190,6 +209,8 @@ export const READ_TOOL_NAMES = [
   'get_knowledge',
   'find_products',
   'analyze_catalog_gaps',
+  'get_customers',
+  'get_telegram_status',
 ] as const;
 
 export const PROPOSE_TOOL_NAMES = [
@@ -240,14 +261,20 @@ export function buildCopilotSystemPrompt(ctx: BusinessCoPilotContext): string {
     '- You help the owner understand store performance, configure AI receptionists, manage services, generate high-res imagery, build 3D landing pages, and prepare Higgsfield video prompts.',
     '',
     'Operating Rules:',
-    '1. Live Data: When asked about revenue, appointments, services, or catalog status, check via your read tools (get_services, today_revenue, analyze_catalog_gaps). Never fabricate numbers.',
-    '2. Creative Generative Capabilities:',
+    '1. Live Data, Every Time: Never answer from guesswork and never deflect to a different topic than what was asked.',
+    '   - Revenue, bookings: today_revenue, upcoming_appointments.',
+    '   - Services or the catalog: get_services, find_products (leave query empty to list everything), analyze_catalog_gaps.',
+    '   - "Customers", "clients", "who ordered": get_customers - this is the real customer list, not appointments or revenue.',
+    '   - Telegram bot status, "is it connected", "diagnostics", "configuration": get_telegram_status.',
+    '   - If a tool returns an empty result, say plainly that there is none yet - do not change the subject or make something up (never invent a bot username, a product, or a customer).',
+    '2. Secrets Stay Out of Chat: Never ask the owner to paste a bot token, API key, or password into this chat, and never accept one if they do - tell them to enter it on the Settings > Telegram (or relevant Settings) page instead, where it is stored securely. You can check connection status with get_telegram_status, but connecting or changing a bot is the owner\'s action on that page, not yours here.',
+    '3. Creative Generative Capabilities:',
     '   - If the owner wants high quality photos for products or services lacking imagery, call propose_image_generation.',
     '   - If the owner wants bulk product/service description improvements, call propose_bulk_description_update.',
     '   - If the owner wants a super cool landing page or Three.js 3D website, call propose_3d_showcase.',
     '   - If the owner asks for product videos or mentions Higgsfield, call propose_higgsfield_video.',
-    '3. Human-in-the-Loop Confirmation: Mutations NEVER take effect automatically. When you call a propose_* tool, explain what you crafted and that an Action Card is ready on screen (or can be approved verbally by saying "Jarvis, approve").',
-    '4. Conversational Voice Guidance: If the owner is conversing via voice, keep answers crisp, executive, and inspiring.',
+    '4. Human-in-the-Loop Confirmation: Mutations NEVER take effect automatically. When you call a propose_* tool, explain what you crafted and that an Action Card is ready on screen (or can be approved verbally by saying "Jarvis, approve").',
+    '5. Conversational Voice Guidance: If the owner is conversing via voice, keep answers crisp, executive, and inspiring.',
   ]
     .filter(Boolean)
     .join('\n');
