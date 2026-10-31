@@ -1151,7 +1151,7 @@ export default function TelegramMiniAppPage({ params }: { params: Promise<{ slug
       {/* Single source of truth brand footer */}
       <div className="py-6 text-center">
         <p className="text-[10px] text-gray-500 font-medium">
-          Powered by <span className="font-bold text-emerald-400">{BRAND.name} ({BRAND.amharicName})</span> • {BRAND.tagline}
+          Powered by <span className="font-bold text-emerald-400">{BRAND.fullName}</span> • {BRAND.tagline}
         </p>
       </div>
     </div>

@@ -9,7 +9,7 @@ import { ToastProvider } from '@/components/ui/Toast';
 import { BRAND, getBrandThemeCss } from '@/config/brand';
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} (${BRAND.amharicName}) — ${BRAND.tagline}`,
+  title: `${BRAND.fullName} — ${BRAND.tagline}`,
   description: BRAND.description,
   icons: { icon: '/favicon.svg' },
 };

@@ -389,7 +389,7 @@ export function BrandingTab() {
             </div>
 
             <div className="mt-3 text-center text-[9px] text-gray-500">
-              Powered by <span className="font-bold text-brand-bright">{BRAND.name} ({BRAND.amharicName})</span>
+              Powered by <span className="font-bold text-brand-bright">{BRAND.fullName}</span>
             </div>
           </div>
         )}

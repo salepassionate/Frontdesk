@@ -259,7 +259,7 @@ export default function LandingPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-black text-sm">{BRAND.symbol}</span>
-              <span className="text-[15px] font-bold text-white">{BRAND.name}<span className="text-brand-bright"> ({BRAND.amharicName})</span></span>
+              <span className="text-[15px] font-bold text-white">{BRAND.name}{BRAND.amharicName && <span className="text-brand-bright"> ({BRAND.amharicName})</span>}</span>
             </div>
             <p className="mt-4 max-w-xs text-sm text-muted">{BRAND.description}</p>
             <div className="mt-5 flex gap-2">

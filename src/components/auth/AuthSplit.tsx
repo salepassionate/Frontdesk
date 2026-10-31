@@ -18,7 +18,7 @@ export function AuthSplit({ children }: { children: React.ReactNode }) {
         <div className="relative max-w-lg">
           <h1 className="text-5xl font-bold leading-tight text-white">
             Your business&apos;s<br />
-            <span className="bg-gradient-to-r from-brand-bright to-brand bg-clip-text text-transparent">24/7 partner ({BRAND.amharicName})</span><br />
+            <span className="bg-gradient-to-r from-brand-bright to-brand bg-clip-text text-transparent">24/7 partner{BRAND.amharicName && ` (${BRAND.amharicName})`}</span><br />
             never sleeps.
           </h1>
           <p className="mt-5 text-base text-gray-400">{BRAND.heroSubheadline}</p>

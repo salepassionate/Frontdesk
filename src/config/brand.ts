@@ -107,36 +107,43 @@ export const THEME_PRESETS: Record<ThemePreset, BrandThemeConfig> = {
   },
 };
 
+const NAME = process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'Weyea';
+// No Amharic name yet for Weyea (was 'አጋር' for Agar) - set this once one's chosen, and
+// BRAND.fullName below picks it up everywhere automatically.
+const AMHARIC_NAME = '';
+
 export const BRAND = {
   // --------------------------------------------------------------------------
   // 1. BRAND IDENTITY
   // --------------------------------------------------------------------------
-  name: process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'Agar',
-  amharicName: 'አጋር',
-  symbol: 'አ', // Displayed in the square icon emblem tile
-  legalName: 'Agar Technologies PLC',
+  name: NAME,
+  amharicName: AMHARIC_NAME,
+  /** "Name (አማርኛ)" when there's an Amharic name, else just "Name" - use this instead of
+   * hand-building "{name} ({amharicName})" so a missing Amharic name never leaves bare "()". */
+  fullName: AMHARIC_NAME ? `${NAME} (${AMHARIC_NAME})` : NAME,
+  symbol: 'W', // Displayed in the square icon emblem tile
+  legalName: 'Weyea Technologies PLC', // placeholder - replace with the real registered entity name
 
   // --------------------------------------------------------------------------
   // 2. TAGLINES & POSITIONING
   // --------------------------------------------------------------------------
   tagline: 'Your 24/7 Frontdesk Partner',
-  amharicTagline: 'የንግድዎ 24/7 አጋር',
-  heroHeadline: "Your business's 24/7 partner (አጋር) never sleeps.",
+  heroHeadline: "Your business's 24/7 partner never sleeps.",
   heroSubheadline: 'Handle client calls in Amharic & English, take Telegram orders, and capture leads automatically.',
   description: 'AI voice agents and Telegram Mini Apps that answer every call, book appointments, and capture orders 24/7 for Ethiopian businesses.',
 
   // --------------------------------------------------------------------------
   // 3. PRODUCT & ASSISTANT FEATURES
   // --------------------------------------------------------------------------
-  copilotName: 'Agar Co-Pilot',
-  receptionistName: 'Agar Receptionist',
-  adminTitle: 'Agar Admin',
+  copilotName: 'Weyea Co-Pilot',
+  receptionistName: 'Weyea Receptionist',
+  adminTitle: 'Weyea Admin',
 
   // --------------------------------------------------------------------------
   // 4. CONTACT & DOMAIN
   // --------------------------------------------------------------------------
-  domain: 'agar.et',
-  contactEmail: 'hello@agar.et',
+  domain: 'weyea.xyz',
+  contactEmail: 'hello@weyea.xyz', // placeholder - make sure this mailbox actually exists
   supportPhone: '+251 911 000000',
 
   // --------------------------------------------------------------------------

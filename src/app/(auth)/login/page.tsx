@@ -94,7 +94,7 @@ export default function LoginPage() {
   return (
     <AuthSplit>
       <h2 className="text-2xl font-bold text-white">Welcome back</h2>
-      <p className="mt-1 text-sm text-muted">Sign in to your {BRAND.name} ({BRAND.amharicName}) account</p>
+      <p className="mt-1 text-sm text-muted">Sign in to your {BRAND.fullName} account</p>
       <Suspense fallback={<div className="py-6 text-sm text-muted">Loading sign-in form...</div>}>
         <LoginForm />
       </Suspense>

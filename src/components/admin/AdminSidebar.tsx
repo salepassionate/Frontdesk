@@ -38,7 +38,7 @@ export function AdminSidebar() {
     <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col border-r border-ink-700 bg-ink-850">
       <div className="flex items-center gap-3 px-5 py-5">
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/20 text-brand-bright"><ShieldCheck className="h-5 w-5" /></span>
-        <div><div className="text-sm font-bold text-white">{BRAND.adminTitle} ({BRAND.amharicName})</div><div className="text-[10px] font-semibold tracking-[0.18em] text-brand-bright">PLATFORM CONTROL</div></div>
+        <div><div className="text-sm font-bold text-white">{BRAND.adminTitle}{BRAND.amharicName && ` (${BRAND.amharicName})`}</div><div className="text-[10px] font-semibold tracking-[0.18em] text-brand-bright">PLATFORM CONTROL</div></div>
       </div>
       <div className="label-caps px-6 pb-2 text-[10px]">NAVIGATION</div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
