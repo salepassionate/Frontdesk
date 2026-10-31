@@ -1,5 +1,5 @@
 import { HttpError } from './api-server';
-import { query } from './db';
+import { query, transaction } from './db';
 import { cleanImageList } from './uploads';
 import { PRICE_TYPES } from './validators';
 import { MAX_PRICE_TIERS, VARIANT_UNITS, type VariantUnit } from '@/constants/shop-modules';
@@ -161,6 +161,55 @@ export function parseTiers(value: unknown, variantPrice: number): { min_quantity
 export async function assertOwnItem(businessId: string, itemId: string) {
   const rows = await query('select id from catalog_items where id = $1 and business_id = $2', [itemId, businessId]);
   if (!rows.length) throw new HttpError(404, 'Item not found.');
+}
+
+/**
+ * Edits one size (same validate-then-write logic as PATCH /api/catalog/[id]/variants/[variantId]):
+ * `patch` only needs the fields actually changing, merged onto the current row by parseVariant().
+ * `opts.itemId` keeps the dashboard route's extra "belongs to this item" check; `opts.note` lets a
+ * non-dashboard caller (e.g. Owner Jarvis) attribute the stock-change audit row to itself.
+ */
+export async function updateCatalogVariant(
+  businessId: string,
+  variantId: string,
+  patch: Record<string, unknown>,
+  opts: { itemId?: string; note?: string } = {},
+) {
+  return transaction(async client => {
+    const current = (await client.query<VariantInput & { item_id: string }>(
+      `select item_id, label, sku, price::float as price, stock, is_active, unit, min_quantity, max_quantity, is_sample
+       from catalog_variants where id = $1 and business_id = $2 for update`,
+      [variantId, businessId],
+    )).rows[0];
+    if (!current || (opts.itemId && current.item_id !== opts.itemId)) throw new HttpError(404, 'Size not found.');
+    const variant = parseVariant(patch, current);
+    const row = (await client.query(
+      `update catalog_variants set label = $2, sku = $3, price = $4, stock = $5, is_active = $6,
+         unit = $7, min_quantity = $8, max_quantity = $9, is_sample = $10, updated_at = now()
+       where id = $1 returning ${VARIANT_COLUMNS}`,
+      [variantId, variant.label, variant.sku, variant.price, variant.stock, variant.is_active,
+        variant.unit, variant.min_quantity, variant.max_quantity, variant.is_sample],
+    )).rows[0];
+    // A lower size price can leave wholesale prices that are no longer lower: those tiers go.
+    await client.query('delete from catalog_variant_tiers where variant_id = $1 and price >= $2', [variantId, variant.price]);
+    const change = variant.stock - current.stock;
+    if (change !== 0) {
+      await client.query(
+        `insert into inventory_movements (business_id, variant_id, change, reason, note) values ($1, $2, $3, $4, $5)`,
+        [businessId, variantId, change, change > 0 ? 'restock' : 'adjustment', opts.note ?? 'Dashboard'],
+      );
+    }
+    return row;
+  });
+}
+
+/** Catalog items whose title matches `name` - for resolving a product the owner named in words
+ * (e.g. Owner Jarvis) rather than picked from a list with a known id. */
+export async function resolveCatalogItem(businessId: string, name: string) {
+  return query<{ id: string; title: string }>(
+    `select id, title from catalog_items where business_id = $1 and title ilike $2 order by created_at desc limit 5`,
+    [businessId, `%${name.trim()}%`],
+  );
 }
 
 // The owner's own suggestions between items (db/catalog_schema.sql › catalog_item_links).
