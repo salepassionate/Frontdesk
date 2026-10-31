@@ -1,5 +1,5 @@
 import { fail, ok, readJson, requireBusiness, requireUser, SALES_ROLES } from '@/lib/api-server';
-import { ITEM_COLUMNS, ITEM_FIELDS, assertOwnAgent, itemValues, parseItem } from '@/lib/catalog';
+import { ITEM_COLUMNS, createCatalogItem } from '@/lib/catalog';
 import { query } from '@/lib/db';
 
 // Dashboard catalog (APP_SPEC C3–C4). Filtering happens in the browser.
@@ -22,13 +22,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const business = await requireBusiness(await requireUser());
-    const item = parseItem(await readJson(request));
-    await assertOwnAgent(business.id, item.agent_id);
-    const placeholders = itemValues(item).map((_, index) => `$${index + 2}`).join(', ');
-    const [created] = await query<{ id: string }>(
-      `insert into catalog_items (business_id, ${ITEM_FIELDS}) values ($1, ${placeholders}) returning id`,
-      [business.id, ...itemValues(item)],
-    );
+    const created = await createCatalogItem(business.id, await readJson(request));
     return ok({ id: created.id }, 201);
   } catch (error) { return fail(error); }
 }

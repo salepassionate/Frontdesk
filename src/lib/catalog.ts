@@ -163,6 +163,47 @@ export async function assertOwnItem(businessId: string, itemId: string) {
   if (!rows.length) throw new HttpError(404, 'Item not found.');
 }
 
+/** Same validate-then-insert logic as POST /api/catalog. */
+export async function createCatalogItem(businessId: string, body: Record<string, unknown>) {
+  const item = parseItem(body);
+  await assertOwnAgent(businessId, item.agent_id);
+  const placeholders = itemValues(item).map((_, index) => `$${index + 2}`).join(', ');
+  const [created] = await query(
+    `insert into catalog_items (business_id, ${ITEM_FIELDS}) values ($1, ${placeholders}) returning ${ITEM_COLUMNS}`,
+    [businessId, ...itemValues(item)],
+  );
+  return created;
+}
+
+/** Same validate-then-insert logic as POST /api/catalog/[id]/variants - a size for an item that
+ * already exists. `opts.note` lets a non-dashboard caller attribute the initial-stock audit row. */
+export async function createCatalogVariant(
+  businessId: string,
+  itemId: string,
+  body: Record<string, unknown>,
+  opts: { note?: string } = {},
+) {
+  await assertOwnItem(businessId, itemId);
+  const variant = parseVariant(body);
+  return transaction(async client => {
+    const row = (await client.query(
+      `insert into catalog_variants (business_id, item_id, label, sku, price, stock, is_active, unit, min_quantity, max_quantity, is_sample, sort_order)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+         (select coalesce(max(sort_order) + 1, 0) from catalog_variants where item_id = $2))
+       returning ${VARIANT_COLUMNS}`,
+      [businessId, itemId, variant.label, variant.sku, variant.price, variant.stock, variant.is_active,
+        variant.unit, variant.min_quantity, variant.max_quantity, variant.is_sample],
+    )).rows[0];
+    if (variant.stock > 0) {
+      await client.query(
+        `insert into inventory_movements (business_id, variant_id, change, reason, note) values ($1, $2, $3, 'restock', $4)`,
+        [businessId, row.id, variant.stock, opts.note ?? 'Dashboard'],
+      );
+    }
+    return row;
+  });
+}
+
 /**
  * Edits one size (same validate-then-write logic as PATCH /api/catalog/[id]/variants/[variantId]):
  * `patch` only needs the fields actually changing, merged onto the current row by parseVariant().
