@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { currentUser, isAdmin, type User } from './auth';
 import { query } from './db';
@@ -41,6 +42,29 @@ export async function requireAdmin(): Promise<User> {
   const user = await requireUser();
   if (!isAdmin(user)) throw new HttpError(403, 'Admin access required.');
   return user;
+}
+
+/**
+ * For routes called machine-to-machine (no signed-in session) by the Python receptionist,
+ * authenticated with the shared INTERNAL_API_SECRET (x-internal-secret header) instead of a
+ * cookie. The caller passes business_id explicitly in its own payload; there's no per-request
+ * role check here, the same trust boundary /api/internal/events already uses.
+ */
+export function requireInternalSecret(request: Request) {
+  const expected = process.env.INTERNAL_API_SECRET ?? '';
+  const given = request.headers.get('x-internal-secret') ?? '';
+  if (!expected || given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) {
+    throw new HttpError(401, 'Unauthorized.');
+  }
+}
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+/** Validates a UUID-shaped field in an internal-route body; throws a clear 400 otherwise. */
+export function requireUuid(value: unknown, label: string): string {
+  const id = String(value ?? '');
+  if (!UUID.test(id)) throw new HttpError(400, `Invalid ${label}.`);
+  return id;
 }
 
 export type BusinessRow = {

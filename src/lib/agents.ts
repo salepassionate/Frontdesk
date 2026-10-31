@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
 import { HttpError } from './api-server';
+import { query } from './db';
 import { AGENT_ROLES, INTERRUPTION_LEVELS, LANGUAGES, PERSONALITIES, PLANS, SALES_GOALS, SALES_STYLES, VOICES, type PlanId } from '@/constants';
 
 // Server-only helpers for the AI agents API.
@@ -38,6 +39,31 @@ export function parseAgent(body: Record<string, unknown>): AgentInput {
     sales_style: body.sales_style === undefined ? 'consultative' : pick(body.sales_style, SALES_STYLES.map(style => style.id), 'sales style'),
     sales_goal: body.sales_goal === undefined ? 'visit' : pick(body.sales_goal, SALES_GOALS.map(goal => goal.id), 'sales goal'),
   };
+}
+
+const PERSONA_COLUMNS = `name, voice, personality, interruption_sensitivity, language, greeting, system_prompt, agent_role, sales_style, sales_goal`;
+
+/**
+ * Partial update of the business's one active AI agent (the assumption the rest of this codebase
+ * already makes — see e.g. receptionist/owner/tools.py's `WHERE business_id = %s AND is_active = true`).
+ * `patch` only needs to carry the fields actually changing — it's merged onto the current row
+ * before validation, since parseAgent() requires every field to be present and valid.
+ */
+export async function updateActiveAgentPersona(businessId: string, patch: Partial<AgentInput>) {
+  const [current] = await query<AgentInput & { id: string }>(
+    `select id, ${PERSONA_COLUMNS} from agents where business_id = $1 and is_active = true limit 1`,
+    [businessId],
+  );
+  if (!current) throw new HttpError(404, 'No active AI agent found for this business.');
+  const agent = parseAgent({ ...current, ...patch });
+  await query(
+    `update agents set name = $2, voice = $3, personality = $4, interruption_sensitivity = $5, language = $6,
+       greeting = $7, system_prompt = $8, agent_role = $9, sales_style = $10, sales_goal = $11
+     where id = $1`,
+    [current.id, agent.name, agent.voice, agent.personality, agent.interruption_sensitivity, agent.language,
+      agent.greeting, agent.system_prompt, agent.agent_role, agent.sales_style, agent.sales_goal],
+  );
+  return agent;
 }
 
 /** Throws the plan-limit error when the business already has its maximum number of agents. */
