@@ -292,6 +292,23 @@ export function useVoiceCall({ businessId, agentId, source, itemId, role, curren
   }, [start, postText]);
 
   /**
+   * Applies or cancels an Action Card directly over the "frontdesk.approve_action" data channel,
+   * instead of synthesizing a "Jarvis, approve action {id}" chat message the way the Approve
+   * button used to. A physical click on the card should never depend on an LLM turn correctly
+   * reading that message back (AIReceptionist's handle_owner_call applies it immediately and has
+   * Jarvis speak the result, rather than deciding whether to call approve_action at all).
+   */
+  const applyAction = useCallback(async (actionId: string, approve: boolean) => {
+    const room = roomRef.current;
+    if (!room) return;
+    try {
+      await room.localParticipant.sendText(JSON.stringify({ action_id: actionId, approve }), { topic: 'frontdesk.approve_action' });
+    } catch (issue) {
+      setError(errorMessage(issue));
+    }
+  }, []);
+
+  /**
    * Sends an image file to the agent over the "frontdesk.upload" data stream (AIReceptionist's
    * owner agent saves it next to the dashboard's own uploads and attaches it to whatever
    * catalog item or service was last created/edited). Starts the call first if needed and
@@ -327,6 +344,6 @@ export function useVoiceCall({ businessId, agentId, source, itemId, role, curren
 
   return {
     status, agentState, transcript, error, startedAt, endedAt, pendingConfirm, micOn, presenting,
-    start, end, clear, sendText, sendImage, toggleMic, setPresenting,
+    start, end, clear, sendText, sendImage, toggleMic, setPresenting, applyAction,
   };
 }

@@ -429,9 +429,7 @@ export function BusinessCopilot() {
                         card={line.card}
                         progress={cardProgress(voiceCall.transcript, index)}
                         onOpen={() => voiceCall.setPresenting(line.id)}
-                        onApproveAction={(actionId) =>
-                          void voiceCall.sendText(`Jarvis, approve action ${actionId}`)
-                        }
+                        onApproveAction={(actionId) => void voiceCall.applyAction(actionId, true)}
                       />
                     </div>
                   ) : (
