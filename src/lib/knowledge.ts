@@ -34,3 +34,17 @@ export async function createKnowledgeItem(businessId: string, body: Record<strin
   );
   return row;
 }
+
+/** Lists (or searches by title/category/content) the business's active policies/FAQs - what the
+ * AI salesperson actually knows to tell customers. */
+export async function listKnowledgeBase(businessId: string, search = '', limit = 20) {
+  return query<{ title: string; category: string; content: string }>(
+    `select title, category, content
+     from business_knowledge
+     where business_id = $1 and is_active = true
+       and ($2 = '' or title ilike $3 or category ilike $3 or content ilike $3)
+     order by sort_order, created_at desc
+     limit $4`,
+    [businessId, search, `%${search}%`, limit],
+  );
+}

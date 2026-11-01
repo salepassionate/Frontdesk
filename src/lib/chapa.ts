@@ -22,6 +22,16 @@ export function platformChapaKey() {
   return process.env.CHAPA_SECRET_KEY?.trim() || null;
 }
 
+/** Whether the business's own Chapa account is connected - never the key itself. */
+export async function getChapaStatus(businessId: string) {
+  const [row] = await query<{ is_connected: boolean }>(
+    `select (chapa_secret_key is not null and chapa_secret_key <> '') as is_connected
+     from businesses where id = $1`,
+    [businessId],
+  );
+  return { isConnected: Boolean(row?.is_connected) };
+}
+
 /**
  * Local testing without any Chapa account: DEV_FREE_CHECKOUT=1 lets platform
  * purchases (website, plans) complete without payment. Never in production.

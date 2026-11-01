@@ -31,6 +31,42 @@ async function call<T>(token: string, method: string, body: Record<string, unkno
   throw new HttpError(503, "Couldn't reach Telegram just now — check your connection and try again.");
 }
 
+/** Connection state + basic chat stats for Settings > Telegram and Owner Jarvis - never the token. */
+export async function getTelegramStatus(businessId: string) {
+  const [biz] = await query<{ telegram_bot_username: string; telegram_bot_token: string }>(
+    'select telegram_bot_username, telegram_bot_token from businesses where id = $1',
+    [businessId],
+  );
+
+  const isConnected = Boolean(biz?.telegram_bot_token);
+  const botUsername = biz?.telegram_bot_username || '';
+
+  const [stats] = await query<{
+    total_chats: string;
+    today_messages: string;
+    booked_appointments: string;
+    paused_chats: string;
+  }>(
+    `select
+       (select count(*) from telegram_chats where business_id = $1) as total_chats,
+       (select count(*) from telegram_messages where business_id = $1 and at >= current_date) as today_messages,
+       (select count(*) from appointments where business_id = $1 and source = 'telegram') as booked_appointments,
+       (select count(*) from telegram_chats where business_id = $1 and ai_paused_until > now()) as paused_chats`,
+    [businessId],
+  );
+
+  return {
+    isConnected,
+    botUsername,
+    stats: {
+      totalChats: Number(stats?.total_chats ?? 0),
+      todayMessages: Number(stats?.today_messages ?? 0),
+      bookedAppointments: Number(stats?.booked_appointments ?? 0),
+      pausedChats: Number(stats?.paused_chats ?? 0),
+    },
+  };
+}
+
 /** Checks the token with Telegram (getMe) and saves it encrypted with the bot's username. */
 export async function connectBot(businessId: string, rawToken: string) {
   const token = rawToken.trim();
