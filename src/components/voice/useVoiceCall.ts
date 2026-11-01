@@ -83,6 +83,9 @@ export function useVoiceCall({ businessId, agentId, source, itemId, role, curren
   // The transcript line id of the card shown full screen (presentation / photo tour), if any.
   const [presenting, setPresenting] = useState<string | null>(null);
   const roomRef = useRef<Room | null>(null);
+  // The route last sent to the agent (over the call, or baked into the initial job metadata at
+  // connect time) — lets the effect below skip redundant sends on every re-render.
+  const lastSentRouteRef = useRef<string | undefined>(undefined);
   const audioRef = useRef<HTMLElement[]>([]);
   // Typed before the agent is ready to listen; sent once it is, so the
   // message is neither lost nor cutting off the greeting.
@@ -151,6 +154,7 @@ export function useVoiceCall({ businessId, agentId, source, itemId, role, curren
       const session = await api<{ url: string; token: string }>('/api/voice/session', {
         method: 'POST', body: { businessId, agentId, source, itemId, role, currentRoute, trafficSource: source === 'studio' ? '' : trafficSource() },
       });
+      lastSentRouteRef.current = currentRoute;
       const room = new Room({ adaptiveStream: true, dynacast: true });
       roomRef.current = room;
 
@@ -305,6 +309,17 @@ export function useVoiceCall({ businessId, agentId, source, itemId, role, curren
     queuedFileRef.current = file;
     if (!room) await start({ keepTranscript: true });
   }, [start]);
+
+  // Keeps Jarvis aware of which dashboard page the owner is on even if they navigate after the
+  // call started (the initial route only reaches it once, baked into the job metadata `start`
+  // sends above) — the panel stays open across navigation, so without this Jarvis's picture of
+  // "where the owner is" goes stale the moment they click to a different page.
+  useEffect(() => {
+    const room = roomRef.current;
+    if (!room || status !== 'live' || !currentRoute || currentRoute === lastSentRouteRef.current) return;
+    lastSentRouteRef.current = currentRoute;
+    void room.localParticipant.sendText(currentRoute, { topic: 'frontdesk.page' }).catch(() => {});
+  }, [currentRoute, status]);
 
   useEffect(() => () => { void roomRef.current?.disconnect(); }, []);
 
